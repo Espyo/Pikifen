@@ -72,6 +72,8 @@ public:
     
     //Settings for how it works.
     struct Settings {
+
+    public:
     
         public:
         
@@ -102,6 +104,8 @@ public:
     
     //Heuristics for how it decides on items.
     struct Heuristics {
+
+    public:
     
         public:
         
@@ -141,6 +145,8 @@ public:
      * @brief Represents an item when it was checked for the latest navigation.
      */
     struct DebugItem {
+
+    public:
     
         public:
         
@@ -204,6 +210,8 @@ protected:
      * item.
      */
     struct Item {
+
+    public:
     
         public:
         
@@ -243,6 +251,8 @@ protected:
      * @brief An item with its units changed to be relative to the focus.
      */
     struct ItemWithRelUnits {
+
+    public:
     
         public:
         
