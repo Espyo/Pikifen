@@ -147,7 +147,8 @@ void drawMouseCursor(const ALLEGRO_COLOR& color);
 void drawPlayerActionInputSourceIcon(
     PLAYER_ACTION_TYPE actionTypeId, const Point& where, const Point& maxSize,
     bool condensed = true, const ALLEGRO_FONT* font = nullptr,
-    const ALLEGRO_COLOR& tint = COLOR_WHITE, bool skipIfNone = true
+    const ALLEGRO_COLOR& tint = COLOR_WHITE, bool skipIfNone = true,
+    bool mandatory = false
 );
 void drawInputSourceIcon(
     const Inpution::InputSource& s, const Point& where, const Point& maxSize,

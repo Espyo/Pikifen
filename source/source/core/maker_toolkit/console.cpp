@@ -330,7 +330,7 @@ int MakerConsoleNotifier::draw(int y) const {
             boxY + (boxH / 2.0f)
         ),
         Point(CONSOLE::INPUT_ICON_SIZE),
-        true, game.sysContent.fntSlim, mapAlpha(alpha * 255)
+        true, game.sysContent.fntSlim, mapAlpha(alpha * 255), true, true
     );
     
     //Decor.

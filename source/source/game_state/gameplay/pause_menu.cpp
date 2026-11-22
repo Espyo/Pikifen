@@ -303,7 +303,6 @@ void PauseMenu::addNewPageItems(
     GuiItem* leftPageInput = new GuiItem();
     leftPageInput->onDrawP =
     [this] (const DrawInfo & draw) {
-        if(!game.options.misc.showGuiInputIcons) return;
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_MENU_PAGE_LEFT, draw.center, draw.size,
             true, game.sysContent.fntSlim, draw.tint
@@ -320,7 +319,6 @@ void PauseMenu::addNewPageItems(
     GuiItem* rightPageInput = new GuiItem();
     rightPageInput->onDrawP =
     [this] (const DrawInfo & draw) {
-        if(!game.options.misc.showGuiInputIcons) return;
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_MENU_PAGE_RIGHT, draw.center, draw.size,
             true, game.sysContent.fntSlim, draw.tint
