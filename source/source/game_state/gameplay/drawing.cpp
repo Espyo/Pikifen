@@ -432,7 +432,7 @@ void GameplayState::drawCutsceneMessageBox() {
         ),
         Point(32.0f),
         true, game.sysContent.fntSlim,
-        mapAlpha(cutsceneMsgBox->advanceButtonAlpha * 255)
+        mapAlpha(cutsceneMsgBox->advanceButtonAlpha * 255), true, true
     );
     
     //Draw the message's text.
@@ -534,7 +534,7 @@ void GameplayState::drawCutsceneMessageBox() {
                         y + lineHeight / 2.0f
                     ),
                     Point(tokenFinalWidth, lineHeight),
-                    true, game.sysContent.fntSlim, COLOR_WHITE, false
+                    true, game.sysContent.fntSlim, COLOR_WHITE, false, true
                 );
                 break;
             }

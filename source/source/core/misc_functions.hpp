@@ -154,7 +154,8 @@ ALLEGRO_COLOR getWallShadowColor(Edge* ePtr);
 float getWallShadowLength(Edge* ePtr);
 vector<std::pair<int, string> > getWeatherTable(DataNode* node);
 void guiCreateBackInputIcon(
-    GuiManager* gui, const string& itemName = "back_input"
+    GuiManager* gui, const string& itemName = "back_input",
+    bool mandatory = false
 );
 bool isPlayerWritingText();
 bool monoCombo(
