@@ -961,15 +961,18 @@ vector<std::pair<int, string> > getWeatherTable(DataNode* node) {
  *
  * @param gui GUI manager to add the item to.
  * @param itemName Internal name of the GUI item.
+ * @param mandatory If true, the item appears even if the "show GUI input icons"
+ * option is disabled.
  */
-void guiCreateBackInputIcon(GuiManager* gui, const string& itemName) {
+void guiCreateBackInputIcon(
+    GuiManager* gui, const string& itemName, bool mandatory
+) {
     GuiItem* backInput = new GuiItem();
     backInput->onDrawP =
-    [] (const GuiItem::DrawInfo & draw) {
-        if(!game.options.misc.showGuiInputIcons) return;
+    [mandatory] (const GuiItem::DrawInfo & draw) {
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_MENU_BACK, draw.center, draw.size,
-            true, game.sysContent.fntSlim, draw.tint
+            true, game.sysContent.fntSlim, draw.tint, true, mandatory
         );
     };
     gui->addItemP(backInput, itemName);
