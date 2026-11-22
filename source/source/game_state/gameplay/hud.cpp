@@ -226,7 +226,6 @@ Hud::Hud() :
     GuiItem* leaderNextInput = new GuiItem();
     leaderNextInput->onDrawP =
     [this] (const DrawInfo & draw) {
-        if(!game.options.misc.showGuiInputIcons) return;
         if(game.states.gameplay->availableLeaders.size() < 2) return;
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_NEXT_LEADER, draw.center, draw.size,
@@ -1434,7 +1433,6 @@ void Hud::setupStandbyItems(GuiItem* parent) {
     GuiItem* standbyNextInput = new GuiItem();
     standbyNextInput->onDrawP =
     [this] (const DrawInfo & draw) {
-        if(!game.options.misc.showGuiInputIcons) return;
         if(!player->leaderPtr) return;
         SubgroupType* nextType;
         player->leaderPtr->group->getNextStandbyType(
@@ -1468,7 +1466,6 @@ void Hud::setupStandbyItems(GuiItem* parent) {
     GuiItem* standbyPrevInput = new GuiItem();
     standbyPrevInput->onDrawP =
     [this] (const DrawInfo & draw) {
-        if(!game.options.misc.showGuiInputIcons) return;
         if(!player->leaderPtr) return;
         SubgroupType* prevType;
         player->leaderPtr->group->getNextStandbyType(

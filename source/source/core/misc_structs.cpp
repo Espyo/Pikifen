@@ -1096,7 +1096,8 @@ void LeaderPrompt::draw(const Viewport& view) const {
                 LEADER_PROMPT::INPUT_SIZE,
                 LEADER_PROMPT::INPUT_SIZE
             ),
-            true, game.sysContent.fntSlim, mapAlpha(visibility * 255)
+            true, game.sysContent.fntSlim, mapAlpha(visibility * 255),
+            true, true
         );
     }
     
