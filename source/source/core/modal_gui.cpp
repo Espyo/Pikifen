@@ -243,6 +243,10 @@ void ModalGuiManager::updateItems() {
         addItemP(textInputItem, "text_input");
     }
     
+    //Button item set.
+    GuiItem* buttonItemSet = new GuiItem();
+    addItemP(buttonItemSet, "button_item_set");
+    
     //Back button.
     backItem =
         new ButtonGuiItem(
@@ -257,7 +261,7 @@ void ModalGuiManager::updateItems() {
         if(onBack) onBack();
         close();
     };
-    addItemP(backItem, "button_area");
+    addItemP(backItem, "back");
     buttonItems.push_back(backItem);
     
     //Back input icon.
@@ -289,17 +293,19 @@ void ModalGuiManager::updateItems() {
     addItemP(tooltipItem, "tooltip");
     
     //Position the buttons.
-    Rect buttonArea = backItem->getRawRatioRect();
     const float totalEmptySpace =
         MODAL::BUTTON_MARGIN * (buttonItems.size() - 1);
     const float buttonWidth =
-        (buttonArea.size.x - totalEmptySpace) / buttonItems.size();
-    float curX = buttonArea.center.x - buttonArea.size.x / 2.0f;
+        (1.0f - totalEmptySpace) / buttonItems.size();
+    float curX = 0.0f;
     
     forIdx(b, buttonItems) {
+        buttonItems[b]->parent = buttonItemSet;
         Rect rect = buttonItems[b]->getRawRatioRect();
         rect.center.x = curX + buttonWidth / 2.0f;
+        rect.center.y = 0.5f;
         rect.size.x = buttonWidth;
+        rect.size.y = 1.0f;
         buttonItems[b]->setRawRatioRect(rect);
         curX += buttonWidth + MODAL::BUTTON_MARGIN;
     }
