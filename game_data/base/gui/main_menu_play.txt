@@ -2,16 +2,16 @@ name=Main menu -- play
 description=GUI for the main menu's "play" sub-menu.
 maker=Espyo
 version=1.0.0
-engine_version=1.0.0
+engine_version=1.2.0
 hardcoded_items{
 	simple{
-		center=42.0000 60.0000
-		size=60.0000 12.5000
+		center=50.0000 77.0000
+		size=48.0000 10.0000
 		description=Play a simple area button.
 	}
 	mission{
-		center=44.0000 78.0000
-		size=60.0000 12.5000
+		center=50.0000 63.0000
+		size=60.0000 12.0000
 		description=Play a mission button.
 	}
 	back{

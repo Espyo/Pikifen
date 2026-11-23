@@ -592,38 +592,8 @@ void MainMenu::initGuiPlayPage() {
         return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def));
     };
     
-    bool simpleAreasIconLeft = getIconLeft("simple_areas", "true");
     bool missionsIconLeft = getIconLeft("missions", "true");
-    
-    //Play a simple area button.
-    ButtonGuiItem* simpleButton =
-        new ButtonGuiItem("Simple areas", game.sysContent.fntAreaName);
-    simpleButton->onDrawP =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_SIMPLE_AREAS, draw.center, draw.size, simpleAreasIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            simpleButton->text, simpleButton->font,
-            simpleButton->color, simpleButton->focused,
-            simpleButton->getJuiceValue(), draw.tint
-        );
-    };
-    simpleButton->onActivate =
-    [] (float, float) {
-        game.fadeMgr.startFade(false, [] () {
-            game.states.annexScreen->areaMenuAreaType =
-                AREA_TYPE_SIMPLE;
-            game.states.annexScreen->menuToLoad =
-                ANNEX_SCREEN_MENU_AREA_SELECTION;
-            game.changeState(game.states.annexScreen);
-        });
-    };
-    simpleButton->onGetTooltip =
-    [] () { return "Pick a simple area with no goal, and start playing!"; };
-    playGui.addItemP(simpleButton, "simple");
+    bool simpleAreasIconLeft = getIconLeft("simple_areas", "true");
     
     //Play a mission area button.
     ButtonGuiItem* missionButton =
@@ -658,6 +628,36 @@ void MainMenu::initGuiPlayPage() {
             "and start playing!";
     };
     playGui.addItemP(missionButton, "mission");
+    
+    //Play a simple area button.
+    ButtonGuiItem* simpleButton =
+        new ButtonGuiItem("Exploration", game.sysContent.fntAreaName);
+    simpleButton->onDrawP =
+    [ = ] (const DrawInfo & draw) {
+        drawMenuButtonIcon(
+            MENU_ICON_SIMPLE_AREAS, draw.center, draw.size, simpleAreasIconLeft,
+            draw.tint
+        );
+        drawButton(
+            draw.center, draw.size,
+            simpleButton->text, simpleButton->font,
+            simpleButton->color, simpleButton->focused,
+            simpleButton->getJuiceValue(), draw.tint
+        );
+    };
+    simpleButton->onActivate =
+    [] (float, float) {
+        game.fadeMgr.startFade(false, [] () {
+            game.states.annexScreen->areaMenuAreaType =
+                AREA_TYPE_SIMPLE;
+            game.states.annexScreen->menuToLoad =
+                ANNEX_SCREEN_MENU_AREA_SELECTION;
+            game.changeState(game.states.annexScreen);
+        });
+    };
+    simpleButton->onGetTooltip =
+    [] () { return "Pick a simple area with no goal, and start playing!"; };
+    playGui.addItemP(simpleButton, "simple");
     
     //Back button.
     playGui.backItem =
