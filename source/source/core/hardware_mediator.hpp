@@ -30,6 +30,23 @@ using std::string;
 using std::vector;
 
 
+//Types of hardware device.
+enum DEVICE {
+
+    //None.
+    DEVICE_NONE,
+    
+    //Keyboard.
+    DEVICE_KEYBOARD,
+    
+    //Mouse.
+    DEVICE_MOUSE,
+    
+    //Controller.
+    DEVICE_CONTROLLER,
+};
+
+
 //Distinct brands of hardware device.
 enum DEVICE_BRAND {
 
@@ -181,9 +198,9 @@ public:
 
     //--- Public members ---
     
-    //True if the last hardware input made from a game controller.
-    //False if it was a keyboard, mouse, or other source.
-    bool lastInputWasController = false;
+    //Type of device that the latest user input originated from.
+    DEVICE lastInputDevice = DEVICE_NONE;
+    
     
     //--- Public function declarations ---
     
@@ -202,8 +219,8 @@ public:
     void updateControllers(bool silent = false);
     
     
-    private:
-    
+private:
+
     //--- Private misc. definitions ---
     
     struct Controller {
