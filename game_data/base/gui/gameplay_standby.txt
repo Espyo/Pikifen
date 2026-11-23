@@ -45,4 +45,25 @@ hardcoded_items{
 		description=Same as "next_input", but for the previous standby type.
 	}
 }
-custom_items
+custom_items{
+	x{
+		center=0.0000 0.0000
+		size=0.0000 0.0000
+		description=Multiplication sign ("x") that, in Pikmin and Pikmin 2, is placed to the right of the standby type icon.
+		type=text
+		color=255 255 255
+		text=x
+		font=counter
+		text_alignment=1
+	}
+	slash{
+		center=0.0000 0.0000
+		size=0.0000 0.0000
+		description=A slash that, in Pikmin and Pikmin 2, is placed after the standby type amount.
+		type=text
+		color=255 255 255
+		text=/
+		font=counter
+		text_alignment=1
+	}
+}

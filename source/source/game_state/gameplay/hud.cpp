@@ -487,32 +487,6 @@ Hud::Hud() :
     gui.addItemP(totalAmount, "total_amount");
     
     
-    //Pikmin counter "x".
-    GuiItem* countersX = new GuiItem();
-    countersX->onDrawP =
-    [this] (const DrawInfo & draw) {
-        drawText(
-            "x", game.sysContent.fntCounter, draw.center, draw.size, draw.tint
-        );
-    };
-    gui.addItemP(countersX, "counters_x");
-    
-    
-    //Pikmin counter slashes.
-    for(size_t s = 0; s < 3; s++) {
-        GuiItem* counterSlash = new GuiItem();
-        counterSlash->onDrawP =
-        [this] (const DrawInfo & draw) {
-            if(!player->leaderPtr) return;
-            drawText(
-                "/", game.sysContent.fntCounter, draw.center, draw.size,
-                draw.tint
-            );
-        };
-        gui.addItemP(counterSlash, "counters_slash_" + i2s(s + 1));
-    }
-    
-    
     if(game.curArea->type == AREA_TYPE_MISSION) {
         //Mission "goal" item.
         GuiItem* missionGoalItem = new GuiItem();
