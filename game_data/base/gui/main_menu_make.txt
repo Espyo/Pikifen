@@ -2,7 +2,7 @@ name=Main menu -- make
 description=GUI for the main menu's "make" sub-menu.
 maker=Espyo
 version=1.0.0
-engine_version=1.0.0
+engine_version=1.2.0
 hardcoded_items{
 	animation_editor{
 		center=27.5000 63.0000
@@ -15,13 +15,13 @@ hardcoded_items{
 		description=Area editor button.
 	}
 	gui_editor{
-		center=69.0000 78.0000
-		size=34.0000 8.0000
+		center=69.0000 77.0000
+		size=34.0000 10.0000
 		description=GUI editor button.
 	}
 	particle_editor{
-		center=31.0000 78.0000
-		size=34.0000 8.0000
+		center=31.0000 77.0000
+		size=34.0000 10.0000
 		description=Particle editor button.
 	}
 	back{
