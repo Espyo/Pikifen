@@ -1346,7 +1346,9 @@ void drawPlayerActionInputSourceIcon(
             bindSourceType == Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS ||
             bindSourceType ==
             Inpution::INPUT_SOURCE_TYPE_CONTROLLER_ANALOG_BUTTON;
-        if(game.hardware.lastInputWasController != bindIsController) continue;
+        bool lastInputWasController =
+            game.hardware.lastInputDevice == DEVICE_CONTROLLER;
+        if(lastInputWasController != bindIsController) continue;
         bindIdx = b;
         break;
     }

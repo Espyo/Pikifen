@@ -24,6 +24,8 @@ class PikminType;
 
 namespace ONION_MENU {
 extern const string GUI_FILE_PATH;
+extern const float INPUT_ANIMATION_TIME_SCALE;
+extern const float INPUT_ANIMATION_VALUE;
 extern const size_t NR_TYPES_VISIBLE;
 extern const float RED_TEXT_DURATION;
 extern const string TYPE_GUI_FILE_PATH;
@@ -105,6 +107,10 @@ public:
     //Which GUI items are in red right now, if any, and how much time left.
     map<GuiItem*, float> redItems;
     
+    //Are the items being displayed and controlled in a
+    //"spatial navigation only" mode, or a "mouse only" mode?
+    bool spatNavMode = false;
+    
     //Ok button GUI item. Cache for convenience.
     ButtonGuiItem* okButton = nullptr;
     
@@ -116,6 +122,12 @@ public:
     
     //List of GUI items for the Onion amounts. Cache for convenience.
     vector<GuiItem*> onionAmountItems;
+    
+    //List of GUI items for the Onion button input icons. Cache for convenience.
+    vector<GuiItem*> onionButtonInputItems;
+    
+    //List of GUI items for the group button input icons. Cache for convenience.
+    vector<GuiItem*> groupButtonInputItems;
     
     //List of GUI items for the group icons. Cache for convenience.
     vector<GuiItem*> groupIconItems;
@@ -179,8 +191,8 @@ public:
     bool toggleChangeTen();
     bool toggleSelectAll();
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //Is it currently closing?
@@ -194,5 +206,6 @@ public:
     string getTransferAmountStr();
     void makeGuiItemRed(GuiItem* item);
     void update();
+    void updateSpatNavMode();
     
 };
