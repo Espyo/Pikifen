@@ -26,6 +26,12 @@ namespace ONION_MENU {
 //Name of the GUI definition file.
 const string GUI_FILE_NAME = "onion_menu";
 
+//Time scale of the Onion/group input icons size animation.
+const float INPUT_ANIMATION_TIME_SCALE = 2.5f;
+
+//Maximum scale addition of the Onion/group input icons size animation.
+const float INPUT_ANIMATION_VALUE = 0.15f;
+
 //Maximum number of Pikmin types visible without scrolling.
 const size_t NR_TYPES_VISIBLE = 6;
 
@@ -70,12 +76,12 @@ OnionMenu::OnionMenu(
     gui.addItemP(gui.backItem, "cancel");
     
     //Cancel input icon.
-    guiCreateBackInputIcon(&gui, "cancel_input");
+    guiCreateBackInputIcon(&gui, "cancel_input", true);
     
     //Ok button.
     okButton =
         new ButtonGuiItem(
-        "Ok", game.sysContent.fntStandard, game.config.guiColors.good
+        "Confirm", game.sysContent.fntStandard, game.config.guiColors.good
     );
     okButton->onActivate =
     [this] (float, float) {
@@ -91,7 +97,7 @@ OnionMenu::OnionMenu(
     [this] (const DrawInfo & draw) {
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_MENU_OK, draw.center, draw.size,
-            true, game.sysContent.fntSlim, draw.tint
+            true, game.sysContent.fntSlim, draw.tint, true, true
         );
     };
     gui.addItemP(okInput, "ok_input");
@@ -171,7 +177,7 @@ OnionMenu::OnionMenu(
     [this] (const DrawInfo & draw) {
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_ONION_CHANGE_10, draw.center, draw.size,
-            true, game.sysContent.fntSlim, draw.tint
+            true, game.sysContent.fntSlim, draw.tint, true, true
         );
     };
     gui.addItemP(changeTenInput, "change_ten_input");
@@ -217,7 +223,7 @@ OnionMenu::OnionMenu(
     [this] (const DrawInfo & draw) {
         drawPlayerActionInputSourceIcon(
             PLAYER_ACTION_TYPE_ONION_SELECT_ALL, draw.center, draw.size,
-            true, game.sysContent.fntSlim, draw.tint
+            true, game.sysContent.fntSlim, draw.tint, true, true
         );
     };
     selectAllInput->visible = types.size() > 1;
@@ -236,6 +242,24 @@ OnionMenu::OnionMenu(
     
     //Items for each Pikmin type.
     forIdx(t, types) {
+        //Full type item.
+        GuiItem* fullTypeItem = new GuiItem();
+        fullTypeItem->onMenuSNAction =
+        [this, t] (PLAYER_ACTION_TYPE playerActionId) {
+            return doButtonSNLogic(playerActionId, t);
+        };
+        fullTypeItem->focusableFromMouse = false;
+        fullTypeItem->onGetTooltip =
+        [this, t] () {
+            OnionMenuPikminType* tPtr = &this->types[t];
+            return
+                "Call or store " + getTransferAmountStr() + " " +
+                tPtr->pikType->name + ".";
+        };
+        listItem->addChild(fullTypeItem);
+        gui.addItemP(fullTypeItem, "full_type");
+        fullTypeItems.push_back(fullTypeItem);
+        
         //Onion icon.
         GuiItem* onionIcon = new GuiItem(false);
         onionIcon->forceSquare = true;
@@ -260,6 +284,7 @@ OnionMenu::OnionMenu(
         onionButton->forceSquare = true;
         onionButton->onDrawP =
         [this, onionButton] (const DrawInfo & draw) {
+            if(spatNavMode) return;
             float juicyGrowAmount = onionButton->getJuiceValue();
             drawButton(
                 draw.center,
@@ -271,10 +296,6 @@ OnionMenu::OnionMenu(
         onionButton->onActivate =
         [this, t, onionButton] (float, float) {
             doButtonLogic(false, t, false);
-        };
-        onionButton->onMenuSNAction =
-        [this, t] (PLAYER_ACTION_TYPE playerActionId) {
-            return doButtonSNLogic(playerActionId, t);
         };
         onionButton->canAutoRepeat = true;
         onionButton->focusableFromSN = false;
@@ -332,6 +353,50 @@ OnionMenu::OnionMenu(
         gui.addItemP(onionAmountText, "onion_amount");
         onionAmountItems.push_back(onionAmountText);
         
+        //Onion button input icon.
+        GuiItem* onionButtonInput = new GuiItem();
+        onionButtonInput->onDrawP =
+        [this, fullTypeItem] (const DrawInfo & draw) {
+            if(!spatNavMode) return;
+            if(gui.getFocusedItem() != fullTypeItem) return;
+            Point finalSize =
+                draw.size * (
+                    1.0f + sin(
+                        game.timePassed *
+                        ONION_MENU::INPUT_ANIMATION_TIME_SCALE
+                    ) * ONION_MENU::INPUT_ANIMATION_VALUE
+                );
+            drawPlayerActionInputSourceIcon(
+                PLAYER_ACTION_TYPE_MENU_UP, draw.center, finalSize,
+                true, game.sysContent.fntSlim, draw.tint, true, true
+            );
+        };
+        listItem->addChild(onionButtonInput);
+        gui.addItemP(onionButtonInput, "onion_button_input");
+        onionButtonInputItems.push_back(onionButtonInput);
+        
+        //Group button input icon.
+        GuiItem* groupButtonInput = new GuiItem();
+        groupButtonInput->onDrawP =
+        [this, fullTypeItem] (const DrawInfo & draw) {
+            if(!spatNavMode) return;
+            if(gui.getFocusedItem() != fullTypeItem) return;
+            Point finalSize =
+                draw.size * (
+                    1.0f + sin(
+                        game.timePassed *
+                        ONION_MENU::INPUT_ANIMATION_TIME_SCALE + TAU / 2.0f
+                    ) * ONION_MENU::INPUT_ANIMATION_VALUE
+                );
+            drawPlayerActionInputSourceIcon(
+                PLAYER_ACTION_TYPE_MENU_DOWN, draw.center, finalSize,
+                true, game.sysContent.fntSlim, draw.tint, true, true
+            );
+        };
+        listItem->addChild(groupButtonInput);
+        gui.addItemP(groupButtonInput, "group_button_input");
+        groupButtonInputItems.push_back(groupButtonInput);
+        
         //Group icon.
         GuiItem* groupIcon = new GuiItem(false);
         groupIcon->forceSquare = true;
@@ -357,6 +422,7 @@ OnionMenu::OnionMenu(
         groupButton->forceSquare = true;
         groupButton->onDrawP =
         [this, groupButton] (const DrawInfo & draw) {
+            if(spatNavMode) return;
             float juicyGrowAmount = groupButton->getJuiceValue();
             drawButton(
                 draw.center,
@@ -368,10 +434,6 @@ OnionMenu::OnionMenu(
         groupButton->onActivate =
         [this, t, groupButton] (float, float) {
             doButtonLogic(true, t, false);
-        };
-        groupButton->onMenuSNAction =
-        [this, t] (PLAYER_ACTION_TYPE playerActionId) {
-            return doButtonSNLogic(playerActionId, t);
         };
         groupButton->canAutoRepeat = true;
         groupButton->focusableFromSN = false;
@@ -428,24 +490,6 @@ OnionMenu::OnionMenu(
         listItem->addChild(groupAmountText);
         gui.addItemP(groupAmountText, "group_amount");
         groupAmountItems.push_back(groupAmountText);
-        
-        //Full type item.
-        GuiItem* fullTypeItem = new GuiItem();
-        fullTypeItem->onMenuSNAction =
-        [this, t] (PLAYER_ACTION_TYPE playerActionId) {
-            return doButtonSNLogic(playerActionId, t);
-        };
-        fullTypeItem->focusableFromMouse = false;
-        fullTypeItem->onGetTooltip =
-        [this, t] () {
-            OnionMenuPikminType* tPtr = &this->types[t];
-            return
-                "Call or store " + getTransferAmountStr() + " " +
-                tPtr->pikType->name + ".";
-        };
-        listItem->addChild(fullTypeItem);
-        gui.addItemP(fullTypeItem, "full_type");
-        fullTypeItems.push_back(fullTypeItem);
     }
     
     //Onion's all button.
@@ -549,7 +593,12 @@ OnionMenu::OnionMenu(
     
     //Finishing touches.
     update();
-    gui.setFocusedItemP(okButton, true);
+    updateSpatNavMode();
+    if(spatNavMode) {
+        gui.setFocusedItemP(fullTypeItems[0], true);
+    } else {
+        gui.setFocusedItemP(groupButtonItems[0], true);
+    }
     gui.startAnimation(
         GUI_MANAGER_ANIM_UP_TO_CENTER,
         GAMEPLAY::MENU_ENTRY_HUD_MOVE_TIME
@@ -898,6 +947,9 @@ void OnionMenu::tick(float deltaT) {
         }
     }
     
+    //Decide the display and navigation mode.
+    updateSpatNavMode();
+    
     //Tick the GUI.
     gui.tick(deltaT);
     
@@ -1063,6 +1115,14 @@ void OnionMenu::update() {
         rect.center.x = curX;
         onionAmountItems[t]->setRawRatioRect(rect);
         
+        rect = onionButtonInputItems[t]->getRawRatioRect();
+        rect.center.x = curX;
+        onionButtonInputItems[t]->setRawRatioRect(rect);
+        
+        rect = groupButtonInputItems[t]->getRawRatioRect();
+        rect.center.x = curX;
+        groupButtonInputItems[t]->setRawRatioRect(rect);
+        
         rect = groupIconItems[t]->getRawRatioRect();
         rect.center.x = curX;
         groupIconItems[t]->setRawRatioRect(rect);
@@ -1154,6 +1214,19 @@ void OnionMenu::update() {
     rect.center.x = listStartX + listWidth / 2.0f;
     rect.size.x = listWidth;
     listPaddingDummyItem->setRawRatioRect(rect);
+}
+
+
+/**
+ * @brief Updates whether we should use "spatial navigation only" mode.
+ */
+void OnionMenu::updateSpatNavMode() {
+    if(spatNavMode && game.hardware.lastInputDevice == DEVICE_MOUSE) {
+        spatNavMode = false;
+        gui.setFocusedItemP(groupButtonItems[0], true);
+    } else if(!spatNavMode && game.hardware.lastInputDevice != DEVICE_MOUSE) {
+        spatNavMode = true;
+    }
 }
 
 

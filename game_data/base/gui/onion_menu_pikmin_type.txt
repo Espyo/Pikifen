@@ -2,7 +2,7 @@ name=Onion menu -- Pikmin type
 description=GUI definition for each Pikmin type in the Onion menu. This includes the overarching "all" buttons, as well as a single definition for each GUI item you'll find in a Pikmin type column. Note that due to the way the Onion menu's layout is dynamically generated based on the Pikmin types the Onion has, the X coordinate of these items will be overridden by the game in real time, as well as the width of the "all" buttons.
 maker=Espyo
 version=1.0.0
-engine_version=1.0.0
+engine_version=1.2.0
 hardcoded_items{
 	onion_button{
 		center=11.2500 15.0000
@@ -13,6 +13,16 @@ hardcoded_items{
 		center=11.2500 33.7500
 		size=12.5000 7.5000
 		description=Text for how many Pikmin are in the Pikmin type column's Onion.
+	}
+	onion_button_input{
+		center=11.2500 45.0000
+		size=12.5000 8.0000
+		description=Icon of the input bound to adding a Pikmin to the Onion. Only appears when not using the mouse.
+	}
+	group_button_input{
+		center=11.2500 55.0000
+		size=12.5000 8.0000
+		description=Icon of the input bound to adding a Pikmin to the group. Only appears when not using the mouse.
 	}
 	group_button{
 		center=11.2500 85.0000

@@ -540,7 +540,7 @@ void HardwareMediator::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
         ev.type == ALLEGRO_EVENT_MOUSE_BUTTON_UP
     ) {
         //Mouse cursor movement.
-        lastInputWasController = false;
+        lastInputDevice = DEVICE_MOUSE;
         
     } else if(
         ev.type == ALLEGRO_EVENT_KEY_DOWN ||
@@ -548,13 +548,13 @@ void HardwareMediator::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
         ev.type == ALLEGRO_EVENT_KEY_CHAR
     ) {
         //Keyboard input.
-        lastInputWasController = false;
+        lastInputDevice = DEVICE_KEYBOARD;
         
     } else if(ev.type == ALLEGRO_EVENT_JOYSTICK_AXIS) {
         //Game controller input.
         if(fabs(ev.joystick.pos) > 0.5f) {
             //Easy deadzone simulation.
-            lastInputWasController = true;
+            lastInputDevice = DEVICE_CONTROLLER;
         }
         
     } else if(
@@ -562,7 +562,7 @@ void HardwareMediator::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
         ev.type == ALLEGRO_EVENT_JOYSTICK_BUTTON_UP
     ) {
         //Game controller input.
-        lastInputWasController = true;
+        lastInputDevice = DEVICE_CONTROLLER;
         
     }
 }

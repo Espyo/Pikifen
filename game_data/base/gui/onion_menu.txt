@@ -2,61 +2,61 @@ name=Onion menu
 description=GUI for the Onion menu. This also applies to Pikmin management menus in ships. This definition has no data on how the individual Pikmin columns work; for that, see "onion_menu_pikmin_type".
 maker=Espyo
 version=1.0.0
-engine_version=1.0.0
+engine_version=1.2.0
 hardcoded_items{
 	cancel{
-		center=8.7500 16.2500
-		size=12.5000 12.5000
+		center=10.0000 80.0000
+		size=15.0000 15.0000
 		description=Cancel button.
 	}
 	cancel_input{
-		center=2.5000 22.5000
+		center=2.5000 87.5000
 		size=4.0000 4.0000
 		description=Icon of the input bound to the back button.
 	}
 	ok{
-		center=8.7500 71.2500
-		size=12.5000 12.5000
+		center=90.0000 79.8750
+		size=15.0000 15.2500
 		description=Ok button.
 	}
 	ok_input{
-		center=2.5000 77.5000
+		center=97.5000 87.5000
 		size=4.0000 4.0000
 		description=Icon of the input bound to the ok button.
 	}
 	field{
-		center=50.0000 87.0000
+		center=50.0000 80.0000
 		size=28.0000 4.0000
 		description=Amount of Pikmin currently on the field.
 	}
 	change_ten{
-		center=5.0000 37.0000
-		size=5.0000 8.0000
+		center=72.5000 80.0000
+		size=5.0000 7.5000
 		description=Button that toggles changing ten Pikmin at a time.
 	}
 	change_ten_input{
-		center=2.5000 41.0000
+		center=75.0000 84.0000
 		size=4.0000 4.0000
 		description=Icon of the input bound to the "change ten" button.
 	}
 	select_all{
-		center=5.0000 50.0000
-		size=5.0000 8.0000
+		center=27.5000 80.0000
+		size=5.0000 7.5000
 		description=Button that toggles selecting all Pikmin types at once.
 	}
 	select_all_input{
-		center=2.5000 54.0000
+		center=25.0000 84.0000
 		size=4.0000 4.0000
 		description=Icon of the input bound to the "select all" button.
 	}
 	list{
-		center=57.5000 43.7500
-		size=80.0000 67.5000
+		center=50.0000 38.7500
+		size=85.0000 57.5000
 		description=List with all the Pikmin type columns.
 	}
 	list_scroll{
-		center=57.5000 81.2500
-		size=80.0000 2.5000
+		center=50.0000 70.0000
+		size=85.0000 2.5000
 		description=Horizontal scrollbar for the list.
 	}
 	tooltip{
@@ -67,7 +67,7 @@ hardcoded_items{
 }
 custom_items{
 	field_bg{
-		center=50.0000 87.0000
+		center=50.0000 80.0000
 		size=30.0000 6.0000
 		description=Background for the field amount.
 		type=filled_rectangle
