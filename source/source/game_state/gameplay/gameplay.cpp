@@ -1496,6 +1496,9 @@ void GameplayState::load() {
         areaRegions.begin(),
         game.curArea->regions.size(), AreaRegionStatus()
     );
+    forIdx(d, game.curArea->decals) {
+        game.curArea->decals[d]->compile();
+    }
     
     pathMgr.handleAreaLoad();
     

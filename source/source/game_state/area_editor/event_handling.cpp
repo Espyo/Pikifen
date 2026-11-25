@@ -201,7 +201,10 @@ void AreaEditor::handleKeyDownAnywhere(const ALLEGRO_EVENT& ev) {
             }
             
         } else if(state == EDITOR_STATE_DETAILS) {
-            if(subState == EDITOR_SUB_STATE_NEW_SHADOW) {
+            if(subState == EDITOR_SUB_STATE_NEW_DECAL) {
+                subState = EDITOR_SUB_STATE_NONE;
+                setStatus();
+            } else if(subState == EDITOR_SUB_STATE_NEW_SHADOW) {
                 subState = EDITOR_SUB_STATE_NONE;
                 setStatus();
             } else if(!clearSelections()) {
@@ -344,7 +347,17 @@ void AreaEditor::handleKeyDownCanvas(const ALLEGRO_EVENT& ev) {
             addNewPathCmd(1.0f);
             break;
         } case EDITOR_STATE_DETAILS: {
-            addNewTreeShadowCmd(1.0f);
+            switch(detailsMode) {
+            case DETAILS_MODE_DATA: {
+                break;
+            } case DETAILS_MODE_DECALS: {
+                addNewDecalCmd(1.0f);
+                break;
+            } case DETAILS_MODE_SHADOWS: {
+                addNewTreeShadowCmd(1.0f);
+                break;
+            }
+            }
             break;
         }
         }
@@ -564,7 +577,30 @@ void AreaEditor::handleLmbDown(const ALLEGRO_EVENT& ev) {
  */
 void AreaEditor::handleLmbDownDetails(const ALLEGRO_EVENT& ev) {
     switch(subState) {
-    case EDITOR_SUB_STATE_NEW_SHADOW: {
+    case EDITOR_SUB_STATE_NEW_DECAL: {
+
+        //Create a new decal where the cursor is.
+        registerChange("decal creation");
+        subState = EDITOR_SUB_STATE_NONE;
+        Point hotspot = snapPoint(game.editorsView.mouseCursorWorldPos);
+        
+        Decal* newDecal = new Decal();
+        newDecal->pose.pos = hotspot;
+        newDecal->pose.size = Point(100.0f);
+        newDecal->bitmap = game.bmpError;
+        size_t selectedDecalIdx = decalSelection.getFirstItemIdx();
+        selectedDecalIdx =
+            insertInVector(
+                game.curArea->decals, selectedDecalIdx, newDecal
+            );
+        decalSelection.setSingle(selectedDecalIdx);
+        setStatus(
+            "Created decal #" + i2s(selectedDecalIdx + 1) + "."
+        );
+        
+        break;
+        
+    } case EDITOR_SUB_STATE_NEW_SHADOW: {
 
         //Create a new shadow where the cursor is.
         registerChange("tree shadow creation");
@@ -587,11 +623,23 @@ void AreaEditor::handleLmbDownDetails(const ALLEGRO_EVENT& ev) {
         
     } case EDITOR_SUB_STATE_NONE: {
 
-        handleSelectionAndTransformationLmbDown(
-            detailsSelCtrl, curTransformationWidget, false
-        );
-        
-        shadowSelection.setHomogenized(false);
+        switch(detailsMode) {
+        case DETAILS_MODE_DATA: {
+            break;
+        } case DETAILS_MODE_DECALS: {
+            handleSelectionAndTransformationLmbDown(
+                decalsSelCtrl, curTransformationWidget, false
+            );
+            decalSelection.setHomogenized(false);
+            break;
+        } case DETAILS_MODE_SHADOWS: {
+            handleSelectionAndTransformationLmbDown(
+                shadowsSelCtrl, curTransformationWidget, false
+            );
+            shadowSelection.setHomogenized(false);
+            break;
+        }
+        }
         
         break;
         
@@ -1352,12 +1400,27 @@ void AreaEditor::handleLmbDrag(const ALLEGRO_EVENT& ev) {
         
     } case EDITOR_STATE_DETAILS: {
 
-        handleSelectionAndTransformationLmbDrag(
-            detailsSelCtrl, curTransformationWidget, false,
-            snapPoint(game.editorsView.mouseCursorWorldPos),
-            [this] { registerChange("tree shadow movement"); },
-            selectedShadowKeepAspectRatio
-        );
+        switch(detailsMode) {
+        case DETAILS_MODE_DATA: {
+            break;
+        } case DETAILS_MODE_DECALS: {
+            handleSelectionAndTransformationLmbDrag(
+                decalsSelCtrl, curTransformationWidget, false,
+                snapPoint(game.editorsView.mouseCursorWorldPos),
+                [this] { registerChange("decal movement"); },
+                selectedDecalKeepAspectRatio
+            );
+            break;
+        } case DETAILS_MODE_SHADOWS: {
+            handleSelectionAndTransformationLmbDrag(
+                shadowsSelCtrl, curTransformationWidget, false,
+                snapPoint(game.editorsView.mouseCursorWorldPos),
+                [this] { registerChange("tree shadow movement"); },
+                selectedShadowKeepAspectRatio
+            );
+            break;
+        }
+        }
         
         break;
         
@@ -1443,7 +1506,10 @@ void AreaEditor::handleLmbUp(const ALLEGRO_EVENT& ev) {
         !game.options.areaEd.selTrans
     );
     handleSelectionAndTransformationLmbUp(
-        detailsSelCtrl, curTransformationWidget, false
+        decalsSelCtrl, curTransformationWidget, false
+    );
+    handleSelectionAndTransformationLmbUp(
+        shadowsSelCtrl, curTransformationWidget, false
     );
     handleSelectionAndTransformationLmbUp(
         gameplaySelCtrl, curTransformationWidget, false

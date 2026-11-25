@@ -108,6 +108,7 @@ void AreaEditor::drawCanvas() {
         .wallShadowAlpha = 0.0f,
         .edgeAlpha = 0.25f,
         .mobAlpha = 0.15f,
+        .decalAlpha = 0.0f,
         .treeShadowAlpha = 0.0f,
         .backgroundAlpha = 0.0f,
         .overlayAlpha = 1.0f,
@@ -143,6 +144,7 @@ void AreaEditor::drawCanvas() {
         break;
         
     } case EDITOR_STATE_DETAILS: {
+        style.decalAlpha = 1.0f;
         style.treeShadowAlpha = 1.0f;
         break;
         
@@ -163,6 +165,7 @@ void AreaEditor::drawCanvas() {
         style.wallShadowAlpha = 1.0f;
         style.edgeAlpha = 0.0f;
         style.mobAlpha = 0.0f;
+        style.decalAlpha = 1.0f;
         style.treeShadowAlpha = showShadows ? 1.0f : 0.0f;
         style.backgroundAlpha = 1.0f;
         style.overlayAlpha = 0.0f;
@@ -200,6 +203,11 @@ void AreaEditor::drawCanvas() {
             interpolateNumber(
                 t, 0.0f, quickPreviewTimer.duration / 2.0f,
                 style.mobAlpha, 0.0f
+            );
+        style.decalAlpha =
+            interpolateNumber(
+                t, 0.0f, quickPreviewTimer.duration / 2.0f,
+                style.decalAlpha, 1.0f
             );
         style.treeShadowAlpha =
             interpolateNumber(
@@ -283,11 +291,16 @@ void AreaEditor::drawCanvas() {
     
     drawPaths(style);
     
+    drawDecals(style);
+    
     drawTreeShadows(style);
     
     if(state == EDITOR_STATE_DETAILS) {
         drawSelectionAndTransformationThings(
-            detailsSelCtrl, curTransformationWidget, false
+            decalsSelCtrl, curTransformationWidget, false
+        );
+        drawSelectionAndTransformationThings(
+            shadowsSelCtrl, curTransformationWidget, false
         );
     } else if(state == EDITOR_STATE_GAMEPLAY) {
         drawRegions(style);
@@ -508,6 +521,7 @@ void AreaEditor::drawCanvas() {
         subState == EDITOR_SUB_STATE_NEW_MOB_LINK ||
         subState == EDITOR_SUB_STATE_STORE_MOB_INSIDE ||
         subState == EDITOR_SUB_STATE_PATH_DRAWING ||
+        subState == EDITOR_SUB_STATE_NEW_DECAL ||
         subState == EDITOR_SUB_STATE_NEW_SHADOW
     ) {
         Point marker = game.editorsView.mouseCursorWorldPos;
@@ -1920,6 +1934,36 @@ void AreaEditor::drawSectors(const AreaEdCanvasStyle& style) {
 
 
 /**
+ * @brief Draws the decals onto the canvas.
+ *
+ * @param style Canvas style.
+ */
+void AreaEditor::drawDecals(const AreaEdCanvasStyle& style) {
+    const ALLEGRO_COLOR DECAL_OUTLINE_COLOR = al_map_rgb(128, 192, 128);
+    
+    forIdx(d, game.curArea->decals) {
+        Decal* dPtr = game.curArea->decals[d];
+        //Draw the decal proper.
+        dPtr->draw(style.decalAlpha);
+        
+        if(
+            state == EDITOR_STATE_DETAILS &&
+            detailsMode == DETAILS_MODE_DECALS
+        ) {
+            //Draw the selection highlight.
+            drawRotatedRectangle(
+                dPtr->pose.pos, dPtr->pose.size, dPtr->pose.angle,
+                decalSelection.contains(d) ?
+                getSelectionEffectReplacementColor(DECAL_OUTLINE_COLOR) :
+                DECAL_OUTLINE_COLOR,
+                4.0 / game.editorsView.cam.zoom
+            );
+        }
+    }
+}
+
+
+/**
  * @brief Draws the tree shadows onto the canvas.
  *
  * @param style Canvas style.
@@ -1958,7 +2002,10 @@ void AreaEditor::drawTreeShadows(const AreaEdCanvasStyle& style) {
             sPtr->pose.angle, multAlpha(sPtr->tint, style.treeShadowAlpha)
         );
         
-        if(state == EDITOR_STATE_DETAILS) {
+        if(
+            state == EDITOR_STATE_DETAILS &&
+            detailsMode == DETAILS_MODE_SHADOWS
+        ) {
             //Draw the selection highlight.
             drawRotatedRectangle(
                 sPtr->pose.pos, sPtr->pose.size, sPtr->pose.angle,

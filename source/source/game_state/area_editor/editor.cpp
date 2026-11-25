@@ -168,6 +168,7 @@ AreaEditor::AreaEditor() :
     registerCmd(&AreaEditor::copyPropertiesCmd, "copy_properties");
     registerCmd(&AreaEditor::deleteAreaCmd, "delete_area");
     registerCmd(&AreaEditor::deleteCmd, "delete");
+    registerCmd(&AreaEditor::deleteDecalCmd, "delete_decal");
     registerCmd(&AreaEditor::deleteEdgeCmd, "delete_edge");
     registerCmd(&AreaEditor::deleteTreeShadowCmd, "delete_tree_shadow");
     registerCmd(&AreaEditor::duplicateMobsCmd, "duplicate_mobs");
@@ -179,6 +180,7 @@ AreaEditor::AreaEditor() :
     );
     registerCmd(&AreaEditor::layoutDrawingCmd, "layout_drawing");
     registerCmd(&AreaEditor::loadCmd, "load");
+    registerCmd(&AreaEditor::addNewDecalCmd, "add_new_decal");
     registerCmd(&AreaEditor::addNewMobCmd, "add_new_mob");
     registerCmd(&AreaEditor::addNewPathCmd, "add_new_path");
     registerCmd(&AreaEditor::addNewRegionCmd, "add_new_region");
@@ -436,6 +438,37 @@ AreaEditor::AreaEditor() :
     pathLinkSelection.disableChanges = true;
     pathLinkSelection.itemPadding = AREA_EDITOR::SELECTION_TW_PADDING;
     
+    decalSelection.onGetInfo =
+    [this] (size_t idx, Point * outCenter, Point * outSize, float * outAngle) {
+        *outCenter = game.curArea->decals[idx]->pose.pos;
+        *outSize = game.curArea->decals[idx]->pose.size;
+        *outAngle = game.curArea->decals[idx]->pose.angle;
+    };
+    decalSelection.onSetInfo =
+        [this] (
+            size_t idx, const Point & newCenter,
+            const Point & newSize, Angle newAngle
+    ) {
+        game.curArea->decals[idx]->pose.pos = newCenter;
+        game.curArea->decals[idx]->pose.size = newSize;
+        game.curArea->decals[idx]->pose.angle = newAngle;
+    };
+    decalSelection.onGetTotal =
+    [this] () {
+        return game.curArea->decals.size();
+    };
+    decalSelection.onSelectionChanged =
+    [this] () {
+        setSelectionStatusText();
+    };
+    decalSelection.onIsEligible =
+    [this] (size_t idx) {
+        return state == EDITOR_STATE_DETAILS;
+    };
+    decalSelection.itemsAreRectangular = true;
+    decalSelection.itemsCanResize = true;
+    decalSelection.itemsCanRotate = true;
+    
     shadowSelection.onGetInfo =
     [this] (size_t idx, Point * outCenter, Point * outSize, float * outAngle) {
         *outCenter = game.curArea->treeShadows[idx]->pose.pos;
@@ -554,14 +587,23 @@ AreaEditor::AreaEditor() :
     pathsSelCtrl.clickingSelectedUnselectsOthers = false;
     pathsSelCtrl.allowSelectionRotation = true;
     
-    detailsSelCtrl.managers.push_back(&shadowSelection);
-    detailsSelCtrl.onSnapPoint =
+    decalsSelCtrl.managers.push_back(&decalSelection);
+    decalsSelCtrl.onSnapPoint =
     [this] (const Point & p) { return snapPoint(p); };
-    detailsSelCtrl.twTransformRule = SelectionController::OP_RULE_ALWAYS;
-    detailsSelCtrl.dragMoveRule = SelectionController::OP_RULE_NEVER;
-    detailsSelCtrl.overlapsCycle = true;
-    detailsSelCtrl.clickingSelectedUnselectsOthers = false;
-    detailsSelCtrl.allowSelectionRotation = false;
+    decalsSelCtrl.twTransformRule = SelectionController::OP_RULE_ALWAYS;
+    decalsSelCtrl.dragMoveRule = SelectionController::OP_RULE_NEVER;
+    decalsSelCtrl.overlapsCycle = true;
+    decalsSelCtrl.clickingSelectedUnselectsOthers = false;
+    decalsSelCtrl.allowSelectionRotation = false;
+    
+    shadowsSelCtrl.managers.push_back(&shadowSelection);
+    shadowsSelCtrl.onSnapPoint =
+    [this] (const Point & p) { return snapPoint(p); };
+    shadowsSelCtrl.twTransformRule = SelectionController::OP_RULE_ALWAYS;
+    shadowsSelCtrl.dragMoveRule = SelectionController::OP_RULE_NEVER;
+    shadowsSelCtrl.overlapsCycle = true;
+    shadowsSelCtrl.clickingSelectedUnselectsOthers = false;
+    shadowsSelCtrl.allowSelectionRotation = false;
     
     gameplaySelCtrl.managers.push_back(&regionSelection);
     gameplaySelCtrl.onSnapPoint =
@@ -584,9 +626,32 @@ AreaEditor::AreaEditor() :
     selectionControllers.push_back(&layoutSelCtrl);
     selectionControllers.push_back(&mobsSelCtrl);
     selectionControllers.push_back(&pathsSelCtrl);
-    selectionControllers.push_back(&detailsSelCtrl);
+    selectionControllers.push_back(&decalsSelCtrl);
+    selectionControllers.push_back(&shadowsSelCtrl);
     selectionControllers.push_back(&gameplaySelCtrl);
     selectionControllers.push_back(&reviewSelCtrl);
+}
+
+
+/**
+ * @brief Code to run for the new decal command.
+ *
+ * @param inputValue Value of the player input for the command.
+ */
+void AreaEditor::addNewDecalCmd(float inputValue) {
+    if(inputValue < 0.5f) return;
+    
+    if(!isSelectionIdle()) {
+        return;
+    }
+    
+    if(subState == EDITOR_SUB_STATE_NEW_DECAL) {
+        return;
+    }
+    
+    clearSelections();
+    setStatus("Use the canvas to place a new decal.");
+    subState = EDITOR_SUB_STATE_NEW_DECAL;
 }
 
 
@@ -814,7 +879,6 @@ void AreaEditor::changeState(const EDITOR_STATE newState) {
         pathsSelCtrl.enable(true);
         break;
     } case EDITOR_STATE_DETAILS: {
-        detailsSelCtrl.enable(true);
         break;
     } case EDITOR_STATE_GAMEPLAY: {
         gameplaySelCtrl.enable(true);
@@ -891,6 +955,11 @@ void AreaEditor::clearCurrentArea() {
     clearAreaTextures();
     
     if(game.curArea) {
+        forIdx(d, game.curArea->decals) {
+            game.content.bitmaps.list.free(
+                game.curArea->decals[d]->bmpName
+            );
+        }
         forIdx(s, game.curArea->treeShadows) {
             game.content.bitmaps.list.free(
                 game.curArea->treeShadows[s]->bmpName
@@ -956,6 +1025,8 @@ void AreaEditor::clearProblems() {
     problemType = EPT_NONE_YET;
     problemTitle.clear();
     problemDescription.clear();
+    
+    problemDecalPtr = nullptr;
     problemEdgeIntersection.e1 = nullptr;
     problemEdgeIntersection.e2 = nullptr;
     problemMobPtr = nullptr;
@@ -1187,7 +1258,17 @@ void AreaEditor::deleteCmd(float inputValue) {
         deletePathCmd(1.0f);
         break;
     } case EDITOR_STATE_DETAILS: {
-        deleteTreeShadowCmd(1.0f);
+        switch(detailsMode) {
+        case DETAILS_MODE_DATA: {
+            break;
+        } case DETAILS_MODE_DECALS: {
+            deleteDecalCmd(1.0f);
+            break;
+        } case DETAILS_MODE_SHADOWS: {
+            deleteTreeShadowCmd(1.0f);
+            break;
+        }
+        }
         break;
     } case EDITOR_STATE_REVIEW: {
         deleteReminderCmd(1.0f);
@@ -1296,6 +1377,46 @@ void AreaEditor::deleteCurrentArea() {
             finishUp
         );
     }
+}
+
+
+/**
+ * @brief Code to run for the delete decal command.
+ *
+ * @param inputValue Value of the player input for the command.
+ */
+void AreaEditor::deleteDecalCmd(float inputValue) {
+    if(inputValue < 0.5f) return;
+    
+    //Check if the user can delete.
+    if(!isSelectionIdle()) {
+        return;
+    }
+    
+    if(!decalSelection.hasAny()) {
+        setStatus("You have to select decals to delete!", true);
+        return;
+    }
+    
+    //Prepare everything.
+    registerChange("decal deletion");
+    size_t singleDeletionIdx = decalSelection.getSingleItemIdx();
+    size_t nDeletions = decalSelection.getCount();
+    
+    //Delete!
+    deleteSelectedDecals();
+    
+    //Cleanup.
+    clearSelections();
+    subState = EDITOR_SUB_STATE_NONE;
+    
+    //Report.
+    setStatus(
+        "Deleted " +
+        getAmountOrIdxDescription(
+            singleDeletionIdx, nDeletions, "decal"
+        ) + "."
+    );
 }
 
 
@@ -2578,10 +2699,26 @@ void AreaEditor::goToProblem() {
         
         break;
         
+    } case EPT_UNKNOWN_DECAL: {
+
+        RectCorners camera =
+            getRotatedRectangleBBox(
+                Rect(problemDecalPtr->pose.pos, problemDecalPtr->pose.size),
+                problemDecalPtr->pose.angle
+            );
+            
+        changeState(EDITOR_STATE_DETAILS);
+        decalSelection.setSingle(
+            game.curArea->findDecalIdx(problemDecalPtr)
+        );
+        centerCamera(camera);
+        
+        break;
+        
     } case EPT_UNKNOWN_SHADOW: {
 
         RectCorners camera =
-            getTransformedRectangleBBox(
+            getRotatedRectangleBBox(
                 Rect(problemShadowPtr->pose.pos, problemShadowPtr->pose.size),
                 problemShadowPtr->pose.angle
             );
@@ -3528,7 +3665,17 @@ void AreaEditor::selectAllCmd(float inputValue) {
             pathLinkSelection.addAll(game.curArea->editorPathLinks.size());
             
         } else if(state == EDITOR_STATE_DETAILS) {
-            shadowSelection.addAll(game.curArea->treeShadows.size());
+            switch(detailsMode) {
+            case DETAILS_MODE_DATA: {
+                break;
+            } case DETAILS_MODE_DECALS: {
+                decalSelection.addAll(game.curArea->decals.size());
+                break;
+            } case DETAILS_MODE_SHADOWS: {
+                shadowSelection.addAll(game.curArea->treeShadows.size());
+                break;
+            }
+            }
             
         } else if(state == EDITOR_STATE_GAMEPLAY) {
             regionSelection.addAll(game.curArea->regions.size());
@@ -3727,14 +3874,32 @@ void AreaEditor::setSelectionStatusText() {
         break;
         
     } case EDITOR_STATE_DETAILS: {
-        if(shadowSelection.hasAny()) {
-            setStatus(
-                "Selected " +
-                getAmountOrIdxDescription(
-                    shadowSelection.getSingleItemIdx(),
-                    shadowSelection.getCount(), "tree shadow"
-                ) + "."
-            );
+        switch(detailsMode) {
+        case DETAILS_MODE_DATA: {
+            break;
+        } case DETAILS_MODE_DECALS: {
+            if(decalSelection.hasAny()) {
+                setStatus(
+                    "Selected " +
+                    getAmountOrIdxDescription(
+                        decalSelection.getSingleItemIdx(),
+                        decalSelection.getCount(), "decal"
+                    ) + "."
+                );
+            }
+            break;
+        } case DETAILS_MODE_SHADOWS: {
+            if(shadowSelection.hasAny()) {
+                setStatus(
+                    "Selected " +
+                    getAmountOrIdxDescription(
+                        shadowSelection.getSingleItemIdx(),
+                        shadowSelection.getCount(), "tree shadow"
+                    ) + "."
+                );
+            }
+            break;
+        }
         }
         break;
         

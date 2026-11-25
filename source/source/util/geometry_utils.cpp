@@ -1539,15 +1539,13 @@ Point getRatioPointInRing(
 
 
 /**
- * @brief Gets the bounding box coordinates of a rectangle that has undergone
- * translation, scale, and/or rotation transformations, and places it
- * in the specified point structs.
+ * @brief Gets the bounding box coordinates of a rotated rectangle.
  *
  * @param rect The rectangle.
  * @param angle Angle of the rectangle's rotation.
  * @return The corners' coordinates.
  */
-RectCorners getTransformedRectangleBBox(const Rect& rect, Angle angle) {
+RectCorners getRotatedRectangleBBox(const Rect& rect, Angle angle) {
     bool gotMinX = false;
     bool gotMaxX = false;
     bool gotMinY = false;

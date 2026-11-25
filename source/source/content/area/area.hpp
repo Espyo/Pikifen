@@ -155,8 +155,45 @@ public:
 
 
 /**
+ * @brief Represents a texture imprinted onto the floor.
+ */
+class Decal {
+
+public:
+
+    //--- Public members ---
+    
+    //Internal name of the decal texture.
+    string bmpName;
+    
+    //Decal texture.
+    ALLEGRO_BITMAP* bitmap = nullptr;
+    
+    //Positional data.
+    Pose2d pose;
+    
+    //Tint color.
+    ALLEGRO_COLOR tint = COLOR_WHITE;
+    
+    //Bounding box. Cache for performance.
+    RectCorners bbox;
+    
+    //Floor sector. Cache for performance.
+    Sector* floorSector = nullptr;
+    
+    
+    //--- Public function declarations ---
+    
+    ~Decal();
+    void draw(float alphaMultiplier = 1.0f) const;
+    void compile();
+    
+};
+
+
+/**
  * @brief Info about the shadows cast onto the area by a tree
- * (or whatever the game maker desires).
+ * (or whatever the area maker desires).
  */
 class TreeShadow {
 
@@ -264,6 +301,9 @@ public:
     //List of path links for use in the area editor.
     vector<EditorPathLink> editorPathLinks;
     
+    //List of decals.
+    vector<Decal*> decals;
+    
     //List of tree shadows.
     vector<TreeShadow*> treeShadows;
     
@@ -275,7 +315,7 @@ public:
     
     //Internal name of the background bitmap.
     string bgBmpName;
-
+    
     //Background texture transformation.
     Transform2d bgBmpTrans;
     
@@ -356,6 +396,7 @@ public:
     void connectEdgeToVertex(Edge* ePtr, Vertex* vPtr, size_t endpoint);
     void connectSectorEdges(Sector* sPtr);
     void connectVertexEdges(Vertex* vPtr);
+    size_t findDecalIdx(const Decal* dPtr) const;
     size_t findEdgeIdx(const Edge* ePtr) const;
     size_t findMobGenIdx(const MobGen* mPtr) const;
     size_t findEditorPathLinkIdx(const EditorPathLink* elPtr) const;
@@ -404,8 +445,8 @@ public:
     void setupEditorPathLinks();
     
     
-    protected:
-    
+protected:
+
     //--- Protected function declarations ---
     
     void loadOldMissionSystem(DataNode* node);

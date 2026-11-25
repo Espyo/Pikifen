@@ -83,20 +83,23 @@ Next tasks (roughly sorted most important first)
     Controls improvements
         Info
             Gotta make a list of what problems I've found + what problems Inpution solves, in order to really understand what kind of solution to build
+                If I want to capture input (control binds menu) I don't want the input to be acted upon as an action afterwards
                 If the terminal is open, other systems shouldn't get events, otherwise you get the player moving whenever you type W. But...if they don't, they for instance don't receive a "button up" event for when the player releases W (which the player was holding when they opened the terminal)
                 If I'm holding the "charge laser" button, pause the game, release the button, then hold it again and unpause, I expect the laser to continue charging from where I left off
                 If you're holding a direction in the radar screen then swap screens without releasing, it'll keep going in that direction when you come back
-            Hierarchy
-                Hardware mediator
-                Console
-                Modal's text input
-                Dear ImGui editor text input
-                Maker tools
-                Current state's menu
-                Current state proper
+                Using a scroll wheel can never translate into an action because it's stateless
             Maybe: Have an input manager, and all things that want to read inputs subscribe to it. The input manager then sends or does not send the data to the different subscribers based on each one's event propagation rules
             What if I make Inpution work via polling only? You could ask like inputionManager.wasActionPressedThisFrame(ACTION_JUMP) or inputionManager.wasActionPressedSinceLastPoll(ACTION_JUMP)
+            Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
             Maybe the dev should inform Inpution of what states block input from going to other states. Like Console blocks menus and gameplay, menus block gameplay
+                Pikifen's hierarchy
+                    Hardware mediator - always
+                    Console
+                    Modal's text input
+                    Dear ImGui editor text input
+                    Maker tools
+                    Current state's menu
+                    Current state proper
         Consider having different control managers, one for the system things, one for gameplay, one for editor shortcuts
         Controls should support multiple players, including a "none" player for things like maker tools, screenshot, etc.
         Controls menus
@@ -119,6 +122,7 @@ Next tasks (roughly sorted most important first)
         An option to add specific/all/unbound actions to the inventory, like dismiss, next leader, etc.
         If the player has the same input bound to different actions, there should be a warning... Except a lot of them are okay to have, like movement + leader cursor movement, menu movement + radar panning, etc.
         Pressing left or right on a modal with a text input will just move the caret, but HOLDING will make the repeat events trigger
+            I think I'll have to remove the repeater logic from Inpution, and move it to the GUI
     Visual improvements
         https://github.com/Helodity/Pikifen/tree/graphic-revamp
         Lighting https://github.com/Espyo/Pikifen/pull/113
@@ -151,6 +155,8 @@ Next tasks (roughly sorted most important first)
     Update the inhale sound https://freesound.org/people/Sadiquecat/sounds/817257/ (thanks Neo)
     Areas should be able to include "decals", in the same vein as tree shadows. These are a lightweight way to add leaves, rocks, pebbles, sticks, small plants, cobwebs, etc. to the area's terrain without using sectors or objects
         Add the previously mentioned ones to the base content
+        When placing a new one in the area editor, it should use the same properties as the previously-placed one
+        Add other editor niceties like mobs have, like duplication
     Content manager should load and unload different parts of the content (manifests, data, graphics) through flags, not a level enum (basic, editor, full) with arbitrary cut-off points
     The camera (at least for editors and radar) should control where it wants to go based on the specified rectangle corners. Then, every frame, it interpolates between the currently-visible corners and the intended corners and change the X, Y, and zoom to match. This should allow smoothly zooming in and out in editors while keeping the point under the mouse fixed
         Also add logic to release the mouse while moving the camera to make it slide and lose speed over time
@@ -759,7 +765,7 @@ Misc. things (to be implemented whenever)
             Make sectors et al have a member of the "reference" type, which is used to refer to another sector, edge, etc.? This would probably make the organization between pointers and indexes more foolproof
             Show mobs as sprites of the mob proper. In mob editing mode, also show a circle around them to help make it clear what their radius and angle are
             Add regression-testing in-game
-            Show a preview of the object's position and size when you duplicate one or are about to place it (thanks GuyWhoLikesCats)
+            Show a preview of the object/decal's position and size when you duplicate one or are about to place it (thanks GuyWhoLikesCats)
             When you want to pick a song, a dialog should appear listing all of them, separating the area songs from the other ones, and also showing the tags and credits
             A way to toggle the selection transformation widget via a button press (thanks Helodity)
             A way to change the area type between simple and mission

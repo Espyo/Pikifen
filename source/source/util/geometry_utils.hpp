@@ -129,8 +129,8 @@ public:
     float toFloat();
     
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //Distance squared. Most operations are based on this number.
@@ -324,7 +324,7 @@ Point getRatioPointInRing(
     float innerDist, float outerDist,
     float arc, float arcRot, float ratio
 );
-RectCorners getTransformedRectangleBBox(const Rect& rect, Angle angle);
+RectCorners getRotatedRectangleBBox(const Rect& rect, Angle angle);
 float getVerticalAlignOffset(V_ALIGN_MODE mode, float height);
 Angle inchTowardsAngle(Angle start, Angle target, Angle maxStep);
 Angle interpolateAngle(
