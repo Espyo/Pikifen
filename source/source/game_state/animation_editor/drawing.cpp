@@ -460,7 +460,7 @@ void AnimationEditor::drawSideViewSprite(const Sprite* s) {
     
     ALLEGRO_COLOR color = COLOR_EMPTY;
     RectCorners corners =
-        getTransformedRectangleBBox(
+        getRotatedRectangleBBox(
             Rect(s->tf.trans, s->bmpSize * s->tf.scale), s->tf.rot
         );
     corners.br.y = 0; //Bottom aligns with the floor.

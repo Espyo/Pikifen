@@ -489,6 +489,33 @@ void AreaEditor::deleteEdge(Edge* ePtr) {
 
 
 /**
+ * @brief Removes and deletes the selected decals.
+ */
+void AreaEditor::deleteSelectedDecals() {
+    const set<size_t>& selectedDecals = decalSelection.getItemIdxs();
+    vector<size_t> decalIdxsToDelete(
+        selectedDecals.begin(), selectedDecals.end()
+    );
+    
+    while(!decalIdxsToDelete.empty()) {
+        size_t decalIdxToDelete = decalIdxsToDelete[0];
+        
+        //Delete it.
+        delete game.curArea->decals[decalIdxToDelete];
+        eraseInVector(game.curArea->decals, decalIdxToDelete);
+        
+        //Adjust the indexes of the next ones to process.
+        decalIdxsToDelete.erase(decalIdxsToDelete.begin());
+        forIdx(d, decalIdxsToDelete) {
+            adjustMisalignedIdx(
+                decalIdxsToDelete[d], decalIdxToDelete, false
+            );
+        }
+    }
+}
+
+
+/**
  * @brief Removes and deletes the selected edges. The sectors on each side
  * of the edge are merged, so the smallest sector will be deleted. In addition,
  * this operation will remove and delete any sectors that would
@@ -822,6 +849,9 @@ void AreaEditor::findProblems() {
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsPathStopsIntersecting();
+    if(problemType != EPT_NONE_YET) return;
+    
+    findProblemsUnknownDecal();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsUnknownTreeShadow();
@@ -1685,6 +1715,25 @@ void AreaEditor::findProblemsTypelessMob() {
             problemDescription =
                 "It has an invalid category or type set. "
                 "Give it a proper type or delete it.";
+            return;
+        }
+    }
+}
+
+
+/**
+ * @brief Checks for any unknown decal texture in the area, and fills the
+ * problem info if so.
+ */
+void AreaEditor::findProblemsUnknownDecal() {
+    forIdx(d, game.curArea->decals) {
+        if(game.curArea->decals[d]->bitmap == game.bmpError) {
+            problemDecalPtr = game.curArea->decals[d];
+            problemType = EPT_UNKNOWN_DECAL;
+            problemTitle = "Decal with invalid texture!";
+            problemDescription =
+                "Texture name: \"" +
+                game.curArea->decals[d]->bmpName + "\".";
             return;
         }
     }
@@ -2776,6 +2825,14 @@ void AreaEditor::resizeEverything(float mults[2]) {
     }
     forIdx(s, game.curArea->pathStops) {
         game.curArea->pathStops[s]->calculateDists();
+    }
+    
+    forIdx(d, game.curArea->decals) {
+        Decal* dPtr = game.curArea->decals[d];
+        dPtr->pose.pos.x *= mults[0];
+        dPtr->pose.pos.y *= mults[1];
+        dPtr->pose.size.x *= mults[0];
+        dPtr->pose.size.y *= mults[1];
     }
     
     forIdx(s, game.curArea->treeShadows) {

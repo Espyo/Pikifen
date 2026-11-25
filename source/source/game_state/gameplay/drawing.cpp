@@ -1966,6 +1966,7 @@ void GameplayState::drawWorldComponents(
     //but this is a nice estimate.
     components.reserve(
         game.curArea->sectors.size() + //Sectors.
+        game.curArea->decals.size() + //Decals.
         mobs.all.size() + //Mob shadows.
         mobs.all.size() + //Mobs.
         particles.getCount() //Particles.
@@ -1986,6 +1987,24 @@ void GameplayState::drawWorldComponents(
         WorldComponent c;
         c.sectorPtr = sPtr;
         c.z = sPtr->floorZ;
+        components.push_back(c);
+    }
+    
+    //Decals.
+    forIdx(d, game.curArea->decals) {
+        Decal* dPtr = game.curArea->decals[d];
+        
+        if(
+            !bmpOutput &&
+            !rectanglesIntersect(dPtr->bbox, view.worldCorners)
+        ) {
+            //Off-camera.
+            continue;
+        }
+        
+        WorldComponent c;
+        c.decalPtr = dPtr;
+        if(dPtr->floorSector) c.z = dPtr->floorSector->floorZ + 0.001f;
         components.push_back(c);
     }
     
@@ -2180,6 +2199,9 @@ void GameplayState::drawWorldComponents(
                 game.wallOffsetEffectBuffer,
                 1.0f, view
             );
+            
+        } else if(cPtr->decalPtr) {
+            cPtr->decalPtr->draw();
             
         } else if(cPtr->mobShadowPtr) {
             float deltaZ = 0;

@@ -5677,7 +5677,7 @@ bool Editor::SelectionController::updateRubberBand(
                 managers[m]->itemsAreRectangular
             ) {
                 iCorners =
-                    getTransformedRectangleBBox(
+                    getRotatedRectangleBBox(
                         Rect(iCenter, iSize), iAngle
                     );
             } else {
@@ -6170,7 +6170,7 @@ bool Editor::SelectionManager::getBBox(Rect* outRect) const {
         
         if(itemsCanRotate && itemsAreRectangular) {
             iCorners =
-                getTransformedRectangleBBox(
+                getRotatedRectangleBBox(
                     Rect(iCenter, iSize), iAngle
                 );
         } else {
