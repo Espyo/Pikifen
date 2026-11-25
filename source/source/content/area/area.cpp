@@ -183,6 +183,9 @@ void Area::clear() {
     forIdx(s, pathStops) {
         delete pathStops[s];
     }
+    forIdx(d, decals) {
+        delete decals[d];
+    }
     forIdx(s, treeShadows) {
         delete treeShadows[s];
     }
@@ -196,6 +199,7 @@ void Area::clear() {
     mobGenerators.clear();
     pathStops.clear();
     editorPathLinks.clear();
+    decals.clear();
     treeShadows.clear();
     regions.clear();
     bmap.clear();
@@ -275,6 +279,10 @@ void Area::clone(Area& other) {
     other.pathStops.reserve(pathStops.size());
     forIdx(s, pathStops) {
         other.pathStops.push_back(new PathStop());
+    }
+    other.decals.reserve(decals.size());
+    forIdx(d, decals) {
+        other.decals.push_back(new Decal());
     }
     other.treeShadows.reserve(treeShadows.size());
     forIdx(t, treeShadows) {
@@ -382,6 +390,16 @@ void Area::clone(Area& other) {
             newLink->distance = sPtr->links[l]->distance;
             osPtr->links.push_back(newLink);
         }
+    }
+    
+    forIdx(d, decals) {
+        Decal* dPtr = decals[d];
+        Decal* otPtr = other.decals[d];
+        otPtr->tint = dPtr->tint;
+        otPtr->pose = dPtr->pose;
+        otPtr->bmpName = dPtr->bmpName;
+        otPtr->bitmap =
+            game.content.bitmaps.list.get(dPtr->bmpName, nullptr, false);
     }
     
     forIdx(t, treeShadows) {
@@ -657,6 +675,21 @@ void Area::deleteVertex(const Vertex* vPtr) {
             return;
         }
     }
+}
+
+
+/**
+ * @brief Scans the list of decals and retrieves the index of
+ * the specified decal.
+ *
+ * @param dPtr Decal to find.
+ * @return The index, or INVALID if not found.
+ */
+size_t Area::findDecalIdx(const Decal* dPtr) const {
+    forIdx(d, decals) {
+        if(decals[d] == dPtr) return d;
+    }
+    return INVALID;
 }
 
 
@@ -1446,6 +1479,44 @@ void Area::loadGeometryFromDataNode(
         newStop->radius = std::max(newStop->radius, PATHS::MIN_STOP_RADIUS);
         
         pathStops.push_back(newStop);
+    }
+    
+    if(game.perfMon) {
+        game.perfMon->finishMeasurement();
+    }
+    
+    //Decals.
+    if(game.perfMon) {
+        game.perfMon->startMeasurement("Area -- Decals");
+    }
+    
+    DataNode* decalsNode = node->getChildByName("decals");
+    size_t nDecals = decalsNode->getNrOfChildren();
+    for(size_t d = 0; d < nDecals; d++) {
+        DataNode* decalNode = decalsNode->getChild(d);
+        ReaderSetter dRS(decalNode);
+        Decal* newDecal = new Decal();
+        
+        dRS.set("pos", newDecal->pose.pos);
+        dRS.set("size", newDecal->pose.size);
+        dRS.set("angle", newDecal->pose.angle);
+        dRS.set("tint", newDecal->tint);
+        dRS.set("file", newDecal->bmpName);
+        
+        newDecal->bitmap =
+            game.content.bitmaps.list.get(newDecal->bmpName, nullptr);
+        if(
+            newDecal->bitmap == game.bmpError &&
+            level >= CONTENT_LOAD_LEVEL_FULL
+        ) {
+            game.log.write(
+                LOG_LEVEL_ERROR,
+                "Unknown decal texture \"" + newDecal->bmpName + "\"!",
+                decalNode
+            );
+        }
+        
+        decals.push_back(newDecal);
     }
     
     if(game.perfMon) {
@@ -2783,6 +2854,22 @@ void Area::saveGeometryToDataNode(DataNode* node) {
         
     }
     
+    //Decals.
+    DataNode* decalsNode = node->addNew("decals");
+    forIdx(d, decals) {
+        //Decal.
+        Decal* dPtr = decals[d];
+        DataNode* decalNode = decalsNode->addNew("decal");
+        GetterWriter dGW(decalNode);
+        
+        dGW.write("pos", dPtr->pose.pos);
+        dGW.write("size", dPtr->pose.size);
+        dGW.write("angle", dPtr->pose.angle);
+        dGW.write("tint", dPtr->tint);
+        dGW.write("file", dPtr->bmpName);
+        
+    }
+    
     //Tree shadows.
     DataNode* shadowsNode = node->addNew("tree_shadows");
     forIdx(s, treeShadows) {
@@ -3152,6 +3239,34 @@ size_t Blockmap::getRow(float y) const {
 
 #pragma endregion
 #pragma region Others
+
+
+/**
+ * @brief Destroys the decal object.
+ */
+Decal::~Decal() {
+    game.content.bitmaps.list.free(bmpName);
+}
+
+
+/**
+ * @brief Compiles some caches in preparations for gameplay.
+ */
+void Decal::compile() {
+    bbox = getRotatedRectangleBBox(Rect(pose.pos, pose.size), pose.angle);
+    floorSector = getSector(pose.pos, nullptr, true);
+}
+
+
+/**
+ * @brief Draws it on-screen.
+ */
+void Decal::draw(float alphaMultiplier) const {
+    drawBitmap(
+        bitmap, pose.pos, pose.size,
+        pose.angle, multAlpha(tint, alphaMultiplier)
+    );
+}
 
 
 /**

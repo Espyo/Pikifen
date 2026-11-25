@@ -13,9 +13,10 @@
 #include <cstdio>
 
 
-class Sector;
+class Decal;
 class Mob;
 class Particle;
+class Sector;
 
 
 /**
@@ -30,6 +31,9 @@ public:
     
     //If it's a sector, this points to it.
     Sector* sectorPtr = nullptr;
+    
+    //If it's a decal, this points to it.
+    Decal* decalPtr = nullptr;
     
     //If it's a mob shadow, this points to its mob.
     Mob* mobShadowPtr = nullptr;
