@@ -14,6 +14,41 @@
 
 <body onload="setup('Script', ['Making content'], ['making.html']);">
   <div id="page-content">
+
+    <div class="nutshell">
+      <details>
+        <summary>In a nutshell...</summary>
+        <div>
+          <p>Scripts use an event-driven <a href="http://en.wikipedia.org/wiki/Finite-state_machine">finite-state machine</a>. An object is always in one of several <b>states</b> (e.g. sleeping, going home, biting). In this state, it can respond to a series of <b>events</b> (e.g. when it sees a Pikmin, when it reaches its home, when it loses health). Its response consists of a list of <b>actions</b> (e.g. changing animation, changing state, swallowing Pikmin in its mouth, walk somewhere).</p>
+          <hr>
+          <p>Script creation outline:</p>
+          <ol>
+            <li><a href="#creating">Create</a> a <code>script.txt</code> file in <code>game_data/&lt;<a href="making.html#packs">pack</a>&gt;/mob_types/&lt;category&gt;/&lt;type&gt;</code>.</li>
+            <li>Inside, add a <code>script</code> block. This means one line has <code>script {</code>, and another has <code>}</code>.</li>
+            <li>Inside the script block, create a block for the name of a <a href="#state">state</a>.</li>
+            <li>Inside a state's block, create a block for an <a href="#event">event</a>. See <a href="events.html">here</a> for a list of events.</li>
+            <li>Inside an event's block, write one <a href="#action">action</a> per line. See <a href="actions.html">here</a> for a list of actions.</li>
+            <li>In the same file, add the <code>first_state</code> <a href="#script-props">property</a>, which specifies what the starting state is, and <code>death_state</code>, which is the state to go to when the health reaches zero.</li>
+            <li>
+              In <code>data.txt</code> in the same folder, next to the existing <a href="mob_type.html">object</a> properties, add the following properties:
+              <ul>
+                <li><code>territory_radius</code>.</li>
+                <li><code>reaches</code>, which is a block with named "reaches". Each reach uses the format <code>&lt;pie-slice 1 radius&gt; &lt;pie-slice 1 angle&gt; &lt;pie-slice 2 radius&gt; &lt;pie-slice 2 angle&gt;</code> (the latter two are optional).</li>
+              </ul>
+            </li>
+          </ol>
+          <hr>
+          <p>Notes:</p>
+          <ul>
+            <li>To chase after an object, it must first be <a href="#reach">focused</a> on to.</li>
+            <li>For an enemy to <a href="#attacking">eat</a>, it must first set how many Pikmin can be grabbed at max, and which body parts will do the grabbing. After some Pikmin are grabbed, it must then swallow them, which is what really kills them.</li>
+            <li>When an enemy <a href="#death">dies</a>, it should run the <code><a href="actions.html#start-dying">start_dying</a></code> and later, <code><a href="actions.html#finish-dying">finish_dying</a></code> actions.</li>
+            <li>An enemy can keep a list of <a href="#vars">variables</a> with any name you wish, and these variables can contain any value you want. You can refer to a variable's value in an action with <code>$variable_name</code>.</li>
+            <li>When switching states, the action that switches the state <a href="#precautions">should be</a> the last one run in the event.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
     
     <p>This page will explain how object scripts work in <i>Pikifen</i>, and how you can make your own. While this page focuses on object scripts, area scripts work exactly the same, other than being limited in what sorts of things they can do when compared to object scripts. If you're in a hurry, feel free to read just the lines in bold, and even skip to the section you need. Otherwise, read every step in the tutorial and follow along! Feel also free to copy and paste an existing enemy's scripts and properties and adjust them to your liking, instead of creating everything from scratch.</p>
 
