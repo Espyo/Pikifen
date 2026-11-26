@@ -139,6 +139,11 @@ figure img {
   width: 300px;
 }
 
+details summary {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 #header {
   background: #f0f8f0;
   border: none;
@@ -230,6 +235,14 @@ ul {
 
 .indent {
   margin-left: 40px;
+}
+
+.nutshell {
+  border: 2px solid black;
+  font-size: 80%;
+  margin: auto;
+  padding: 8px;
+  width: 500px;
 }
 
 .snug-ol ol {

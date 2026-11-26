@@ -14,6 +14,39 @@
 
 <body onload="setup('Areas', ['Making content'], ['making.html']);">
   <div id="page-content">
+
+    <div class="nutshell">
+      <details>
+        <summary>In a nutshell...</summary>
+        <div>
+          <p>An area's physical geometry is made up of neighboring <a href="http://en.wikipedia.org/wiki/Polygon">polygons</a>, which represent <b>floors</b> when seen from above. Their height can also be changed, and a polygon with a higher height than its neighbor creates a <b>wall</b>.</p>
+          <hr>
+          <p>Area creation outline:</p>
+          <ol>
+            <li>
+              Use the "Layout" mode to make the polygons (also called sectors).
+              <ul>
+                <li><a href="#moving-vertexes">Drag a polygon's vertexes</a> around to give it shape.</li>
+                <li>Double-click a polygon's lines to <a href="#adding-vertexes">create a new vertex</a>.</li>
+                <li>Use the "+" button on the panel to <a href="#new-sector">start drawing a new sector</a>.</li>
+                <li>Drag a vertex into another to merge the two. Connect edges to <a href="#stitching">stitch</a> them.</li>
+                <li>Edges between higher sectors to lower ones make <a href="#sector-height">walls</a>.</li>
+              </ul>
+            </li>
+            <li>Use the "Objects" mode to place the level's <a href="#mobs">objects</a>.</li>
+            <li>Use the "Paths" mode to make the Pikmin's <a href="#paths">paths</a>, by drawing the path stops and links between them.</li>
+            <li>Use the "Details" mode to make <a href="#tree-shadows">tree shadows</a>.</li>
+          </ol>
+          <hr>
+          <p>Notes:</p>
+          <ul>
+            <li><a href="#controls">Right-click-drag</a> moves the camera.</li>
+            <li>Objects will walk up floors within 50 units of each other. Use this for <a href="#ramps">ramps</a> and staircases.</li>
+            <li><a href="#precautions">Don't</a> overlap lines or create non-simple polygons.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
     
     <p>This page will explain how areas work in <i>Pikifen</i>, and how you can make your own. If you're in a hurry, feel free to read just the lines in bold, and even skip ahead to the section you need. Otherwise, read every step in the tutorial and follow along! Feel free to save your area after a section, and use the button in the toolbar to check out how it looks in-game.</p>
 
