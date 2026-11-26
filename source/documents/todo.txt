@@ -59,7 +59,6 @@ Next tasks (roughly sorted most important first)
         > DragXXX, SliderXXX, InputScalar: with ImGuiItemFlags_LiveEditOnInputScalar now defaulting to being disabled: inputting a value with the keyboard doesn't write intermediate values to the backing variable.
         > Windows/Tables settings entries can now record the last used date in YYYYMMDD format, allowing tools to run to e.g. delete entries that haven't been used in X months. (#9460) / Added bool io.ConfigIniSettingsSaveLastUsedDate to disable saving that info
         AddPrimitiveNameHere() functions now render slightly differently, but it should be fine
-    Replace the quick start guides in the manual with an "In a nutshell" box at the start of each article
     https://github.com/Espyo/Pikifen/compare/master...Helodity:Pikifen:pack-loading-restart
     Maker tool improvements
         The button-based maker tool activations could be made into commands sent to the console, and the player could add custom binds so they could customize calling the maker tools to be however they want
@@ -155,6 +154,7 @@ Next tasks (roughly sorted most important first)
     Update the inhale sound https://freesound.org/people/Sadiquecat/sounds/817257/ (thanks Neo)
     Areas should be able to include "decals", in the same vein as tree shadows. These are a lightweight way to add leaves, rocks, pebbles, sticks, small plants, cobwebs, etc. to the area's terrain without using sectors or objects
         Add the previously mentioned ones to the base content
+            Add some to DEV Lab
         When placing a new one in the area editor, it should use the same properties as the previously-placed one
         Add other editor niceties like mobs have, like duplication
     Content manager should load and unload different parts of the content (manifests, data, graphics) through flags, not a level enum (basic, editor, full) with arbitrary cut-off points

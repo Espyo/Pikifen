@@ -14,6 +14,32 @@
 
 <body onload="setup('Animations', ['Making content'], ['making.html']);">
   <div id="page-content">
+
+    <div class="nutshell">
+      <details>
+        <summary>In a nutshell...</summary>
+        <div>
+          <p>Animations are made up of <b><a href="http://en.wikipedia.org/wiki/Animation">frames</a></b> that are displayed in rapid succession. Each frame has a <b>sprite</b>, and info about how long it lasts. The engine reads sprites from sections of one or more images (called spritesheets). Besides the image, each sprite has <b>hitboxes</b>, which are connected to <b>body parts</b> (e.g. body, head, tail, etc.), and define whether that body part is currently damageable, causing damage, or being ignored. These hit"boxes" are actually cylinders.</p>
+          <hr>
+          <p>Animation creation outline:</p>
+          <ol>
+            <li><a href="#starting">Create the images</a> that will be used for the object's sprites. In every sprite's image, the object must be facing the right.</li>
+            <li>In the editor, load the object type whose animations you want to edit. Create the type's folder in <code>game_data/&lt;<a href="making.html#packs">pack</a>&gt;/mob_types/&lt;category&gt;</code> if it doesn't exist.</li>
+            <li>Use the "Body parts" mode to make the list of relevant <a href="#body-part">body parts</a>.</li>
+            <li>Use the "Sprites" mode to make the <a href="#sprite">sprites</a> to be used in future animations's frames.</li>
+            <li>Use the "Edit hitboxes" button to specify where each body part's <a href="#hitbox">hitbox</a> is and what it does. They can be dragged around and resized with the left mouse button.</li>
+            <li>Use the "Animations" mode to make the <a href="#anim">animations</a>.</li>
+            <li>Create the <a href="#necessary">necessary</a> animations for the type of object. To know which ones you need, check the corresponding category article from the <a href="mob_type.html#mob-categories">list of object categories</a>.</li>
+          </ol>
+          <hr>
+          <p>Notes:</p>
+          <ul>
+            <li><a href="#controls">Right-click-drag</a> moves the camera.</li>
+            <li>When making animations for Pikmin or leaders, use the "Pikmin top" or "Leader light" button on an animation's data to specify where the <a href="#pikmin-top">leaf/bud/flower/light</a> is on that frame.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
     
     <p>This page will explain how animations work in <i>Pikifen</i>, and how you can make your own. If you're in a hurry, feel free to read just the lines in bold, and even skip to the section you need. Otherwise, read every step in the tutorial and follow along!</p>
 
