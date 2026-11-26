@@ -14,6 +14,36 @@
 
 <body onload="setup('Object types', ['Making content'], ['making.html']);">
   <div id="page-content">
+
+    <div class="nutshell">
+      <details>
+        <summary>In a nutshell...</summary>
+        <div>
+          <p>Red Pikmin is a <b>type</b> of Pikmin, Wollyhop is a <b>type</b> of enemy, Captain Olimar is a <b>type</b> of leader, and wood bridge is a <b>type</b> of bridge. You then place in an area several instances of Wollyhop, several instances of wood bridge, (hopefully) one instance of Captain Olimar, etc. Each type has its own properties (color, max health, script, etc.).</p>
+          <hr>
+          <p>Object creation outline:</p>
+          <ol>
+            <li><a href="#creating">Create</a> a folder for your object's type in <code>game_data/&lt;<a href="making.html#packs">pack</a>&gt;/mob_types/&lt;category&gt;</code>.
+            <li>Inside, create <code>data.txt</code>.
+            <li>
+              Inside, write the <a href="#common-props">necessary properties</a>, which take on the format <code>property = value</code>, one per line.
+              <ul>
+                <li>The following are the most important, and should be fairly intuitive: <code>name</code>, <code>height</code>, <code>max_carriers</code>, <code>max_health</code>, <code>move_speed</code>, <code>pushable</code>, <code>pushes</code>, <code>radius</code>, <code>rotation_speed</code>, <code>weight</code>.</li>
+              </ul>
+            </li>
+            <li>Depending on the category, you must also add some more properties; check the <a href="#mob-categories">list of categories</a>.
+            <li>Create and set up the <a href="animation.html">animations</a> for it.
+          </ol>
+          <hr>
+          <p>Notes:</p>
+          <ul>
+            <li>Your object may also need a <a href="#scripts">script</a>; check if it does in the <a href="#mob-categories">list of categories</a>.</li>
+            <li>The "Custom" category is for fully custom objects. These too need a script.</li>
+            <li>In order for your object to attack or be attacked, you need to specify its <code>target_type</code>, <code>can_hunt</code>, and <code>can_hurt</code> <a href="#recommended-props">properties</a>.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
     
     <p>This page will instruct you on how to make object types in <i>Pikifen</i>. These include types of enemies, types of Pikmin, etc.</p>
 

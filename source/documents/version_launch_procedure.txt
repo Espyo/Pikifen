@@ -5,7 +5,6 @@
     Confirm that there are no staged or unstaged changes on git
     Make sure the documentation is up-to-date, especially the following:
         Main tutorials
-        Quick start guide
         Glossary
         FAQ
         Roadmap
