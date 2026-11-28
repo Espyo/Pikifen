@@ -410,6 +410,9 @@ Point scaleRectangleToBox(
     bool canShrinkX, bool canShrinkY,
     bool canChangeRatio
 );
+Rect transformRect(
+    const Rect& input, const Rect& inputSpace, const Rect& outputSpace
+);
 void updateMaxCoords(Point& maxCoords, const Point& newCoords);
 void updateMinCoords(Point& minCoords, const Point& newCoords);
 void updateMinMaxCoords(
