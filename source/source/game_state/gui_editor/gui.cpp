@@ -405,45 +405,6 @@ void GuiEditor::processGuiDialogOptionsControls() {
         "Default: " +
         b2s(OPTIONS::EDITORS_D::MMB_PAN) + "."
     );
-    
-    //Grid interval text.
-    ImGui::Text(
-        "Grid interval: %f", game.options.guiEd.gridInterval
-    );
-    
-    //Increase grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "+",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalIncreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Increase the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Plus"
-    );
-    
-    //Decrease grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "-",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalDecreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Decrease the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Minus"
-    );
 }
 
 
@@ -486,6 +447,14 @@ void GuiEditor::processGuiMenuBar() {
         if(ImGui::BeginMenu("Editor")) {
         
             processGuiMenuBarEditor();
+            ImGui::EndMenu();
+            
+        }
+        
+        //Edit menu.
+        if(ImGui::BeginMenu("Edit")) {
+        
+            processGuiMenuBarEdit();
             ImGui::EndMenu();
             
         }
@@ -548,6 +517,33 @@ void GuiEditor::processGuiMenuBar() {
         
         ImGui::EndMenuBar();
     }
+}
+
+
+/**
+ * @brief Processes the edit widgets in the
+ * Dear ImGui menu bar for this frame.
+ */
+void GuiEditor::processGuiMenuBarEdit() {
+    //Increase grid interval button.
+    if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
+        gridIntervalIncreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Increase the spacing on the grid.\n"
+        "Default grid spacing: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Plus"
+    );
+    
+    //Decrease grid interval button.
+    if(ImGui::MenuItem("Decrease grid interval", "Shift+Minus")) {
+        gridIntervalDecreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Decrease the spacing on the grid.\n"
+        "Default grid spacing: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Minus"
+    );
 }
 
 

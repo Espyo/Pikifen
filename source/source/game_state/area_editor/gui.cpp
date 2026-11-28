@@ -659,45 +659,6 @@ void AreaEditor::processGuiDialogOptionsMisc() {
         "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
     );
     
-    //Grid interval text.
-    ImGui::Text(
-        "Grid interval: %i", (int) game.options.areaEd.gridInterval
-    );
-    
-    //Increase grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "+",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalIncreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Increase the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Plus"
-    );
-    
-    //Decrease grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "-",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalDecreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Decrease the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Minus"
-    );
-    
     //Auto-backup interval value.
     int backupInterval = game.options.areaEd.backupInterval;
     ImGui::SetNextItemWidth(64.0f);
@@ -1022,6 +983,43 @@ void AreaEditor::processGuiMenuBarEdit() {
     setTooltip(
         "Deletes the selected things, if applicable.",
         "Delete"
+    );
+    
+    //Separator.
+    ImGui::Separator();
+    
+    //Increase grid interval button.
+    if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
+        gridIntervalIncreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Double the spacing on the grid, from " +
+        i2s(game.options.areaEd.gridInterval) + " to " +
+        i2s(
+            std::min(
+                game.options.areaEd.gridInterval * 2.0f,
+                AREA_EDITOR::MAX_GRID_INTERVAL
+            )
+        ) + ".\n"
+        "Default grid spacing: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Plus"
+    );
+    
+    //Decrease grid interval button.
+    if(ImGui::MenuItem("Decrease grid interval", "Shift+Minus")) {
+        gridIntervalDecreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Half the spacing on the grid, from " +
+        i2s(game.options.areaEd.gridInterval) + " to " +
+        i2s(
+            std::max(
+                AREA_EDITOR::MIN_GRID_INTERVAL,
+                game.options.areaEd.gridInterval / 2.0f
+            )
+        ) + ".\n"
+        "Default grid spacing: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Minus"
     );
 }
 
