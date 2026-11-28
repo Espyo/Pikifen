@@ -526,26 +526,24 @@ Hud::Hud() :
         "\\k radar \\k Open radar\n"
         "\n"
         "Pause (\\k pause \\k) and hit \"Help\" for more!";
-    TextGuiItem* controlGuide =
+    controlGuide =
         new TextGuiItem(controlGuideText, game.sysContent.fntSlim);
     controlGuide->flags = ALLEGRO_ALIGN_LEFT;
     controlGuide->lineWrap = true;
     controlGuide->controlCondensed = true;
     controlGuide->onDrawP =
-    [this, controlGuide] (const DrawInfo & draw) {
+    [this] (const DrawInfo & draw) {
         if(
             !game.options.misc.showControlGuide &&
             !game.options.advanced.expoMode
         ) {
             return;
         }
-        DrawInfo drawWithAlpha = draw;
-        drawWithAlpha.tint.a *= controlGuideAlpha;
         drawFilledRoundedRectangle(
             draw.center, draw.size, 8.0f,
-            tintColor(game.config.guiColors.pauseBg, drawWithAlpha.tint)
+            tintColor(game.config.guiColors.pauseBg, draw.tint)
         );
-        DrawInfo drawSmaller = drawWithAlpha;
+        DrawInfo drawSmaller = draw;
         drawSmaller.size *= 0.95f;
         controlGuide->defDrawCode(drawSmaller);
     };
@@ -1719,12 +1717,15 @@ void Hud::tick(float deltaT) {
         controlGuideActivityTimer = 0.0f;
     }
     if(controlGuideActivityTimer >= HUD::CONTROL_GUIDE_DELAY) {
-        controlGuideAlpha += HUD::CONTROL_GUIDE_ALPHA_SPEED * deltaT;
+        controlGuide->alphaMultiplier +=
+            HUD::CONTROL_GUIDE_ALPHA_SPEED * deltaT;
     } else {
-        controlGuideAlpha -= HUD::CONTROL_GUIDE_ALPHA_SPEED * deltaT;
+        controlGuide->alphaMultiplier -=
+            HUD::CONTROL_GUIDE_ALPHA_SPEED * deltaT;
     }
-    controlGuideAlpha = std::clamp(controlGuideAlpha, 0.0f, 1.0f);
-    
+    controlGuide->alphaMultiplier =
+        std::clamp(controlGuide->alphaMultiplier, 0.0f, 1.0f);
+        
     //Tick the GUI items proper.
     gui.tick(game.deltaT);
 }
