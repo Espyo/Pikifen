@@ -171,9 +171,6 @@ public:
     //Maturity icon in the previous frame.
     ALLEGRO_BITMAP* prevMaturityIcon = nullptr;
     
-    //Alpha of the control guide HUD item [0 - 1].
-    float controlGuideAlpha = 0.0f;
-    
     //Time since the player last moved, for the control guide.
     float controlGuideActivityTimer = 0.0f;
     
@@ -203,6 +200,9 @@ public:
     
     //Total count text. Cache for convenience.
     GuiItem* totalAmount = nullptr;
+    
+    //Control guide item. Cache for convenience.
+    TextGuiItem* controlGuide = nullptr;
     
     
     //--- Public function declarations ---
