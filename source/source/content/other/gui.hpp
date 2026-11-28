@@ -187,6 +187,9 @@ public:
     //Optional description. Shows up in the GUI editor.
     string description;
     
+    //Whether its children items get clipped inside its rectangle.
+    bool clipChildren = true;
+    
 };
 
 
@@ -242,6 +245,9 @@ public:
     
     //Rectangle corner rounding, if any.
     float rectangleRounding = 0.0f;
+    
+    //Name of its parent item, if any.
+    string parent;
     
     
     //--- Public function declarations ---
