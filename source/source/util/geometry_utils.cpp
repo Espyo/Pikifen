@@ -2484,6 +2484,36 @@ Point scaleRectangleToBox(
 
 
 /**
+ * @brief Transforms the coordinates of one rectangle from one space to another.
+ *
+ * @param input The rectangle to transform.
+ * @param inputSpace Input coordinate space.
+ * @param outputSpace Output coordinate space.
+ * @return The transformed rectangle.
+ */
+Rect transformRect(
+    const Rect& input, const Rect& inputSpace, const Rect& outputSpace
+) {
+    float scaleX = outputSpace.size.x / inputSpace.size.x;
+    float scaleY = outputSpace.size.y / inputSpace.size.y;
+    
+    return
+        Rect(
+            Point(
+                outputSpace.center.x +
+                (input.center.x - inputSpace.center.x) * scaleX,
+                outputSpace.center.y +
+                (input.center.y - inputSpace.center.y) * scaleY
+            ),
+            Point(
+                input.size.x * scaleX,
+                input.size.y * scaleY
+            )
+        );
+}
+
+
+/**
  * @brief Given new coordinates, updates the maximum coordinates record,
  * if the new coordinates are a new maximum in either axis.
  * Each axis is processed separately.

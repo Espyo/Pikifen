@@ -544,6 +544,10 @@ bool Manager::removeItem(Item* item) {
         }
     }
     
+    if(focusedItem == item) {
+        setFocusedItem(nullptr);
+    }
+    
     return success;
 }
 

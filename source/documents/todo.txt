@@ -63,9 +63,8 @@ Next tasks (roughly sorted most important first)
     Maker tool improvements
         The button-based maker tool activations could be made into commands sent to the console, and the player could add custom binds so they could customize calling the maker tools to be however they want
         The free camera maker tool should definitely be its own item, including the ability to pause and unpause gameplay, control the zoom level, and toggle the HUD
-    GUI improvements
-        Make it possible for GUI items to have children items, or to have a family of group items under a tag. This allows custom items to follow the same alpha, visibility, responsiveness, etc. attributes of the hardcoded ones they're related to
-            For HUD items like the Pikmin counter, make the text itself be the item, and have the bubble and the label be their own items (thanks Helodity)
+    Loading stuff
+        Content manager should load and unload different parts of the content (manifests, data, graphics) through flags, not a level enum (basic, editor, full) with arbitrary cut-off points    
         Better loading screen
             Make the elements be controlled with a GUI definition
             Animate it
@@ -73,6 +72,7 @@ Next tasks (roughly sorted most important first)
                 See how Allegro's ex_loading_thread.c does it
                 https://github.com/Helodity/Pikifen/commit/e2a5e3b982142474ff55ca60cc36fab21605115d and https://github.com/Helodity/Pikifen/tree/multithreaded-loading
             Area names and subtitles could have custom colors like https://cdn.discordapp.com/attachments/212795100818833408/1095572527583080488/image.png (thanks Captain Salty)
+    GUI improvements
         https://github.com/Helodity/Pikifen/tree/button-revamp
         Scrollbars need to be able to be grabbed from anywhere, and also dragged instead of just clicked
     Editor improvements
@@ -123,30 +123,36 @@ Next tasks (roughly sorted most important first)
         Pressing left or right on a modal with a text input will just move the caret, but HOLDING will make the repeat events trigger
             I think I'll have to remove the repeater logic from Inpution, and move it to the GUI
     Visual improvements
-        The entire UI should bet more on blues, particularly cyan, I think
-            Text in GUI items should be white with just a hint of blue, even when the item is not focused
-            Recolor the GUI bubble textures to have some blue highlights? Maybe blue at bottom to indicate a reflected sky, and maybe a tiny dash of green at the top for reflected grass?
-            The results menu should probably have a blue background, not yellow
-        Add particles to basically all menus
-            The result menu's icons could probably be particles
-            The idea should be that no menu, when the mouse cursor is hidden, should look like the game froze
-        Animate the mission results screen. Basically, reveal one thing at a time
-            Add sounds for an item's run-up ticking, an item's run-up finishing, and a ka-ching for getting a medal
-            Add particles to the medal
-        Animate the area selection menu by making each area button be revealed in sequence
-        https://github.com/Helodity/Pikifen/tree/graphic-revamp
-        Lighting https://github.com/Espyo/Pikifen/pull/113
-        Every annex menu should look different. The area menu is self-contained, so it can probably look radically different, but the others can be accessed from the pause menu, so at most they should have some stickers
-        Shinier HUD https://github.com/Espyo/Pikifen/pull/111
-        Use a screenshot for the title screen
+        GUI tweaks
+            The entire UI should bet more on blues, particularly cyan, I think
+                Text in GUI items should be white with just a hint of blue, even when the item is not focused
+                Recolor the GUI bubble textures to have some blue highlights? Maybe blue at bottom to indicate a reflected sky, and maybe a tiny dash of green at the top for reflected grass?
+                The results menu should probably have a blue background, not yellow
+            Add particles to basically all menus
+                The result menu's icons could probably be particles
+                The idea should be that no menu, when the mouse cursor is hidden, should look like the game froze
+            Animate the mission results screen. Basically, reveal one thing at a time
+                Add sounds for an item's run-up ticking, an item's run-up finishing, and a ka-ching for getting a medal
+                Add particles to the medal
+            Animate the area selection menu by making each area button be revealed in sequence
+            For HUD items like the Pikmin counter, make the text itself be the item, and have the bubble and the label be their own items (thanks Helodity)
+            Every annex menu should look different. The area menu is self-contained, so it can probably look radically different, but the others can be accessed from the pause menu, so at most they should have some stickers
+            Shinier HUD https://github.com/Espyo/Pikifen/pull/111
+            Use a screenshot for the title screen
             The left side should be all organic, and the right side should have some DEV Lab stuff. The bottom should probably be something special but not attention-grabbing, the top should give space for the Pikmin to form the letters, and the topmost pixels should probably help the disclaimer text and version number readable, but not call attention
             Maybe the play and the make sides could have their own backgrounds, and once you flip to either of those pages the backgrounds slides in
             Bring back the zoom in and GUI fade
+            Particles for every time the player activates a GUI item, and/or whenever they click? Same for editors
+            Upscale fonts and other things that are really crusty and low-res
+                Currently, text in buttons and such does not grow past its font size. This makes it look small if the window is a large resolution
+            A better standard font?
+        Better resolution and quality sprites
+            Sprites need more shading for more depth; highlights help too (thanks Neo)
+            https://github.com/Helodity/Pikifen/tree/graphic-revamp
+        Lighting system https://github.com/Espyo/Pikifen/pull/113
         Cursor trail improvements
             In-game, it should be the leader's cursor that has the trail. In menus, it should be the mouse cursor
             If the trail gets temporarily interrupted, like when you switch to a different leader, or when the mouse cursor goes off-window, it should know to split the trail, instead of trying to connect it between the two break spots
-        Particles for every time the player activates a GUI item, and/or whenever they click? Same for editors
-        Better resolution and quality
         Particles
             Splash particles for going in water
             [NEEDS BRAINSTORMING] Particles should have a "emits light?" property, right?
@@ -154,21 +160,16 @@ Next tasks (roughly sorted most important first)
             A background detail: those little floaty white things you see in forests
             Ceiling water droplets
             Pikmin and enemy spirits shouldn't be hardcoded; also maybe add a way for different types to use different generators?
-        Sprites need more shading for more depth; highlights help too (thanks Neo)
         God rays -- beams of light shining between the leaves; they should spin with the sun, and sometimes fade out to non-existence
-        A better standard font?
         Mob shadows should depend on the mob's radius AND height
-        Upscale fonts and other things that are really crusty and low-res
-            Currently, text in buttons and such does not grow past its font size. This makes it look small if the window is a large resolution
         Upon taking damage, the screen should shake and temporarily turn red (thanks Neo)
-        Make it so fullscreen makes the window resolution become the fullscreen resolution
+    Make it so fullscreen makes the window resolution become the fullscreen resolution
     Update the inhale sound https://freesound.org/people/Sadiquecat/sounds/817257/ (thanks Neo)
     Areas should be able to include "decals", in the same vein as tree shadows. These are a lightweight way to add leaves, rocks, pebbles, sticks, small plants, cobwebs, etc. to the area's terrain without using sectors or objects
         Add the previously mentioned ones to the base content
             Add some to DEV Lab
         When placing a new one in the area editor, it should use the same properties as the previously-placed one
         Add other editor niceties like mobs have, like duplication
-    Content manager should load and unload different parts of the content (manifests, data, graphics) through flags, not a level enum (basic, editor, full) with arbitrary cut-off points
     The camera (at least for editors and radar) should control where it wants to go based on the specified rectangle corners. Then, every frame, it interpolates between the currently-visible corners and the intended corners and change the X, Y, and zoom to match. This should allow smoothly zooming in and out in editors while keeping the point under the mouse fixed
         Also add logic to release the mouse while moving the camera to make it slide and lose speed over time
     Rename the "print" script action to "log", and allow it to choose between logging info, a warning, or an error. Instead of telling people they should only use this for debugging, they should be encouraged to use it for other things: print out an unexpected state or something that went wrong with the script so players can warn the maker about it, print out a warning or error message if somebody places a mob in an area with unacceptable script var values, etc.
