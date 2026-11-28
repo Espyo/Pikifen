@@ -41,13 +41,13 @@ const float BULLET_PADDING = 6.0f;
 const float BULLET_RADIUS = 4.0f;
 
 //Drawing layer for custom items meant to be drawn after the normal ones.
-const unsigned char DRAWING_LAYER_CUSTOM_AFTER = 20;
+const unsigned char DRAWING_LAYER_CUSTOM_AFTER = 159;
 
 //Drawing layer for custom items meant to be drawn after the normal ones.
-const unsigned char DRAWING_LAYER_CUSTOM_BEFORE = 0;
+const unsigned char DRAWING_LAYER_CUSTOM_BEFORE = 95;
 
 //Drawing layer for normal items.
-const unsigned char DRAWING_LAYER_NORMAL = 10;
+const unsigned char DRAWING_LAYER_NORMAL = 127;
 
 //Speed at which the focus cursor's alpha changes.
 const float FOCUS_CURSOR_ALPHA_SPEED = 4.0f;
@@ -607,7 +607,7 @@ void GuiManager::changeCurAnimationDuration(float newDuration) {
  *
  * @param startingIdx Create the items starting at this index.
  * @param customChildrenParent Custom items become children of this parent,
- * if not nullptr.
+ * if not nullptr. Each item itself can override what its parent is, though.
  */
 void GuiManager::createAndAddCustomItems(
     size_t startingIdx, GuiItem* customChildrenParent
@@ -623,6 +623,7 @@ void GuiManager::createAndAddCustomItems(
             infoPtr->drawBeforeHardcoded ?
             GUI::DRAWING_LAYER_CUSTOM_BEFORE :
             GUI::DRAWING_LAYER_CUSTOM_AFTER;
+        guiItem->clipChildren = infoPtr->clipChildren;
         guiItem->onDrawP =
         [this, i] (const DrawInfo & draw) {
             const CustomGuiItemDef& infoRef = customItemDefs[i];
@@ -729,7 +730,54 @@ void GuiManager::createAndAddCustomItems(
             }
         };
         if(customChildrenParent) customChildrenParent->addChild(guiItem);
-        addItemP(guiItem);
+        addItemP(guiItem, infoPtr->name);
+    }
+    
+    vector<DumbGui::Item*> itemsToRemove;
+    
+    for(size_t i = startingIdx; i < customItemDefs.size(); i++) {
+        CustomGuiItemDef* infoPtr = &customItemDefs[i];
+        if(infoPtr->parent.empty()) continue;
+        DumbGui::Item* itemPtr = nullptr;
+        
+        forIdx(i2, items) {
+            if(items[i2]->name == infoPtr->name) {
+                itemPtr = items[i2];
+                break;
+            }
+        }
+        
+        if(!itemPtr) continue;
+        
+        forIdx(i2, items) {
+            if(items[i2]->name == infoPtr->parent) {
+                DumbGui::Item* parent = items[i2];
+                Rect rectForManager(
+                    Point(itemPtr->rawCenterRatioX, itemPtr->rawCenterRatioY),
+                    Point(itemPtr->rawSizeRatioW, itemPtr->rawSizeRatioH)
+                );
+                Rect rectParent(
+                    Point(parent->rawCenterRatioX, parent->rawCenterRatioY),
+                    Point(parent->rawSizeRatioW, parent->rawSizeRatioH)
+                );
+                Rect rectRelative(Point(0.5f), Point(1.0f));
+                Rect rectForParent = transformRect(rectForManager, rectParent, rectRelative);
+                itemPtr->rawCenterRatioX = rectForParent.center.x;
+                itemPtr->rawCenterRatioY = rectForParent.center.y;
+                itemPtr->rawSizeRatioW = rectForParent.size.x;
+                itemPtr->rawSizeRatioH = rectForParent.size.y;
+                itemPtr->parent = items[i2];
+                break;
+            }
+        }
+        
+        if(!itemPtr->parent) itemsToRemove.push_back(itemPtr);
+    }
+    
+    //Remove any custom items whose parents don't exist right now.
+    forIdx(i, itemsToRemove) {
+        removeItemP((GuiItem*) itemsToRemove[i]);
+        delete itemsToRemove[i];
     }
 }
 
@@ -858,6 +906,7 @@ bool GuiManager::getItemDefsFromDataFile(
         
         rs.set("center", itemDef.rect.center);
         rs.set("size", itemDef.rect.size);
+        rs.set("clip_children", itemDef.clipChildren);
         rs.set("description", itemDef.description);
         
         itemDef.name = itemNode->name;
@@ -879,12 +928,14 @@ bool GuiManager::getItemDefsFromDataFile(
         DataNode* bitmapNode;
         DataNode* fontNode;
         
-        rs.set("type", typeStr, &typeNode);
         rs.set("center", itemDef.rect.center);
-        rs.set("description", itemDef.description);
         rs.set("size", itemDef.rect.size);
-        rs.set("color", itemDef.color);
+        rs.set("clip_children", itemDef.clipChildren);
+        rs.set("description", itemDef.description);
+        rs.set("type", typeStr, &typeNode);
         rs.set("draw_before_hardcoded", itemDef.drawBeforeHardcoded);
+        rs.set("parent", itemDef.parent);
+        rs.set("color", itemDef.color);
         rs.set("bitmap", itemDef.bitmapName, &bitmapNode);
         rs.set("text", itemDef.text);
         rs.set("font", fontStr, &fontNode);
@@ -1339,6 +1390,7 @@ bool GuiManager::readDataFile(DataNode* node, GuiItem* parent) {
             finalRect.size.x /= 100.0f;
             finalRect.size.y /= 100.0f;
             iPtr->setRawRatioRect(finalRect);
+            iPtr->clipChildren = hardcodedItemDefs[id].clipChildren;
         }
     }
     
@@ -1363,9 +1415,6 @@ bool GuiManager::readDataFile(DataNode* node, GuiItem* parent) {
 bool GuiManager::removeItemP(GuiItem* item) {
     if(!DumbGui::Manager::removeItem(item)) return false;
     
-    if(focusedItem == item) {
-        setFocusedItem(nullptr);
-    }
     if(backItem == item) {
         backItem = nullptr;
     }
@@ -1562,6 +1611,7 @@ bool GuiManager::writeItemDefsToDataFile(
         
         gw.write("center", itemPtr->rect.center);
         gw.write("size", itemPtr->rect.size);
+        gw.write("clip_children", itemPtr->clipChildren);
         gw.write("description", itemPtr->description);
     }
     
@@ -1576,8 +1626,10 @@ bool GuiManager::writeItemDefsToDataFile(
         
         gw.write("center", itemPtr->rect.center);
         gw.write("size", itemPtr->rect.size);
+        gw.write("clip_children", itemPtr->clipChildren);
         gw.write("description", itemPtr->description);
         gw.write("type", enumGetName(customGuiItemTypeINames, itemPtr->type));
+        gw.write("parent", itemPtr->parent);
         gw.write("color", itemPtr->color);
         if(itemPtr->drawBeforeHardcoded) {
             gw.write("draw_before_hardcoded", itemPtr->drawBeforeHardcoded);
