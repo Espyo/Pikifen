@@ -76,7 +76,6 @@ Next tasks (roughly sorted most important first)
         https://github.com/Helodity/Pikifen/tree/button-revamp
         Scrollbars need to be able to be grabbed from anywhere, and also dragged instead of just clicked
     Editor improvements
-        The grid options in editors should go in the menu, not the options dialog (thanks Neo)
         Add a shortcut for toggling the transformation widget (thanks Neo)
         Review panel checks for whether the area has tags, a thumbnail, etc.
     Controls improvements
