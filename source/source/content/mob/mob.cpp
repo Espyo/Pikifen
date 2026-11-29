@@ -2142,6 +2142,26 @@ Hitbox* Mob::getClosestHitbox(
 
 
 /**
+ * @brief Returns how far the mob's collision reaches.
+ *
+ * @return The reach.
+ */
+float Mob::getCollisionReach() const {
+    float result = 0;
+    if(rectangularDim.x == 0) {
+        result = radius;
+    } else {
+        result =
+            std::max(
+                rectangularDim.x / 2.0,
+                rectangularDim.y / 2.0
+            );
+    }
+    return result;
+}
+
+
+/**
  * @brief Returns the distance between the limits of this mob and
  * the limits of another.
  *
@@ -2866,6 +2886,29 @@ void Mob::getSpriteData(
 
 
 /**
+ * @brief Returns how far the mob's current sprite reaches visibly.
+ *
+ * @return The reach.
+ */
+float Mob::getSpriteVisibilityReach() const {
+    float result = 0;
+    Sprite* sPtr = nullptr;
+    anim.getSpriteData(&sPtr, nullptr, nullptr);
+    if(sPtr) {
+        Point spriteSize = sPtr->bmpSize;
+        Point frameSize = spriteSize * sPtr->tf.scale;
+        result =
+            std::max(
+                frameSize.x / 2.0,
+                frameSize.y / 2.0
+            );
+        result += std::max(sPtr->tf.trans.x, sPtr->tf.trans.y);
+    }
+    return result;
+}
+
+
+/**
  * @brief Returns the current sprite of one of the status effects
  * that the mob is under.
  *
@@ -3107,30 +3150,10 @@ bool Mob::isMobOrParentStoredInside() const {
 bool Mob::isOffCamera(const Viewport& viewport) const {
     if(parent) return false;
     
-    float spriteBound = 0;
-    Sprite* sPtr;
-    anim.getSpriteData(&sPtr, nullptr, nullptr);
-    if(sPtr) {
-        Point spriteSize = sPtr->bmpSize;
-        spriteBound =
-            std::max(
-                spriteSize.x / 2.0,
-                spriteSize.y / 2.0
-            );
-    }
+    float spriteReach = getSpriteVisibilityReach();
+    float collisionReach = getCollisionReach();
     
-    float collisionBound = 0;
-    if(rectangularDim.x == 0) {
-        collisionBound = radius;
-    } else {
-        collisionBound =
-            std::max(
-                rectangularDim.x / 2.0,
-                rectangularDim.y / 2.0
-            );
-    }
-    
-    float radiusToUse = std::max(spriteBound, collisionBound);
+    float radiusToUse = std::max(spriteReach, collisionReach);
     return !bBoxCheck(viewport.worldCorners, center, radiusToUse);
 }
 

@@ -96,6 +96,24 @@ void Decoration::drawMob() {
 
 
 /**
+ * @brief Checks if the decoration is completely off-camera.
+ *
+ * @param viewport What viewport to calculate with.
+ * @return Whether it is off-camera.
+ */
+bool Decoration::isOffCamera(const Viewport& viewport) const {
+    if(parent) return false;
+    
+    float spriteReach = getSpriteVisibilityReach();
+    spriteReach *= individualScale;
+    float collisionReach = getCollisionReach();
+    
+    float radiusToUse = std::max(spriteReach, collisionReach);
+    return !bBoxCheck(viewport.worldCorners, center, radiusToUse);
+}
+
+
+/**
  * @brief Reads the provided script variables, if any, and does stuff with them.
  *
  * @param varsMgr Script var manager to use.
