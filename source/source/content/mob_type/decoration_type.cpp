@@ -29,7 +29,7 @@ DecorationType::DecorationType() :
     aepRandomAnimDelay.type = AEMP_TYPE_BOOL;
     aepRandomAnimDelay.defValue = "true";
     aepRandomAnimDelay.tooltip =
-        "If this decoration type can have a random animation delay,\n"
+        "If this decoration type can have a random animation delay, "
         "this property makes this decoration use it or not.";
     areaEditorProps.push_back(aepRandomAnimDelay);
     
@@ -39,7 +39,7 @@ DecorationType::DecorationType() :
     aepRandomTint.type = AEMP_TYPE_BOOL;
     aepRandomTint.defValue = "true";
     aepRandomTint.tooltip =
-        "If this decoration type can have a random color tint,\n"
+        "If this decoration type can have a random color tint, "
         "this property makes this decoration use it or not.";
     areaEditorProps.push_back(aepRandomTint);
     
@@ -49,7 +49,7 @@ DecorationType::DecorationType() :
     aepRandomScale.type = AEMP_TYPE_BOOL;
     aepRandomScale.defValue = "true";
     aepRandomScale.tooltip =
-        "If this decoration type can have a random scale,\n"
+        "If this decoration type can have a random scale, "
         "this property makes this decoration use it or not.";
     areaEditorProps.push_back(aepRandomScale);
     
@@ -59,8 +59,8 @@ DecorationType::DecorationType() :
     aepRandomRotation.type = AEMP_TYPE_BOOL;
     aepRandomRotation.defValue = "true";
     aepRandomRotation.tooltip =
-        "If this decoration type can have a random rotation,\n"
-        "this property makes this decoration use it or not.\n"
+        "If this decoration type can have a random rotation, "
+        "this property makes this decoration use it or not. "
         "Random rotations actually rotate the mob.";
     areaEditorProps.push_back(aepRandomRotation);
     

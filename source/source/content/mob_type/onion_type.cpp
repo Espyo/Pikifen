@@ -32,7 +32,7 @@ OnionType::OnionType() :
     aepPikInside.type = AEMP_TYPE_TEXT;
     aepPikInside.defValue = "";
     aepPikInside.tooltip =
-        "How many Pikmin are inside. One word per maturity.\n"
+        "How many Pikmin are inside. One word per maturity. "
         "The first three words are for the first type, "
         "then three more for the second type, and so on. "
         "e.g.: \"8 0 1\" means it has 8 leaf Pikmin inside, and 1 flower.";

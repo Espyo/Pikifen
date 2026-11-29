@@ -233,6 +233,7 @@ public:
         vector<string> internalValueList;
         
         //Tooltip to show on the widget, if any.
+        //Doesn't need manual word wrapping.
         string tooltip;
         
     };
@@ -309,7 +310,7 @@ public:
     
     //List of sounds it can play.
     vector<Sound> sounds;
-
+    
     //If it can fade out to let the player peek underneath, this specifies
     //the final alpha value [0 - 1]. If 1, the effect is disabled.
     float peekUnderneathAlpha = 1.0f;
