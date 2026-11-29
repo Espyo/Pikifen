@@ -1042,6 +1042,10 @@ void initEventThings(
         );
     }
     game.display = al_create_display(game.winW, game.winH);
+    //Refetch the display dimensions, since ALLEGRO_FULLSCREEN_WINDOW makes
+    //screen-sized windows that could be different from our target resolution.
+    game.winW = al_get_display_width(game.display);
+    game.winH = al_get_display_height(game.display);
     
     //It's possible that this resolution is not valid for fullscreen.
     //Detect this and try again in windowed.
