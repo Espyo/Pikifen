@@ -38,7 +38,7 @@ EnemyType::EnemyType() :
     aepBoss.type = AEMP_TYPE_BOOL;
     aepBoss.defValue = "false";
     aepBoss.tooltip =
-        "If this enemy should be considered a boss.\n"
+        "If this enemy should be considered a boss. "
         "Boss enemies will trigger boss music when nearby.";
     areaEditorProps.push_back(aepBoss);
 }

@@ -689,7 +689,7 @@ void MainMenu::initGuiPlayPage() {
     playGui.readDataFile(guiFile);
     
     //Finishing touches.
-    playGui.setFocusedItemP(simpleButton, true);
+    playGui.setFocusedItemP(missionButton, true);
     playGui.responsive = false;
     playGui.visible = false;
 }
