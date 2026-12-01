@@ -503,6 +503,7 @@ bool Manager::handleMouseClick(int mousePxX, int mousePxY) {
 bool Manager::handleMouseMovement(int mousePxX, int mousePxY) {
     if(!shouldHandleEvents()) return false;
     
+    Item* prevFocus = focusedItem;
     Item* focusResult = nullptr;
     for(size_t i = 0; i < items.size(); i++ ) {
         Item* iPtr = items[i];
@@ -517,6 +518,11 @@ bool Manager::handleMouseMovement(int mousePxX, int mousePxY) {
             }
             break;
         }
+    }
+    
+    if(mouseCanUnfocus && prevFocus && !focusResult) {
+        //Leave the previously focused item in focus.
+        return true;
     }
     
     setFocusedItem(focusResult);
