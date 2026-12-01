@@ -255,6 +255,11 @@ public:
         nullptr;
         
         
+    //Whether placing the mouse on no item still keeps the previously
+    //focused item focused.
+    bool mouseCanUnfocus = false;
+    
+    
     //--- Public function declarations ---
     
     virtual ~Manager() = default;
