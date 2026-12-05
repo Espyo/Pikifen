@@ -649,16 +649,6 @@ void AreaEditor::processGuiDialogOptionsMisc() {
     ImGui::Unindent();
     game.options.areaEd.advancedMode = (bool) interfaceModeI;
     
-    //Selection transformation checkbox.
-    ImGui::Checkbox(
-        "Selection transformation", &game.options.areaEd.selTrans
-    );
-    setTooltip(
-        "If true, when you select two or more things, some handles\n"
-        "will appear, allowing you to scale or rotate them together.\n"
-        "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
-    );
-    
     //Auto-backup interval value.
     int backupInterval = game.options.areaEd.backupInterval;
     ImGui::SetNextItemWidth(64.0f);
@@ -988,6 +978,19 @@ void AreaEditor::processGuiMenuBarEdit() {
     //Separator.
     ImGui::Separator();
     
+    //Selection transformation checkbox.
+    ImGui::MenuItem(
+        "Selection transformation", "", &game.options.areaEd.selTrans
+    );
+    setTooltip(
+        "If true, when you select two or more things, some handles\n"
+        "will appear, allowing you to scale or rotate them together.\n"
+        "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
+    );
+
+    //Separator.
+    ImGui::Separator();
+
     //Increase grid interval button.
     if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
         gridIntervalIncreaseCmd(1.0f);
