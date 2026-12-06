@@ -76,13 +76,25 @@ vector<Input> HardwareMediator::handleInputAndSimplify(const Input& input) {
         //spun a lot. We should process each one as an individual input.
         //Plus, because mouse wheels have no physical state, the player
         //has no way of changing the value of a player action back to 0
-        //using the mouse wheel. So whatever player actions we decide here
-        //have to be added to this frame's action queue directly.
+        //using the mouse wheel. So inject a 0 value right afterwards.
         for(unsigned int i = 0; i < input.value; i++) {
             Input singleInput = input;
             singleInput.value = 1.0f;
             simpleInputs.push_back(singleInput);
         }
+        Input zeroInput = input;
+        zeroInput.value = 0.0f;
+        simpleInputs.push_back(zeroInput);
+        
+    } else if(
+        input.source.type == INPUT_SOURCE_TYPE_KEYBOARD_CHAR
+    ) {
+        //Like the mouse wheel, stateless input sources can't go back to 0,
+        //so inject a 0 value right afterwards.
+        simpleInputs.push_back(input);
+        Input zeroInput = input;
+        zeroInput.value = 0.0f;
+        simpleInputs.push_back(zeroInput);
         
     } else {
         //Regular input.
