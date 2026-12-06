@@ -56,8 +56,8 @@ enum ACTION_VALUE_TYPE {
     //e.g. Forward movement amount.
     ACTION_VALUE_TYPE_ANALOG,
     
-    //Either 0 or 1 (basically up or down).
-    //e.g. jump button pressed or released.
+    //Either 0 or 1 (basically held or released).
+    //e.g. charging a power shot or releasing.
     ACTION_VALUE_TYPE_DIGITAL,
     
     //Just 1.
@@ -82,7 +82,7 @@ public:
     
     //Type of value it can take. If digital but the input source is analog,
     //the value is rounded to 0 or 1 (i.e. depends on whether it's more than
-    //or less than pressed halfway in).
+    //or less than held halfway in).
     ACTION_VALUE_TYPE valueType = ACTION_VALUE_TYPE_ANALOG;
     
     //Auto-repeat. 0 if disabled, otherwise this indicates the threshold [0 - 1]
@@ -93,7 +93,7 @@ public:
     //If true, any input event that Inpution receives that's bound to this
     //action type will immediately add an event to the list that gets returned
     //by newFrame(). This can be useful, for instance, if you have two buttons
-    //bound to the same action, and want either button's down press event
+    //bound to the same action, and want either button's hold event
     //to trigger an action, like in a fast-paced rhythm game.
     //If false, input events feed an internal hardware state inside Inpution,
     //which is processed every frame to deliver the list in newFrame(). This
@@ -106,11 +106,11 @@ public:
     //Actions can be told to return to the queue given by newFrame(). This is
     //useful as a buffer, where if the game can't handle that action, it can
     //throw it back into the queue to try to handle it in one of the next few
-    //frames. For instance, the player pressed the kick button while mid-air,
+    //frames. For instance, the player held the kick button while mid-air,
     //close to the ground. The game can't perform a kick now, so it sends the
     //action back to the queue. In a few frames, the character lands, and the
     //action event can now be processed, even if it happened some frames after
-    //the player really pressed the button.
+    //the player really held the button.
     //This number controls the maximum time to live for a re-inserted action.
     //0 means it cannot be reinserted.
     float reinsertionTTL = 0.0f;
@@ -158,7 +158,7 @@ public:
  *
  * The idea of this class is to be game-agnostic.
  * An input is data about some hardware signal. For instance, the fact
- * that a key was pressed along with its key code, or the fact that a game
+ * that a key was held along with its key code, or the fact that a game
  * controller's button was released, along with the button code and game
  * controller number.
  * The manager holds a list of control binds, and when an input is received,
@@ -223,7 +223,7 @@ protected:
         //Old value [0 - 1].
         float oldValue = 0.0f;
         
-        //How long it's been been active (!= 0) or inactive (== 0) for.
+        //How long it's been been held (!= 0) or released (== 0) for.
         float activationTimer = 0.0f;
         
         //How long until the next auto-repeat activation.
@@ -259,8 +259,8 @@ protected:
         //The input source to ignore.
         InputSource source;
         
-        //Whether it should only be ignored if it's active now, or if it can
-        //wait until the next time it's active.
+        //Whether it should only be ignored if it's held now, or if it can
+        //wait until the next time it's held.
         bool nowOnly = true;
         
     };
@@ -290,7 +290,7 @@ protected:
     //--- Protected function declarations ---
     
     float convertActionValue(ActionTypeId actionTypeId, float value) const;
-    vector<ActionTypeId> getModifiersPressed() const;
+    vector<ActionTypeId> getModifiersHeld() const;
     void processAutoRepeats(
         ActionTypeStatus& status, ActionTypeId actionTypeId,
         const ActionType& actionType, float deltaT
