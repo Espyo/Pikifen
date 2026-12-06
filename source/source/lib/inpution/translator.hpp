@@ -106,10 +106,10 @@ public:
     //All registered control binds.
     vector<Bind> binds;
     
-    //Map of all modifiers, using their IDs as the key.
+    //Map of all registered modifiers, using their IDs as the key.
     //Modifiers are like Shift, Ctrl, and Alt, though they can be anything.
     //Binds that have modifier requirements will only work if those exact
-    //modifiers are pressed down, and others aren't.
+    //modifiers are held down, and others aren't.
     //For example, a bind for a "save" action bound to Ctrl + S will only
     //trigger if Ctrl is held before S, and won't work for Ctrl + Shift + S
     //in case Shift is also registered as a modifier.
@@ -119,11 +119,11 @@ public:
     //--- Public function declarations ---
     
     vector<Action> getActionsFromInput(
-        const Input& input, const vector<ActionTypeId>& modifiersPressed
+        const Input& input, const vector<ActionTypeId>& modifiersHeld
     ) const;
     
     bool areBindRequirementsMet(
-        const Bind& bind, const vector<ActionTypeId>& actionTypesPressed
+        const Bind& bind, const vector<ActionTypeId>& actionTypesHeld
     ) const;
     
 };
