@@ -19,24 +19,24 @@ namespace Inpution {
  * currently being met.
  *
  * @param bind Bind to check.
- * @param modifiersPressed List of what action types are currently
- * pressed down. Since the list only needs to know about action
+ * @param modifiersHeld List of what action types are currently
+ * held down. Since the list only needs to know about action
  * types registered as modifiers, you only need those in the list if
  * you want.
  * @return Whether they are met.
  */
 bool Translator::areBindRequirementsMet(
-    const Bind& bind, const vector<ActionTypeId>& modifiersPressed
+    const Bind& bind, const vector<ActionTypeId>& modifiersHeld
 ) const {
     if(!bind.requireModifiers) return true;
     
     for(const auto& mod : modifiers) {
         bool modIsDown =
             std::find(
-                modifiersPressed.begin(),
-                modifiersPressed.end(),
+                modifiersHeld.begin(),
+                modifiersHeld.end(),
                 mod.first
-            ) != modifiersPressed.end();
+            ) != modifiersHeld.end();
         bool needsDown =
             std::find(
                 bind.modifiers.begin(),
@@ -56,21 +56,21 @@ bool Translator::areBindRequirementsMet(
  * the given input.
  *
  * @param input The input.
- * @param modifiersPressed List of what action types are currently
- * pressed down. Since the list only needs to know about action
+ * @param modifiersHeld List of what action types are currently
+ * held down. Since the list only needs to know about action
  * types registered as modifiers, you only need those in the list if
  * you want.
  * @return The actions.
  */
 vector<Action> Translator::getActionsFromInput(
-    const Input& input, const vector<ActionTypeId>& modifiersPressed
+    const Input& input, const vector<ActionTypeId>& modifiersHeld
 ) const {
     vector<Action> actions;
     
     for(size_t b = 0; b < binds.size(); b++) {
         const Bind& bind = binds[b];
         if(!(bind.inputSource == input.source)) continue;
-        if(!areBindRequirementsMet(bind, modifiersPressed)) continue;
+        if(!areBindRequirementsMet(bind, modifiersHeld)) continue;
         
         Action newAction;
         newAction.actionTypeId = bind.actionTypeId;
