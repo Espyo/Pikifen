@@ -67,11 +67,11 @@ float Manager::getInputSourceValue(
 
 
 /**
- * @brief Returns which modifier action types are currently pressed down.
+ * @brief Returns which modifier action types are currently held down.
  *
  * @return The modifiers.
  */
-vector<ActionTypeId> Manager::getModifiersPressed() const {
+vector<ActionTypeId> Manager::getModifiersHeld() const {
     vector<ActionTypeId> result;
     
     for(const auto& m : translator.modifiers) {
@@ -94,7 +94,7 @@ float Manager::getValue(ActionTypeId actionTypeId) const {
     float highestValue = 0.0f;
     for(const auto& bind : translator.binds) {
         if(bind.actionTypeId != actionTypeId) continue;
-        if(!translator.areBindRequirementsMet(bind, getModifiersPressed())) {
+        if(!translator.areBindRequirementsMet(bind, getModifiersHeld())) {
             continue;
         }
         float value = getInputSourceValue(bind.inputSource);
@@ -130,7 +130,7 @@ bool Manager::handleInput(const Input& input) {
         
         //Find what game actions result from this input.
         vector<Action> actions =
-            translator.getActionsFromInput(simpleInput, getModifiersPressed());
+            translator.getActionsFromInput(simpleInput, getModifiersHeld());
             
         for(size_t a = 0; a < actions.size(); a++) {
             const ActionType& actionType = actionTypes[actions[a].actionTypeId];
@@ -399,7 +399,7 @@ bool Manager::setGameState(const string& name) {
  * @param actionTypeId Action type whose input sources to ignore.
  * @param nowOnly If true, only apply to inputs that are currently already
  * held down (> 0) this frame.
- * If false, keep the ignore rule up to the next time it's pressed down.
+ * If false, keep the ignore rule up to the next time it's held down.
  * @return Whether it succeeded.
  */
 bool Manager::startIgnoringActionInputSources(
@@ -430,7 +430,7 @@ bool Manager::startIgnoringActionInputSources(
  * @param inputSource Input source to ignore.
  * @param nowOnly If true, only apply to inputs that are currently already
  * held down (> 0) this frame.
- * If false, keep the ignore rule up to the next time it's pressed down.
+ * If false, keep the ignore rule up to the next time it's held down.
  * @return Whether it succeeded.
  */
 bool Manager::startIgnoringInputSource(

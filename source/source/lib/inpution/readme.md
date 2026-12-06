@@ -149,12 +149,12 @@ int main() {
   * e.g. The player holds up on the D-pad, and several "menu up" actions are triggered so they can navigate through menus quickly.
   * See `ActionType::autoRepeat`.
 * Direct action events.
-  * If enabled, actions are generated directly from input events. Disabled by default, which instead uses the total combined internal hardware state at the end of a frame.
-  * e.g. Pressing A triggers a punch action. Pressing B (also punch) when A is held does nothing if the feature is disabled, but triggers a new action if enabled.
+  * If enabled, actions are generated directly from input events. Disabled by default, which instead uses the total combined internal hardware state at the start of a frame.
+  * e.g. Holding A triggers a punch action. Holding B (also punch) when A is held does nothing if the feature is disabled, but triggers a new action if enabled.
   * See `ActionType::directEvents`.
 * Queue reinsertion.
   * Reinserting actions into the queue for a buffer effect.
-  * e.g. The player pressed the A button to jump while in mid-air. The action goes back into the queue for some frames. If the player lands a couple of frames after this, the action is still in the queue and can now make the player jump.
+  * e.g. The player tapped the A button to jump while in mid-air. The action goes back into the queue for some frames. If the player lands a couple of frames after this, the action is still in the queue and can now make the player jump.
   * See `ActionType::reinsertionTTL`.
 * Multiple players.
   * See `Action::playerNr`.
@@ -171,7 +171,7 @@ int main() {
 * Support for stateful and stateless input sources.
   * Stateful sources include buttons, keys, analog sticks, etc., meaning they are always in a given state till the player physically changes them. Stateless sources include mouse wheel spins, typed characters, etc., and a player's physical movement is one-and-done.
 * Support for binds with modifiers.
-  * e.g. pressing Ctrl before pressing S, in order to save in a menu.
+  * e.g. holding Ctrl before tapping S, in order to save in a menu.
   * See `Manager::modifiers`.
 * Support for analog buttons.
   * As long as you can identify an input source as an analog button, which are sometimes internally defined as analog sticks, then you can inform Inpution about it.
@@ -203,7 +203,7 @@ int main() {
 
 ## Other usage information
 
-* Inpution reports all player actions that happened. For instance, it could report the "jump" action and the "menu confirm" action when the player presses A. It is up to you to figure out your game state and accept or ignore certain actions.
+* Inpution reports all player actions that happened. For instance, it could report the "jump" action and the "menu confirm" action when the player taps A. It is up to you to figure out your game state and accept or ignore certain actions.
 * For more information on how a part of the library works, read its comments in the header file.
 
 
@@ -228,13 +228,13 @@ int main() {
 
 ### FAQ and troubleshooting
 
-* The player is pressing B to cancel out of the pause menu and then immediately does an attack, which is also bound to B. How can I make the game unpause only?
+* The player is tapping B to cancel out of the pause menu and then immediately does an attack, which is also bound to B. How can I make the game unpause only?
   * When you receive the "unpause" action, call `Manager::startIgnoringInputSource()` with the B button, or `Manager::startIgnoringActionInputSources()` with the "unpause" action. In addition, make use of `Manager::setGameState()` to change from a "pause menu" to a "normal gameplay" state. With this in place, the "unpause" action will be processed, the input will be ignored until it's released, the game will leave the pause menu state to enter normal gameplay, and the "attack" action won't be processed. If you don't call `Manager::setGameState()` you'll probably still have the "attack" action in the action queue for this frame.
 * How can I detect whether something is an analog stick or an analog button?
   * You have a few ways. Whatever library you're using to get input from might be able to give you more information about a stick; if it reports it only has one axis then it may be an analog button. In addition, you can check the controller's name and/or GUID and cross-reference a list of known brands, like the [SDL Game Controller DB](https://github.com/mdqinc/SDL_GameControllerDB).
 * The player Alt+Tab'd and now some inputs are stuck. What can I do?
   * Whatever library you're using probably has ways to detect the window is out of focus. When that happens, call `Manager::releaseEverything()`.
-* I don't want to receive actions right now (e.g. I have a textbox focused and don't want the key presses to be turned to actions). What can I do?
+* I don't want to receive actions right now (e.g. I have a textbox focused and don't want the key taps to be turned to actions). What can I do?
   * Let Inpution work like normal, but simply discard the list of actions returned by `Manager::newFrame()`. This is preferred over not calling anything Inpution-related, since you still want the library to receive key-up events, do auto-repeat logic, etc. Alternatively, if you detect an event that you don't want to be translated to actions, set `Manager::ignoringActions` to true, then set it to false at the end of the frame.
 
 
