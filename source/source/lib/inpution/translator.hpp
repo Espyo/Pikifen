@@ -41,11 +41,11 @@ public:
     //Action type ID.
     ActionTypeId actionTypeId = 0;
     
-    //Player number, starting at 1. 0 if N/A.
-    int playerNr = 0;
-    
     //Main input source bound.
     InputSource inputSource;
+    
+    //Player number, starting at 1. 0 if N/A.
+    int playerNr = 0;
     
     //If true, the modifiers have to be respected.
     //See Manager::modifiers.

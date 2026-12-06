@@ -46,33 +46,28 @@ int main() {
     myGame.setup();
     
     // 1. Teach Inpution what action types exist.
-    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_LEFT] = {
-        .id = PLAYER_ACTION_MOVE_LEFT,
-    };
-    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_RIGHT] = {
-        .id = PLAYER_ACTION_MOVE_RIGHT,
-    };
+    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_LEFT] = {};
+    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_RIGHT] = {};
     inpution.actionTypes[MyGame::PLAYER_ACTION_JUMP] = {
-        .id = PLAYER_ACTION_JUMP,
         .valueType = Inpution::ACTION_VALUE_TYPE_DIGITAL,
     };
 
     // 2. Teach Inpution what control binds the player has.
-    inpution.binds.push_back({
+    inpution.translator.binds.push_back({
         .actionTypeId = MyGame::PLAYER_ACTION_MOVE_LEFT,
         .inputSource = {
             .type = Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG,
             .stickNr = MyGame::LEFT_STICK
         }
     });
-    inpution.binds.push_back({
+    inpution.translator.binds.push_back({
         .actionTypeId = MyGame::PLAYER_ACTION_MOVE_RIGHT,
         .inputSource = {
             .type = Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS,
             .stickNr = MyGame::LEFT_STICK
         }
     });
-    inpution.binds.push_back({
+    inpution.translator.binds.push_back({
         .actionTypeId = MyGame::PLAYER_ACTION_JUMP,
         .inputSource = {
             .type = Inpution::INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
@@ -118,10 +113,10 @@ int main() {
             for(const auto& a : actions) {
                 switch(a.actionTypeId) {
                 case MyGame::PLAYER_ACTION_MOVE_LEFT:
-                    character.horizontalSpeed = a.value * 100;
+                    character.horizontalSpeed = -a.value * 100;
                     break;
                 case MyGame::PLAYER_ACTION_MOVE_RIGHT:
-                    character.horizontalSpeed = -a.value * 100;
+                    character.horizontalSpeed = a.value * 100;
                     break;
                 case MyGame::PLAYER_ACTION_JUMP:
                     character.verticalSpeed = 100;
@@ -158,9 +153,6 @@ int main() {
   * See `ActionType::reinsertionTTL`.
 * Multiple players.
   * See `Action::playerNr`.
-* Analog stick deadzone processing.
-  * Comes with all sorts of interpolations.
-  * See `ManagerOptions`.
 
 
 ### Varied support
@@ -186,12 +178,17 @@ int main() {
 * Temporarily ignoring given input sources.
   * e.g. You just captured an input in the options menu to assign to a bind, and you don't want that input to immediately trigger its action.
   * See `Manager::startIgnoringInputSource()`.
+* Events and polling.
+  * Normally actions are obtained at the start of a frame, but their value can also be polled at any time.
+  * e.g. Checking if the player should shoot at the start of the frame, and polling for the movement direction later in the movement code.
+  * See `Manager::getValue()`.
 
 
 ### About the library
 
 * Fairly light, and fairly simple.
 * Very agnostic, and with no external dependencies.
+* No Generative AI used.
 
 
 ### What it doesn't do
@@ -229,18 +226,13 @@ int main() {
 ### FAQ and troubleshooting
 
 * The player is tapping B to cancel out of the pause menu and then immediately does an attack, which is also bound to B. How can I make the game unpause only?
-  * When you receive the "unpause" action, call `Manager::startIgnoringInputSource()` with the B button, or `Manager::startIgnoringActionInputSources()` with the "unpause" action. In addition, make use of `Manager::setGameState()` to change from a "pause menu" to a "normal gameplay" state. With this in place, the "unpause" action will be processed, the input will be ignored until it's released, the game will leave the pause menu state to enter normal gameplay, and the "attack" action won't be processed. If you don't call `Manager::setGameState()` you'll probably still have the "attack" action in the action queue for this frame.
+  * When you receive the "cancel" action, call `Manager::startIgnoringInputSource()` with the B button, or `Manager::startIgnoringActionInputSources()` with the "cancel" action. In addition, make use of `Manager::setGameState()` to change from a "pause menu" to a "normal gameplay" state. With this in place, the "cancel" action will be processed, the input will be ignored until it's released, the game will leave the pause menu state to enter normal gameplay, and the "attack" action won't be processed. If you don't call `Manager::setGameState()` you'll probably still have the "attack" action in the action queue for this frame.
 * How can I detect whether something is an analog stick or an analog button?
   * You have a few ways. Whatever library you're using to get input from might be able to give you more information about a stick; if it reports it only has one axis then it may be an analog button. In addition, you can check the controller's name and/or GUID and cross-reference a list of known brands, like the [SDL Game Controller DB](https://github.com/mdqinc/SDL_GameControllerDB).
 * The player Alt+Tab'd and now some inputs are stuck. What can I do?
   * Whatever library you're using probably has ways to detect the window is out of focus. When that happens, call `Manager::releaseEverything()`.
 * I don't want to receive actions right now (e.g. I have a textbox focused and don't want the key taps to be turned to actions). What can I do?
   * Let Inpution work like normal, but simply discard the list of actions returned by `Manager::newFrame()`. This is preferred over not calling anything Inpution-related, since you still want the library to receive key-up events, do auto-repeat logic, etc. Alternatively, if you detect an event that you don't want to be translated to actions, set `Manager::ignoringActions` to true, then set it to false at the end of the frame.
-
-
-## Inner workings notes
-
-* Analog sticks can have any number of axes, and each axis could mean something different, so Inpution makes no attempt to understand them. However, for the sake of usability, it treats axis 0 of an analog stick as the horizontal axis and axis 1 as the vertical axis. And it treats 0,0 as the analog stick's neutral position, axis 0 negative and positive as left and right respectively, and axis 1 negative and positive as up and down respectively. This seems to be what almost all game controllers use in the real world.
 
 
 ## Future plans
@@ -252,4 +244,4 @@ int main() {
 
 * Project license: MIT license.
 * Project developer: Espyo.
-* Project keywords for searches: abstraction, hardware, keyboard, mouse, controller, gamepad, button, analog stick, D-pad, action, event, control binds, mapping
+* Project keywords for searches: abstraction, hardware, keyboard, mouse, controller, gamepad, button, analog stick, D-pad, action, event, control binds, mapping, multiplayer, game state
