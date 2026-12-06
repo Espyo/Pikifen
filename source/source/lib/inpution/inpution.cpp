@@ -147,10 +147,13 @@ bool Manager::handleInput(const Input& input) {
                     convertActionValue(
                         actions[a].actionTypeId, simpleInput.value
                     );
+                newAction.playerNr = actions[a].playerNr;
                 newAction.flags |= ACTION_FLAG_DIRECT;
                 newAction.reinsertionLifetime =
                     actionTypes[actions[a].actionTypeId].reinsertionTTL;
                 actionQueue.push_back(newAction);
+            } else {
+                //We'll read what happened later in Manager::newFrame.
             }
         }
     }
@@ -179,7 +182,7 @@ vector<Action> Manager::newFrame(float deltaT) {
     //Add actions to the queue as needed.
     for(auto& a : actionTypes) {
         if(actionTypes[a.first].directEvents) {
-            //Already added to the queue in handleCleanInput().
+            //Already added to the queue earlier.
             continue;
         }
         GameState& state = a.second.freezable ? curGameState : globalState;
@@ -191,6 +194,7 @@ vector<Action> Manager::newFrame(float deltaT) {
             newAction.actionTypeId = a.first;
             newAction.value = state.actionTypeStatuses[a.first].value;
             newAction.reinsertionLifetime = actionTypes[a.first].reinsertionTTL;
+            newAction.playerNr = 1;
             actionQueue.push_back(newAction);
         }
     }
@@ -363,6 +367,25 @@ bool Manager::reinsertAction(const Action& action) {
  */
 bool Manager::releaseEverything() {
     hardware.releaseEverything();
+    return true;
+}
+
+
+/**
+ * @brief Resets all things related to the manager's state. i.e. this does
+ * not reset settings, binds, etc.
+ *
+ * @return Whether it succeeded.
+ */
+bool Manager::resetStates() {
+    hardware.releaseEverything();
+    ignoringActions = false;
+    actionQueue.clear();
+    ignoredInputSources.clear();
+    curGameStateName.clear();
+    gameStates.clear();
+    globalState.actionTypeStatuses.clear();
+    lastDeltaT = 0.0f;
     return true;
 }
 

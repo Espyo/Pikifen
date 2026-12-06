@@ -86,8 +86,7 @@ public:
     ACTION_VALUE_TYPE valueType = ACTION_VALUE_TYPE_ANALOG;
     
     //Auto-repeat. 0 if disabled, otherwise this indicates the threshold [0 - 1]
-    //after which the input will start auto-repeating. The manager's
-    //auto-repeating settings have to be configured for this to work.
+    //after which the input will start auto-repeating.
     float autoRepeat = 0.0f;
     
     //If true, any input event that Inpution receives that's bound to this
@@ -197,6 +196,7 @@ public:
     vector<Action> newFrame(float deltaT);
     bool reinsertAction(const Action& action);
     bool releaseEverything();
+    bool resetStates();
     bool setGameState(const string& name = "");
     bool startIgnoringActionInputSources(
         ActionTypeId actionTypeId, bool nowOnly
