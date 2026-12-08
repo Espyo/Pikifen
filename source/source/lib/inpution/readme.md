@@ -109,14 +109,15 @@ int main() {
 
         if(event.type == MyGame::EVENT_TIMER) {
             // 4. Every frame, inform Inpution and process the actions.
-            std::vector<Inpution::Action> actions = inpution.newFrame(myGame.deltaT);
-            for(const auto& a : actions) {
-                switch(a.actionTypeId) {
+            inpution.newFrame(myGame.deltaT);
+            Inpution::Action action;
+            while(inpution.actionQueueGetNext(&action)) {
+                switch(action.actionTypeId) {
                 case MyGame::PLAYER_ACTION_MOVE_LEFT:
-                    character.horizontalSpeed = -a.value * 100;
+                    character.horizontalSpeed = -action.value * 100;
                     break;
                 case MyGame::PLAYER_ACTION_MOVE_RIGHT:
-                    character.horizontalSpeed = a.value * 100;
+                    character.horizontalSpeed = action.value * 100;
                     break;
                 case MyGame::PLAYER_ACTION_JUMP:
                     character.verticalSpeed = 100;
@@ -178,6 +179,9 @@ int main() {
 * Temporarily ignoring given input sources.
   * e.g. You just captured an input in the options menu to assign to a bind, and you don't want that input to immediately trigger its action.
   * See `Manager::startIgnoringInputSource()`.
+* Edge case prevention measures.
+  * e.g. The player tapped a "menu back" input while in the pause menu, but because "jump" is also bound to that button, both actions happened one after the other.
+  * See `Manager::preventActionLeak()`.
 * Events and polling.
   * Normally actions are obtained at the start of a frame, but their value can also be polled at any time.
   * e.g. Checking if the player should shoot at the start of the frame, and polling for the movement direction later in the movement code.
@@ -188,20 +192,32 @@ int main() {
 
 * Fairly light, and fairly simple.
 * Very agnostic, and with no external dependencies.
+* Simple unit test coverage for the library itself.
 * No Generative AI used.
 
 
 ### What it doesn't do
 
 * It does not obtain hardware information. It's not a hardware driver, it doesn't recognize keyboard, mouse, or controller hardware input events, it doesn't recognize controller or controller button names. Your program is the one that must obtain this information and feed it to Inpution.
-* It does not understand game controller anatomy. That is, it doesn't know if a button is really a button or an analog trigger, it doesn't know if a stick is an analog stick or a D-pad, etc. It also doesn't understand stick axes, but it does assume them; see [Inner workings notes](#inner-workings-notes).
+* It does not understand game controller anatomy. That is, it doesn't know if a button is really a button or an analog trigger, it doesn't know if a stick is an analog stick or a D-pad, etc.
 * It does not abstract mouse movement. If, for instance, you want camera control to be done via mouse movement and an analog stick, you can abstract the analog stick logic with Inpution, but you will have to add the mouse movement logic yourself separately.
+
+
+## How it works
+
+* Every frame...
+  1. As raw inputs events are received, they are passed down through Inpution's hardware manager.
+  2. The hardware manager updates the state of the input source, and also converts complex inputs (analog buttons, mouse wheels, and other tricky ones) into simpler ones.
+  3. The inputs are then converted to actions using the translator, which involves using the player's custom control binds. If the action type is marked as only working with direct events, this is how the action gets added to the queue.
+* When a new frame begins...
+  1. Any non-direct action types get processed: Inpution checks the state of all actions last frame, compares them to this frame, and adds any changes to the action queue.
+  * Inpution keeps an iterator for the action queue. Normally, actions are iterated through using `Manager::actionQueueGetNext()`, and the iterator updates as this is called.
 
 
 ## Other usage information
 
 * Inpution reports all player actions that happened. For instance, it could report the "jump" action and the "menu confirm" action when the player taps A. It is up to you to figure out your game state and accept or ignore certain actions.
-* For more information on how a part of the library works, read its comments in the header file.
+* For more information on how a part of the library works, read its comments in the header file, or check how the unit tests do it.
 
 
 ### Key terms
@@ -226,13 +242,14 @@ int main() {
 ### FAQ and troubleshooting
 
 * The player is tapping B to cancel out of the pause menu and then immediately does an attack, which is also bound to B. How can I make the game unpause only?
-  * When you receive the "cancel" action, call `Manager::startIgnoringInputSource()` with the B button, or `Manager::startIgnoringActionInputSources()` with the "cancel" action. In addition, make use of `Manager::setGameState()` to change from a "pause menu" to a "normal gameplay" state. With this in place, the "cancel" action will be processed, the input will be ignored until it's released, the game will leave the pause menu state to enter normal gameplay, and the "attack" action won't be processed. If you don't call `Manager::setGameState()` you'll probably still have the "attack" action in the action queue for this frame.
+  * When you receive the "cancel" action, call `Manager::preventActionLeak()` with the "cancel" action.
 * How can I detect whether something is an analog stick or an analog button?
   * You have a few ways. Whatever library you're using to get input from might be able to give you more information about a stick; if it reports it only has one axis then it may be an analog button. In addition, you can check the controller's name and/or GUID and cross-reference a list of known brands, like the [SDL Game Controller DB](https://github.com/mdqinc/SDL_GameControllerDB).
 * The player Alt+Tab'd and now some inputs are stuck. What can I do?
   * Whatever library you're using probably has ways to detect the window is out of focus. When that happens, call `Manager::releaseEverything()`.
 * I don't want to receive actions right now (e.g. I have a textbox focused and don't want the key taps to be turned to actions). What can I do?
-  * Let Inpution work like normal, but simply discard the list of actions returned by `Manager::newFrame()`. This is preferred over not calling anything Inpution-related, since you still want the library to receive key-up events, do auto-repeat logic, etc. Alternatively, if you detect an event that you don't want to be translated to actions, set `Manager::actionIgnoringFrames` to 1.
+  * Let Inpution work like normal, but simply discard the list of actions returned by `Manager::newFrame()`. This is preferred over not calling anything Inpution-related, since you still want the library to receive key-up events, do auto-repeat logic, etc.
+  * Alternatively, if you detect an event that you don't want to be translated to actions, set `Manager::actionIgnoringFrames` to 1.
 
 
 ## Future plans

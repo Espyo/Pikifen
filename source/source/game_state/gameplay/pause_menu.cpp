@@ -2488,6 +2488,7 @@ void PauseMenu::startClosing(GuiManager* curGui) {
     closingTimer = GAMEPLAY::MENU_EXIT_HUD_MOVE_TIME;
     
     game.states.gameplay->players[0].radarZoom = radarView.cam.zoom;
+    game.controls.ignoreMenuCloseActions();
 }
 
 
