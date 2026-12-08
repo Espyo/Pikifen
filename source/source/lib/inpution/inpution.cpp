@@ -16,6 +16,21 @@ namespace Inpution {
 
 
 /**
+ * @brief Returns whether the action queue contains an action of the given
+ * action type.
+ *
+ * @param actionTypeId Action type to check.
+ * @return Whether it contains.
+ */
+bool Manager::actionQueueContains(ActionTypeId actionTypeId) const {
+    for(size_t a = 0; a < actionQueue.size(); a++) {
+        if(actionQueue[a].actionTypeId == actionTypeId) return true;
+    }
+    return false;
+}
+
+
+/**
  * @brief Given an input value, converts it to an analog or boolean value,
  * according to the action type.
  *
@@ -151,7 +166,7 @@ bool Manager::handleInput(const Input& input) {
                 newAction.flags |= ACTION_FLAG_DIRECT;
                 newAction.reinsertionLifetime =
                     actionTypes[actions[a].actionTypeId].reinsertionTTL;
-                actionQueue.push_back(newAction);
+                nextActionQueue.push_back(newAction);
             } else {
                 //We'll read what happened later in Manager::newFrame.
             }
@@ -163,13 +178,12 @@ bool Manager::handleInput(const Input& input) {
 
 
 /**
- * @brief Returns the actions that occurred during the last frame of
- * gameplay, and begins a new frame.
+ * @brief Begins a new frame, and stores the actions that need to be
+ * processed this frame into Manager::actionQueue.
  *
  * @param deltaT How much time has passed since the last frame.
- * @return The actions.
  */
-vector<Action> Manager::newFrame(float deltaT) {
+void Manager::newFrame(float deltaT) {
     lastDeltaT = deltaT;
     auto& curGameState = gameStates[curGameStateName];
     
@@ -195,7 +209,7 @@ vector<Action> Manager::newFrame(float deltaT) {
             newAction.value = state.actionTypeStatuses[a.first].value;
             newAction.reinsertionLifetime = actionTypes[a.first].reinsertionTTL;
             newAction.playerNr = 1;
-            actionQueue.push_back(newAction);
+            nextActionQueue.push_back(newAction);
         }
     }
     
@@ -210,10 +224,11 @@ vector<Action> Manager::newFrame(float deltaT) {
         );
     }
     
-    vector<Action> result;
+    actionQueue.clear();
     if(!ignoringActions) {
-        result = actionQueue;
+        actionQueue = nextActionQueue;
     }
+    nextActionQueue.clear();
     
     //Clear any ignore rules that were meant to apply now only, but their
     //input isn't > 0, so they are no longer valid.
@@ -234,10 +249,6 @@ vector<Action> Manager::newFrame(float deltaT) {
         state.actionTypeStatuses[a.first].oldValue =
             state.actionTypeStatuses[a.first].value;
     }
-    actionQueue.clear();
-    
-    //Return the final list of actions.
-    return result;
 }
 
 
@@ -274,7 +285,7 @@ void Manager::processAutoRepeats(
         newAction.value = status.value;
         newAction.flags |= ACTION_FLAG_REPEAT;
         newAction.reinsertionLifetime = actionType.reinsertionTTL;
-        actionQueue.push_back(newAction);
+        nextActionQueue.push_back(newAction);
         
         //Set the next activation.
         float currentFrequency =
@@ -355,7 +366,7 @@ bool Manager::reinsertAction(const Action& action) {
     Action newAction = action;
     newAction.reinsertionLifetime -= lastDeltaT;
     newAction.flags |= ACTION_FLAG_REINSERTED;
-    actionQueue.push_back(newAction);
+    nextActionQueue.push_back(newAction);
     return true;
 }
 
@@ -381,6 +392,7 @@ bool Manager::resetStates() {
     hardware.releaseEverything();
     ignoringActions = false;
     actionQueue.clear();
+    nextActionQueue.clear();
     ignoredInputSources.clear();
     curGameStateName.clear();
     gameStates.clear();
