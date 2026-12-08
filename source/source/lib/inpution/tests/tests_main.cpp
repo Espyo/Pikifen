@@ -206,7 +206,8 @@ struct Game {
 
 //Ticks one frame of logic in the test game.
 void gameTick() {
-    std::vector<Inpution::Action> actions = manager.newFrame(1.0f / 60.0f);
+    manager.newFrame(1.0f / 60.0f);
+    std::vector<Inpution::Action> actions = manager.actionQueue;
     for(const auto& a : actions) {
         Game::Character& cha = game.characters[a.playerNr - 1];
         if(game.paused) {

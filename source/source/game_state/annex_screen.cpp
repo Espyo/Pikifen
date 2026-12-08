@@ -40,9 +40,10 @@ void AnnexScreen::doDrawing() {
  */
 void AnnexScreen::doLogic() {
     if(!game.fadeMgr.isFading()) {
-        forIdx(a, game.controls.actionQueue) {
+        const vector<Inpution::Action> actions = game.controls.getActionQueue();
+        forIdx(a, actions) {
             if(curMenu) {
-                curMenu->handlePlayerAction(game.controls.actionQueue[a]);
+                curMenu->handlePlayerAction(actions[a]);
             }
         }
     }

@@ -314,11 +314,12 @@ void Results::doDrawing() {
  */
 void Results::doLogic() {
     if(!game.fadeMgr.isFading()) {
-        forIdx(a, game.controls.actionQueue) {
-            gui.handlePlayerAction(game.controls.actionQueue[a]);
-            switch(game.controls.actionQueue[a].actionTypeId) {
+        const vector<Inpution::Action> actions = game.controls.getActionQueue();
+        forIdx(a, actions) {
+            gui.handlePlayerAction(actions[a]);
+            switch(actions[a].actionTypeId) {
             case PLAYER_ACTION_TYPE_MENU_PAGE_LEFT: {
-                if(game.controls.actionQueue[a].value < 0.5f) continue;
+                if(actions[a].value < 0.5f) continue;
                 forIdx(b, leftPageButtons) {
                     if(leftPageButtons[b]->isResponsive()) {
                         leftPageButtons[b]->activate();
@@ -327,7 +328,7 @@ void Results::doLogic() {
                 }
                 break;
             } case PLAYER_ACTION_TYPE_MENU_PAGE_RIGHT: {
-                if(game.controls.actionQueue[a].value < 0.5f) continue;
+                if(actions[a].value < 0.5f) continue;
                 forIdx(b, rightPageButtons) {
                     if(rightPageButtons[b]->isResponsive()) {
                         rightPageButtons[b]->activate();

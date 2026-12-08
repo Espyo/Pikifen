@@ -37,10 +37,7 @@
 bool ControlsMediator::actionQueueContains(
     PLAYER_ACTION_TYPE actionTypeId
 ) const {
-    forIdx(a, actionQueue) {
-        if(actionQueue[a].actionTypeId == actionTypeId) return true;
-    }
-    return false;
+    return mgr.actionQueueContains(actionTypeId);
 }
 
 
@@ -320,6 +317,16 @@ vector<Inpution::Bind> ControlsMediator::findBinds(
         }
     }
     return vector<Inpution::Bind>();
+}
+
+
+/**
+ * @brief Returns a reference to the queue of actions for this frame.
+ *
+ * @return The queue.
+ */
+vector<Inpution::Action>& ControlsMediator::getActionQueue() {
+    return mgr.actionQueue;
 }
 
 
@@ -608,17 +615,15 @@ void ControlsMediator::loadBindsFromDataNode(
 
 
 /**
- * @brief Stores the player actions that occurred during the last frame
- * of gameplay in actionQueue, and begins a new frame.
+ * @brief Begins a new frame.
  *
  * @param deltaT How much time has passed since the last frame.
  */
 void ControlsMediator::newFrame(float deltaT) {
-    actionQueue = mgr.newFrame(deltaT);
+    mgr.newFrame(deltaT);
     if(stopIgnoringActionsAfterFrame) {
         mgr.ignoringActions = false;
         stopIgnoringActionsAfterFrame = false;
-        actionQueue.clear();
     }
 }
 
