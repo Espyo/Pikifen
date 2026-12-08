@@ -1012,6 +1012,7 @@ int main(int argc, char** argv) {
     //TODO an analog button input being boiled down to a digital action (already set up for P2)
     //TODO queue reinsertion
     //TODO holding move right before unpausing should move right frame 1
+    //TODO ignore actions (e.g. capturing input for the binds menu)
     
     //Tricky cases.
     testGame(

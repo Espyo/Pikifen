@@ -14,7 +14,7 @@
 #include <tuple>
 #include <vector>
 
-#include "translator.hpp"
+#include "translator/translator.hpp"
 
 
 using std::map;
@@ -119,6 +119,30 @@ public:
     //If false, the action will always update regardless of game state.
     //See Manager::setGameState.
     bool freezable = false;
+    
+};
+
+
+/**
+ * @brief Defines an instance of a specific action, with some extra info.
+ * This is an abstract gameplay activity, without any notion of hardware input.
+ * It's a pure representation of what the player wants to do
+ * regardless of how they physically did it.
+ */
+class Action : public BasicAction {
+
+public:
+
+    //--- Public members ---
+    
+    //Flags. Use ACTION_FLAG.
+    uint8_t flags = 0;
+    
+    //Queue reinsertion lifetime. See ActionType::insertionTTL.
+    float reinsertionLifetime = 0.0f;
+    
+    //Name of the state in which it happened, if any.
+    string gameStateName;
     
 };
 

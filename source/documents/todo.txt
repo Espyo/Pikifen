@@ -6,7 +6,9 @@ Current tasks (tasks being worked on, but not yet committed)
 
 Next tasks (roughly sorted most important first)
     --- Problems to fix ---
+    In the stats menu, using spatial navigation works weird (e.g. hitting down from the Continue button focuses on nothing)
     Try to figure out what causes the OS to freeze for a second when opening Pikifen (at least on Linux)
+    If you're holding a direction in the radar screen then swap screens without releasing, it'll keep going in that direction when you come back
 
     --- 1.2.0 ---
     
@@ -81,52 +83,18 @@ Next tasks (roughly sorted most important first)
     Editor improvements
         Review panel checks for whether the area has tags, a thumbnail, etc.
     Controls improvements
-        Info
-            New approach
-                Split actions into two types: poll and event?
-                Event actions should receive a timestamp?
-                Actions should probably have a field for the game state in which they happened
-                State things have to be a stack
-                    Each state has rules for when it's entered or exited -- Whether it considers all inputs as released when entered, whether it requires fresh presses of things that were already held, etc.
-                        Something like hitting the "menu back", "menu confirm", or "pause/unpause" buttons should require they be re-pressed before gameplay can consume them, but others should be allowed to be buffered
-                Stateless inputs can never be considered held down, and never work for polling
-                Make the action queue at the start of a frame require popping from it manually. This way, something like changing the game state mid-queue allows the queue to get rid of upcoming actions that should no longer apply
-            Feel like it's basically just states
-                An input in a state is one of three things: something for the state, something the state doesn't care about, or something for the state but which needs to be not consumed for the next state since this is a state transition
-                When leaving the pause state...
-                    If the player held "whistle" in the menu
-                        Gotta whistle frame 1 of the gameplay state, but how?
-                    If the player held "next Pikmin" in the menu
-                        Gotta swap to the next Pikmin frame 1, but how?
-                    If the player held "menu back" in the menu
-                        Gotta not whistle frame 1, but how?
-            Gotta make a list of what problems I've found + what problems Inpution solves, in order to really understand what kind of solution to build
-                Polling vs events
-                    If events, then reading an event in the wrong state causes issues (read when you shouldn't and you're doing gameplay stuff in the pause menu, don't read and when unpausing the gameplay state never receives that info)
-                    If polling, you can't tell if the player pressed the button right now, and need game logic to stop something from being triggered every frame
-                    If mixed, there's no universal solution for holding an input during an invalid state so it takes effect frame one of a valid state
-                Analog values vs digital
-                If I want to capture input (control binds menu) I don't want the input to be acted upon as an action afterwards
-                If the terminal is open, other systems shouldn't get events, otherwise you get the player moving whenever you type W. But...if they don't, they for instance don't receive a "button up" event for when the player releases W (which the player was holding when they opened the terminal)
-                If I press B to cancel the pause menu, my character will start firing because that's also bound to B
-                In the radar screen, pressing an input that pans and also does spatial navigation should only pan
-                If you're holding a direction in the radar screen then swap screens without releasing, it'll keep going in that direction when you come back
-                Using a scroll wheel can never translate into an action because it's stateless
-                What should we do when pressing an input while another input for the same action is down? Some games want the max of either, some want each to be an event 
-            Maybe: Have an input manager, and all things that want to read inputs subscribe to it. The input manager then sends or does not send the data to the different subscribers based on each one's event propagation rules
-            What if I make Inpution work via polling only? You could ask like inputionManager.wasActionPressedThisFrame(ACTION_JUMP) or inputionManager.wasActionPressedSinceLastPoll(ACTION_JUMP)
-            Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
-            Maybe the dev should inform Inpution of what states block input from going to other states. Like Console blocks menus and gameplay, menus block gameplay
-                Pikifen's hierarchy
-                    Hardware mediator - always
-                    Console
-                    Modal's text input
-                    Dear ImGui editor text input
-                    Maker tools
-                    Current state's menu
-                    Current state proper
+        Inpution needs to properly support multiple players, including a "none" player for things like maker tools, screenshot, etc.
+        Add the remaining unit tests to Inpution
+        Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
+        Do I need to block certain states from receiving input events if others already received them? If so, here's a potential hierarchy
+            Hardware mediator - always
+            Console
+            Modal's text input
+            Dear ImGui editor text input
+            Maker tools
+            Current state's menu
+            Current state proper
         Consider having different control managers, one for the system things, one for gameplay, one for editor shortcuts
-        Controls should support multiple players, including a "none" player for things like maker tools, screenshot, etc.
         Controls menus
             Split into sub-menus by types of actions: leader control, cursor control, Pikmin management, menu basics, gameplay advanced, menu advanced
                 Something like the cursor control sub-menu could contain the "controlled with mouse" checkbox. If the checkbox is on, the binds are invisible or disabled. Maybe also do the same for the cursor speed picker?

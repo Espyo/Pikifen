@@ -236,7 +236,7 @@ bool Manager::handleInput(const Input& input) {
         }
         
         //Find what game actions result from this input.
-        vector<Action> actions =
+        vector<BasicAction> actions =
             translator.getActionsFromInput(simpleInput, getModifiersHeld());
             
         for(size_t a = 0; a < actions.size(); a++) {
@@ -259,6 +259,7 @@ bool Manager::handleInput(const Input& input) {
                 newAction.reinsertionLifetime =
                     actionTypes[actions[a].actionTypeId].reinsertionTTL;
                 nextActionQueue.push_back(newAction);
+                newAction.gameStateName = curGameStateName;
             } else {
                 //We'll read what happened later in Manager::newFrame.
             }
@@ -301,6 +302,7 @@ void Manager::newFrame(float deltaT) {
             newAction.value = state.actionTypeStatuses[a.first].value;
             newAction.reinsertionLifetime = actionTypes[a.first].reinsertionTTL;
             newAction.playerNr = 1;
+            newAction.gameStateName = curGameStateName;
             nextActionQueue.push_back(newAction);
         }
     }
@@ -396,6 +398,7 @@ void Manager::processAutoRepeats(
         newAction.value = status.value;
         newAction.flags |= ACTION_FLAG_REPEAT;
         newAction.reinsertionLifetime = actionType.reinsertionTTL;
+        newAction.gameStateName = curGameStateName;
         nextActionQueue.push_back(newAction);
         
         //Set the next activation.

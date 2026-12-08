@@ -97,17 +97,17 @@ vector<Bind> Translator::findBinds(const ActionTypeId actionTypeId) const {
  * you want.
  * @return The actions.
  */
-vector<Action> Translator::getActionsFromInput(
+vector<BasicAction> Translator::getActionsFromInput(
     const Input& input, const vector<ActionTypeId>& modifiersHeld
 ) const {
-    vector<Action> actions;
+    vector<BasicAction> actions;
     
     for(size_t b = 0; b < binds.size(); b++) {
         const Bind& bind = binds[b];
         if(!(bind.inputSource == input.source)) continue;
         if(!areBindRequirementsMet(bind, modifiersHeld)) continue;
         
-        Action newAction;
+        BasicAction newAction;
         newAction.actionTypeId = bind.actionTypeId;
         newAction.playerNr = bind.playerNr;
         newAction.value = input.value;

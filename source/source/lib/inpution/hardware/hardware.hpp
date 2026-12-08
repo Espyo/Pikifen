@@ -58,7 +58,7 @@ enum INPUT_SOURCE_TYPE {
     INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG,
     
     //Game controller analog button.
-    //Input value ranges [-1 - 1] before Inpution normalizes it.
+    //Input value ranges [-1 - 1] before any normalization it.
     INPUT_SOURCE_TYPE_CONTROLLER_ANALOG_BUTTON,
     
     //Some unknown type.
