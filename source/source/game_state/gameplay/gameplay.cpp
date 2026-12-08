@@ -460,19 +460,20 @@ void GameplayState::doLogic() {
     }
     
     //Controls.
-    forIdx(a, game.controls.actionQueue) {
-        handlePlayerAction(game.controls.actionQueue[a]);
+    const vector<Inpution::Action> actions = game.controls.getActionQueue();
+    forIdx(a, actions) {
+        handlePlayerAction(actions[a]);
         if(onionMenu) {
-            onionMenu->handlePlayerAction(game.controls.actionQueue[a]);
+            onionMenu->handlePlayerAction(actions[a]);
         }
         if(pauseMenu) {
-            pauseMenu->handlePlayerAction(game.controls.actionQueue[a]);
+            pauseMenu->handlePlayerAction(actions[a]);
         }
         if(game.modal.responsive) {
-            game.modal.handlePlayerAction(game.controls.actionQueue[a]);
+            game.modal.handlePlayerAction(actions[a]);
         }
         game.makerTools.handleGameplayPlayerAction(
-            game.controls.actionQueue[a]
+            actions[a]
         );
     }
     

@@ -851,11 +851,12 @@ void TitleScreen::doLogic() {
     }
     
     if(!game.fadeMgr.isFading()) {
-        forIdx(a, game.controls.actionQueue) {
+        const vector<Inpution::Action> actions = game.controls.getActionQueue();
+        forIdx(a, actions) {
             bool handled =
-                mainMenu.handlePlayerAction(game.controls.actionQueue[a]);
+                mainMenu.handlePlayerAction(actions[a]);
             if(!handled) {
-                game.controls.reinsertAction(game.controls.actionQueue[a]);
+                game.controls.reinsertAction(actions[a]);
             }
         }
     }

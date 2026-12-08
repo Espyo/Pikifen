@@ -367,7 +367,7 @@ public:
 class ControlsMediator {
 
 public:
-    
+
     //--- Public function declarations ---
     
     void addNewModifier(
@@ -413,6 +413,7 @@ public:
     Inpution::Input allegroCharEventToInput(const ALLEGRO_EVENT& ev) const;
     Inpution::Input allegroEventToInput(const ALLEGRO_EVENT& ev) const;
     
+    vector<Inpution::Action>& getActionQueue();
     bool actionQueueContains(PLAYER_ACTION_TYPE actionTypeId) const;
     bool handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
     void ignoreActionsForOneFrame();
@@ -439,14 +440,8 @@ public:
     ) const;
     
     
-    //--- Public members ---
-    
-    //Player actions in this frame.
-    vector<Inpution::Action> actionQueue;
-    
-    
-    private:
-    
+private:
+
     //--- Private members ---
     
     //List of registered player action types.

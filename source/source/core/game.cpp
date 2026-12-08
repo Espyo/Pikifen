@@ -348,18 +348,19 @@ void Game::globalLogicPost() {
  */
 void Game::globalLogicPre() {
     //Debug printing.
-    if(debug.showPlayerActions && !controls.actionQueue.empty()) {
+    vector<Inpution::Action> actions = controls.getActionQueue();
+    if(debug.showPlayerActions && !actions.empty()) {
         string str = "Actions: ";
-        forIdx(a, controls.actionQueue) {
+        forIdx(a, actions) {
             string actionName =
                 controls.getActionTypeById(
-                    (PLAYER_ACTION_TYPE) controls.actionQueue[a].actionTypeId
+                    (PLAYER_ACTION_TYPE) actions[a].actionTypeId
                 ).name;
             str += resizeString(actionName, 15);
             str += " ";
-            str += resizeString(f2s(controls.actionQueue[a].value), 3);
-            str += " F" + i2s(controls.actionQueue[a].flags);
-            if(a < controls.actionQueue.size() - 1) {
+            str += resizeString(f2s(actions[a].value), 3);
+            str += " F" + i2s(actions[a].flags);
+            if(a < actions.size() - 1) {
                 str += " | ";
             }
         }
@@ -367,11 +368,11 @@ void Game::globalLogicPre() {
     }
     
     //Player action handling.
-    for(size_t a = 0; a < controls.actionQueue.size();) {
-        if(makerTools.handleGeneralPlayerAction(controls.actionQueue[a])) {
-            eraseInVector(controls.actionQueue, a);
-        } else if(globalHandleSystemPlayerAction(controls.actionQueue[a])) {
-            eraseInVector(controls.actionQueue, a);
+    for(size_t a = 0; a < actions.size();) {
+        if(makerTools.handleGeneralPlayerAction(actions[a])) {
+            eraseInVector(actions, a);
+        } else if(globalHandleSystemPlayerAction(actions[a])) {
+            eraseInVector(actions, a);
         } else {
             a++;
         }

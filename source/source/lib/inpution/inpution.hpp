@@ -181,6 +181,9 @@ public:
     //Input to action translator.
     Translator translator;
     
+    //Queue of actions the game needs to handle this frame.
+    vector<Action> actionQueue;
+    
     //Are we ignoring actions right now?
     bool ignoringActions = false;
     
@@ -193,7 +196,8 @@ public:
     float getInputSourceValue(const Inpution::InputSource& source) const;
     float getValue(ActionTypeId actionTypeId) const;
     bool handleInput(const Input& input);
-    vector<Action> newFrame(float deltaT);
+    void newFrame(float deltaT);
+    bool actionQueueContains(ActionTypeId actionTypeId) const;
     bool reinsertAction(const Action& action);
     bool releaseEverything();
     bool resetStates();
@@ -268,8 +272,9 @@ protected:
     
     //--- Protected members ---
     
-    //Queue of actions the game needs to handle this frame.
-    vector<Action> actionQueue;
+    //Queue of actions being built this frame, to be given
+    //to the game on the next frame.
+    vector<Action> nextActionQueue;
     
     //Input sources currently being ignored.
     vector<IgnoreRule> ignoredInputSources;
