@@ -507,8 +507,7 @@ bool ControlsMediator::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
  * @brief Ignores actions for one frame. Stops ignoring at the end of the frame.
  */
 void ControlsMediator::ignoreActionsForOneFrame() {
-    mgr.ignoringActions = true;
-    stopIgnoringActionsAfterFrame = true;
+    mgr.actionIgnoringFrames = 1;
 }
 
 
@@ -621,10 +620,6 @@ void ControlsMediator::loadBindsFromDataNode(
  */
 void ControlsMediator::newFrame(float deltaT) {
     mgr.newFrame(deltaT);
-    if(stopIgnoringActionsAfterFrame) {
-        mgr.ignoringActions = false;
-        stopIgnoringActionsAfterFrame = false;
-    }
 }
 
 
@@ -738,7 +733,7 @@ void ControlsMediator::startIgnoringActionInputSources(
  * @brief Ignore player actions from here on.
  */
 void ControlsMediator::startIgnoringActions() {
-    mgr.ignoringActions = true;
+    mgr.actionIgnoringFrames = UINT32_MAX;
 }
 
 
@@ -761,7 +756,7 @@ void ControlsMediator::startIgnoringInputSource(
  * @brief No longer ignore player actions from here on.
  */
 void ControlsMediator::stopIgnoringActions() {
-    mgr.ignoringActions = false;
+    mgr.actionIgnoringFrames = 0;
 }
 
 
