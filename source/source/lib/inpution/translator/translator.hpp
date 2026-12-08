@@ -8,11 +8,10 @@
 
 #pragma once
 
-#include <cstdint>
 #include <map>
 #include <vector>
 
-#include "hardware.hpp"
+#include "../hardware/hardware.hpp"
 
 using std::map;
 using std::vector;
@@ -59,11 +58,12 @@ public:
 
 
 /**
- * @brief Defines an instance of a specific action. This is an abstract
- * gameplay activity, without any notion of hardware input. It's a pure
- * representation of what the player wants to do regardless of how they did it.
+ * @brief Defines an instance of a specific action.
+ * This is an abstract gameplay activity, without any notion of hardware input.
+ * It's a pure representation of what the player wants to do
+ * regardless of how they physically did it.
  */
-class Action {
+class BasicAction {
 
 public:
 
@@ -77,14 +77,6 @@ public:
     
     //Value associated, if applicable, [0 - 1].
     float value = 0.0f;
-    
-    //TODO move to other part of Inpution?
-    //Flags. Use ACTION_FLAG.
-    uint8_t flags = 0;
-    
-    //TODO move to other part of Inpution?
-    //Queue reinsertion lifetime. See ActionType::insertionTTL.
-    float reinsertionLifetime = 0.0f;
     
 };
 
@@ -120,7 +112,7 @@ public:
     
     //- Inpution manager communication -
     
-    vector<Action> getActionsFromInput(
+    vector<BasicAction> getActionsFromInput(
         const Input& input, const vector<ActionTypeId>& modifiersHeld
     ) const;
     
