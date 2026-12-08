@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 #include "inpution.hpp"
 
@@ -25,6 +26,96 @@ namespace Inpution {
 bool Manager::actionQueueContains(ActionTypeId actionTypeId) const {
     for(size_t a = 0; a < actionQueue.size(); a++) {
         if(actionQueue[a].actionTypeId == actionTypeId) return true;
+    }
+    return false;
+}
+
+
+/**
+ * @brief Returns the next action in this frame's action queue,
+ * given the current iterator. If your game uses
+ * Manager::actionQueueRemoveSharingSource, you should iterate through
+ * the action queue this way.
+ * See also Manager::actionQueueResetIterator.
+ *
+ * @param outAction If there is any, the next action is returned here.
+ * @return Whether there is any next action.
+ */
+bool Manager::actionQueueGetNext(Action* outAction) {
+    if(actionQueue.empty()) return false;
+    if(actionQueueIterator >= actionQueue.size()) return false;
+    *outAction = actionQueue[actionQueueIterator];
+    actionQueueIterator++;
+    return true;
+}
+
+
+/**
+ * @brief Resets the action queue iterator used in Manager::actionQueueGetNext.
+ */
+void Manager::actionQueueResetIterator() {
+    actionQueueIterator = 0;
+}
+
+
+/**
+ * @brief Removes actions in the action queue that share an input source
+ * with the given action type ID. Useful, for instance, when you process a
+ * "menu ok" action and don't want the upcoming "jump" action to trigger when
+ * the game unpauses later in the frame, all because those two actions
+ * share an input.
+ * Careful when iterating through the action queue manually,
+ * since your iterator may be wrong after this operation.
+ * Consider using Manager::actionQueueGetNext instead.
+ *
+ * @param actionTypeId The action type ID.
+ * @return How many actions were removed.
+ */
+size_t Manager::actionQueueRemoveSharingSource(ActionTypeId actionTypeId) {
+    size_t removals = 0;
+    
+    for(size_t a = 0; a < actionQueue.size();) {
+        vector<ActionTypeId> comparison =
+        { actionQueue[a].actionTypeId, actionTypeId };
+        
+        if(actionTypesShareInputSource(comparison)) {
+            actionQueue.erase(actionQueue.begin() + a);
+            if(actionQueueIterator <= a) actionQueueIterator--;
+            removals++;
+        } else {
+            a++;
+        }
+    }
+    
+    return removals;
+}
+
+
+/**
+ * @brief Returns whether the given action types have any binds where any of
+ * them end up sharing an input source with another one.
+ *
+ * @param actionTypes List of action types to check.
+ * @return Whether there's any sharing.
+ */
+bool Manager::actionTypesShareInputSource(
+    const vector<ActionTypeId> actionTypes
+) const {
+    std::set<InputSource> sourcesUsed;
+    const vector<Bind>& allBinds = translator.binds;
+    for(size_t b = 0; b < allBinds.size(); b++) {
+        if(
+            std::find(
+                actionTypes.begin(), actionTypes.end(),
+                allBinds[b].actionTypeId
+            ) != actionTypes.end()
+        ) {
+            continue;
+        }
+        if(sourcesUsed.find(allBinds[b].inputSource) != sourcesUsed.end()) {
+            return true;
+        }
+        sourcesUsed.insert(allBinds[b].inputSource);
     }
     return false;
 }
@@ -132,7 +223,7 @@ bool Manager::handleInput(const Input& input) {
         Input& simpleInput = simpleInputs[i];
         
         bool forceDirectEvent =
-            HardwareMediator::isInputSourceTypeStateless(
+            HardwareManager::isInputSourceTypeStateless(
                 simpleInput.source.type
             );
             
@@ -233,6 +324,7 @@ void Manager::newFrame(float deltaT) {
         }
     }
     nextActionQueue.clear();
+    actionQueueResetIterator();
     
     //Clear any ignore rules that were meant to apply now only, but their
     //input isn't > 0, so they are no longer valid.
@@ -253,6 +345,20 @@ void Manager::newFrame(float deltaT) {
         state.actionTypeStatuses[a.first].oldValue =
             state.actionTypeStatuses[a.first].value;
     }
+}
+
+
+/**
+ * @brief Prevents an "action leak" from happening. This happens in the same
+ * scenario as the example in the documentation of
+ * Manager::actionQueueRemoveSharingSource.
+ *
+ * @param actionTypeId The action type ID.
+ * @return How many actions got prevented.
+ */
+size_t Manager::preventActionLeak(ActionTypeId actionTypeId) {
+    startIgnoringActionInputSources(actionTypeId, true);
+    return actionQueueRemoveSharingSource(actionTypeId);
 }
 
 

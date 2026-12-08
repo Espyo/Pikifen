@@ -130,13 +130,13 @@ public:
 
 
 #pragma endregion
-#pragma region Hardware mediator
+#pragma region Hardware manager
 
 
 /**
  * @brief Manages the state of the player's hardware.
  */
-class HardwareMediator {
+class HardwareManager {
 
 public:
 

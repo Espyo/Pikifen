@@ -207,38 +207,38 @@ struct Game {
 //Ticks one frame of logic in the test game.
 void gameTick() {
     manager.newFrame(1.0f / 60.0f);
-    std::vector<Inpution::Action> actions = manager.actionQueue;
-    for(const auto& a : actions) {
-        Game::Character& cha = game.characters[a.playerNr - 1];
+    Action action;
+    while(manager.actionQueueGetNext(&action)) {
+        Game::Character& cha = game.characters[action.playerNr - 1];
         if(game.paused) {
-            switch(a.actionTypeId) {
+            switch(action.actionTypeId) {
             case PLAYER_ACTION_PAUSE:
-                if(a.value > 0.0f) {
+                if(action.value > 0.0f) {
                     manager.setGameState("");
                     game.paused = false;
                 }
                 break;
             case PLAYER_ACTION_MENU_OK:
                 //Pretend there's only one menu option, which is to unpause.
-                if(a.value > 0.0f && game.paused) {
+                if(action.value > 0.0f && game.paused) {
                     manager.setGameState("");
-                    manager.startIgnoringActionInputSources(PLAYER_ACTION_MENU_OK, true);
+                    manager.preventActionLeak(PLAYER_ACTION_MENU_OK);
                     game.paused = false;
                 }
                 break;
             }
         } else {
-            switch(a.actionTypeId) {
+            switch(action.actionTypeId) {
             case PLAYER_ACTION_MOVE_LEFT:
-                cha.movement = -a.value * 100;
+                cha.movement = -action.value * 100;
                 break;
             case PLAYER_ACTION_MOVE_RIGHT:
-                cha.movement = a.value * 100;
+                cha.movement = action.value * 100;
                 break;
             case PLAYER_ACTION_JUMP:
-                if(a.value > 0.0f && !cha.crouching) {
+                if(action.value > 0.0f && !cha.crouching) {
                     cha.crouching = true;
-                } else if(a.value == 0.0f && cha.crouching) {
+                } else if(action.value == 0.0f && cha.crouching) {
                     cha.charge = 0;
                     cha.crouching = false;
                     cha.airborne = true;
@@ -247,18 +247,18 @@ void gameTick() {
             case PLAYER_ACTION_SHOOT:
             case PLAYER_ACTION_SHOOT_REPEAT:
             case PLAYER_ACTION_SHOOT_DIRECT:
-                if(a.value > 0.0f) {
+                if(action.value > 0.0f) {
                     game.projectiles++;
                 }
                 break;
             case PLAYER_ACTION_PAUSE:
-                if(a.value > 0.0f) {
+                if(action.value > 0.0f) {
                     manager.setGameState("pause");
                     game.paused = true;
                 }
                 break;
             case PLAYER_ACTION_CHEAT:
-                if(a.value > 0.0f) {
+                if(action.value > 0.0f) {
                     game.cheating = true;
                 }
                 break;
