@@ -1164,7 +1164,7 @@ TRIANGULATION_ERROR triangulateSector(
     Polygon root;
     
     //Let's clear any "lone" edges here.
-    if(clearLoneEdges) {
+    if(clearLoneEdges && !loneEdges->empty()) {
         forIdx(e, sPtr->edges) {
             auto it = loneEdges->find(sPtr->edges[e]);
             if(it != loneEdges->end()) {
