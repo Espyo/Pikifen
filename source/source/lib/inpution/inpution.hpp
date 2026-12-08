@@ -184,8 +184,9 @@ public:
     //Queue of actions the game needs to handle this frame.
     vector<Action> actionQueue;
     
-    //Are we ignoring actions right now?
-    bool ignoringActions = false;
+    //If not 0, for the next n frames, ignore all actions.
+    //If UINT32_MAX, ignore forever until changed manually.
+    size_t actionIgnoringFrames = 0;
     
     //Options of the manager itself.
     ManagerOptions options;

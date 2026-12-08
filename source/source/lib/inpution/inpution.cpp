@@ -225,8 +225,12 @@ void Manager::newFrame(float deltaT) {
     }
     
     actionQueue.clear();
-    if(!ignoringActions) {
+    if(actionIgnoringFrames == 0) {
         actionQueue = nextActionQueue;
+    } else {
+        if(actionIgnoringFrames != UINT32_MAX) {
+            actionIgnoringFrames--;
+        }
     }
     nextActionQueue.clear();
     
@@ -390,7 +394,7 @@ bool Manager::releaseEverything() {
  */
 bool Manager::resetStates() {
     hardware.releaseEverything();
-    ignoringActions = false;
+    actionIgnoringFrames = 0;
     actionQueue.clear();
     nextActionQueue.clear();
     ignoredInputSources.clear();
