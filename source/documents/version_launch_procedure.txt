@@ -14,7 +14,7 @@
         In order for the main changelog file to keep the most recent major/minor version (i.e. revisions are ignored for this count) plus the in-dev version, move older versions to the older changelog document if needed
 2. Final cleanup
     Pass all code files through AStyle (works best on 3.2.1)
-        for f in $(find . -type f | egrep '.+\.(cpp|h)'); do astyle --options=../documents/astyle.txt -n $f; done
+        for f in $(find . -type f | egrep '.+\.(cpp|hpp)'); do astyle --options=../documents/astyle.txt -n $f; done
     Code cleanup
         Use the helper tool, or:
         Confirm that no line goes over 80 characters

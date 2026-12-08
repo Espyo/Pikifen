@@ -66,6 +66,7 @@ while(myGame.running) {
 * Library things:
   * Basic debugging logic (see `EASY_ANALOG_CLEANER_DEBUG`).
   * Simple unit test coverage for the library itself.
+  * No generative AI used.
 
 
 ## Other usage information
