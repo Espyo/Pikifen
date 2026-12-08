@@ -17,6 +17,7 @@ game_data/*
 user_data/*
 easy_spat_nav_tests
 easy_analog_cleaner_tests
+inpution_tests
 /pikifen
 /pikifen_shortcut
 /pikifen*.exe
