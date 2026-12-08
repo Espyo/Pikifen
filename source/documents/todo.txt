@@ -6,6 +6,7 @@ Current tasks (tasks being worked on, but not yet committed)
 
 Next tasks (roughly sorted most important first)
     --- Problems to fix ---
+    Try to figure out what causes the OS to freeze for a second when opening Pikifen (at least on Linux)
 
     --- 1.2.0 ---
     
@@ -59,6 +60,8 @@ Next tasks (roughly sorted most important first)
         > DragXXX, SliderXXX, InputScalar: with ImGuiItemFlags_LiveEditOnInputScalar now defaulting to being disabled: inputting a value with the keyboard doesn't write intermediate values to the backing variable.
         > Windows/Tables settings entries can now record the last used date in YYYYMMDD format, allowing tools to run to e.g. delete entries that haven't been used in X months. (#9460) / Added bool io.ConfigIniSettingsSaveLastUsedDate to disable saving that info
         AddPrimitiveNameHere() functions now render slightly differently, but it should be fine
+    Upgrade to AStyle 3.6.29
+        https://github.com/Espyo/Pikifen/compare/master...Helodity:Pikifen:astyle Helodity's branch added some extra rules too
     https://github.com/Espyo/Pikifen/compare/master...Helodity:Pikifen:pack-loading-restart
     Maker tool improvements
         The button-based maker tool activations could be made into commands sent to the console, and the player could add custom binds so they could customize calling the maker tools to be however they want
@@ -74,18 +77,42 @@ Next tasks (roughly sorted most important first)
             Area names and subtitles could have custom colors like https://cdn.discordapp.com/attachments/212795100818833408/1095572527583080488/image.png (thanks Captain Salty)
     GUI improvements
         https://github.com/Helodity/Pikifen/tree/button-revamp
-        Scrollbars need to be able to be grabbed from anywhere, and also dragged instead of just clicked
+        A mode for DumbGui where items are activated when an input is held down (default, current) or when it's held down and then released (the focused item must be the same in both moments)
     Editor improvements
-        Add a shortcut for toggling the transformation widget (thanks Neo)
         Review panel checks for whether the area has tags, a thumbnail, etc.
     Controls improvements
         Info
+            New approach
+                Split actions into two types: poll and event?
+                Event actions should receive a timestamp?
+                Actions should probably have a field for the game state in which they happened
+                State things have to be a stack
+                    Each state has rules for when it's entered or exited -- Whether it considers all inputs as released when entered, whether it requires fresh presses of things that were already held, etc.
+                        Something like hitting the "menu back", "menu confirm", or "pause/unpause" buttons should require they be re-pressed before gameplay can consume them, but others should be allowed to be buffered
+                Stateless inputs can never be considered held down, and never work for polling
+                Make the action queue at the start of a frame require popping from it manually. This way, something like changing the game state mid-queue allows the queue to get rid of upcoming actions that should no longer apply
+            Feel like it's basically just states
+                An input in a state is one of three things: something for the state, something the state doesn't care about, or something for the state but which needs to be not consumed for the next state since this is a state transition
+                When leaving the pause state...
+                    If the player held "whistle" in the menu
+                        Gotta whistle frame 1 of the gameplay state, but how?
+                    If the player held "next Pikmin" in the menu
+                        Gotta swap to the next Pikmin frame 1, but how?
+                    If the player held "menu back" in the menu
+                        Gotta not whistle frame 1, but how?
             Gotta make a list of what problems I've found + what problems Inpution solves, in order to really understand what kind of solution to build
+                Polling vs events
+                    If events, then reading an event in the wrong state causes issues (read when you shouldn't and you're doing gameplay stuff in the pause menu, don't read and when unpausing the gameplay state never receives that info)
+                    If polling, you can't tell if the player pressed the button right now, and need game logic to stop something from being triggered every frame
+                    If mixed, there's no universal solution for holding an input during an invalid state so it takes effect frame one of a valid state
+                Analog values vs digital
                 If I want to capture input (control binds menu) I don't want the input to be acted upon as an action afterwards
                 If the terminal is open, other systems shouldn't get events, otherwise you get the player moving whenever you type W. But...if they don't, they for instance don't receive a "button up" event for when the player releases W (which the player was holding when they opened the terminal)
-                If I'm holding the "charge laser" button, pause the game, release the button, then hold it again and unpause, I expect the laser to continue charging from where I left off
+                If I press B to cancel the pause menu, my character will start firing because that's also bound to B
+                In the radar screen, pressing an input that pans and also does spatial navigation should only pan
                 If you're holding a direction in the radar screen then swap screens without releasing, it'll keep going in that direction when you come back
                 Using a scroll wheel can never translate into an action because it's stateless
+                What should we do when pressing an input while another input for the same action is down? Some games want the max of either, some want each to be an event 
             Maybe: Have an input manager, and all things that want to read inputs subscribe to it. The input manager then sends or does not send the data to the different subscribers based on each one's event propagation rules
             What if I make Inpution work via polling only? You could ask like inputionManager.wasActionPressedThisFrame(ACTION_JUMP) or inputionManager.wasActionPressedSinceLastPoll(ACTION_JUMP)
             Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
@@ -116,6 +143,7 @@ Next tasks (roughly sorted most important first)
             Customizable controls overall, including double-clicking any of the mouse buttons
             Allow the GUI to be navigable via keyboard or joystick (this is a setting in Dear ImGui), and make it so the canvas can also be somewhat controlled, like the radar. Plus a button to switch which one is in focus
             If I can't figure this out, then before entering an editor it should detect if the last input was keyboard and mouse. If not, it should show a modal warning the player they'll want a keyboard and mouse to continue
+        Implement the SDL controller database file
         [NEEDS BRAINSTORMING] Look into the "Next maturity" controls -- does the way they work make sense? Why can't you switch without holding a Pikmin?
         An option to add specific/all/unbound actions to the inventory, like dismiss, next leader, etc.
         If the player has the same input bound to different actions, there should be a warning... Except a lot of them are okay to have, like movement + leader cursor movement, menu movement + radar panning, etc.
@@ -130,6 +158,7 @@ Next tasks (roughly sorted most important first)
             Add particles to basically all menus
                 The result menu's icons could probably be particles
                 The idea should be that no menu, when the mouse cursor is hidden, should look like the game froze
+                Add a custom item type for particles, and make the particle generator scale with the size of the item
             Animate the mission results screen. Basically, reveal one thing at a time
                 Add sounds for an item's run-up ticking, an item's run-up finishing, and a ka-ching for getting a medal
                 Add particles to the medal
@@ -159,6 +188,7 @@ Next tasks (roughly sorted most important first)
             A background detail: those little floaty white things you see in forests
             Ceiling water droplets
             Pikmin and enemy spirits shouldn't be hardcoded; also maybe add a way for different types to use different generators?
+            Swirl of particles like the healing particles, but for when you collect a spray nectar
         God rays -- beams of light shining between the leaves; they should spin with the sun, and sometimes fade out to non-existence
         Mob shadows should depend on the mob's radius AND height
         Upon taking damage, the screen should shake and temporarily turn red (thanks Neo)
@@ -646,25 +676,28 @@ Misc. things (to be implemented whenever)
         Cursor
             The mouse cursor, i.e. the spinning flower, should always show where the OS mouse cursor is, 100% of the time.
             Cursor snap [PIKMIN 4]
-                Off: normal behavior
-                On: if the cursor is close to an object (or hitbox?), it automatically moves there. If that thing moves far enough away, the cursor unsnaps. There should be some indicator of the cursor's "real, under-the-hood" position and the cursor's "snapped, final" position; the line connecting to the leader should go to the snap position
-                Options to set the radius
+                When on, if the cursor is close to an object (or hitbox?), it automatically moves there. If that thing moves far enough away, the cursor unsnaps. There should be some indicator of the cursor's "real, under-the-hood" position and the cursor's "snapped, final" position; the line connecting to the leader should go to the snap position
+                An option to turn it on or off
+                An option to set the radius
             Lock-on [PIKMIN 3] [PIKMIN 4]
                 A button that locks the leader cursor in place
                 If on the floor, it just locks the leader cursor there
                 If on an enemy, it locks to that position (hitbox + offset) of the enemy, like its back, and follows it
                 While locked, movement on the mouse or gyro (if gyro is ever added) is ignored -- this allows the player to recenter their peripheral
-                An option in the options for it to either lock with holding the button, or toggling
                 Throwing or charging (or dismissing) Pikmin onto a locked-on target should make them work exclusively on that
+                An option in the options for it to either lock with holding the button, or toggling
+                An option to control what happens when tapping the whistle input while locked-on: drop the lock-on, whistle, or both
             Throw locking? [PIKMIN 4]
                 When you're throwing Pikmin at something, the game momentarily stops you from throwing more if you already threw the required amount
+                An option to control how long to wait before it lets you throw more
         Charge
-            Allow the player to pick between full-squad charging or standby type charging; hitting the button again within a time limit charges the full squad however
+            An option to pick between full-squad charging or standby type charging; hitting the button again within a time limit charges the full squad however
                 Make the second charge sound higher pitched to indicate this
-            Allow the player to pick between placing only the minimum amount of Pikmin necessary onto the task (P4) or maximum (P3); hitting charge again should use the maximum
+            An option to pick between placing only the minimum amount of Pikmin necessary onto the task (P4) or maximum (P3); hitting charge again should use the maximum
             Glow Pikmin Glowmob
-        Half-whistle
-            Options for whether whistling workers brings them to you right away, brings the excess to you while keeping the bare minimum in the confirming state, or put all whistled Pikmin in the confirming state (whistling any Pikmin in the confirming state always brings them to you)
+        Soft whistle
+            An option for whether whistling workers brings them to you right away, brings the excess to you while keeping the bare minimum in the confirming state, or put all whistled Pikmin in the confirming state (whistling any Pikmin in the confirming state always brings them to you)
+            When a Pikmin in the confirming state should decide if it's been whistled enough, it should use a number that increases up to a threshold. Employ some heuristics for how the number should increase, like if the cursor is actively moving, add only half of the typical value or so
         Water depth (thanks ThyCheshireCat)
             Either way, consider giving water surfaces their own Z. Not just for drawing, but for the purposes of considering something submerged, too
         Enemies could have individual territories -- a circle that can be anywhere (detached from the mob) and have any radius, and the mob has to be confined to that
@@ -674,6 +707,7 @@ Misc. things (to be implemented whenever)
         Add more items to the inventory, like Pikmin 4's lightning, pikpik carrots, Glow Seeds, etc.
         Hiding spots
             A "huddle" group mode, where all the Pikmin in the group are huddled very close to the leader. This will be useful for hiding spots and for lily pad stations. Dismissing in this state should dismiss on-spot instead of into separated groups
+            Vignette on the corners of the screen
     Audio
         Weird limitations
             If Pikmin are already carrying something elsewhere in the area, far away, the Pikmin told to carry something here will rarely play their sound, because the others are already doing it. Likewise, I think only a few geysers in DEV Lab actually play a sound. I can't make 0-volume sounds not play, otherwise stuff like geysers that are far away at spawn will never play sounds...
@@ -826,6 +860,7 @@ Misc. things (to be implemented whenever)
     Gameplay notifications
         Useful for making characters talk mid-mission, via scripting
         Also useful for stating that an obstacle was destroyed and stuff like that [PIKMIN 4]
+        If a leader is mid-Go Here and isn't making progress, they should stop and a notification should appear
     Reorganize tree shadows - they should be building blocks that area makers can mix and match so people don't have to paint their own texture just to get a different pattern going
     Areas should have an option that controls whether Onions should pop new seeds when an extinction happen or if they should let the extinction happen. But for this to make sense, they have to list which Pikmin type are crucial and which are just bonuses, right?
     The leader and Pikmin FSMs are pretty messy with the whole active/inactive, not holding/holding thing
@@ -1097,6 +1132,7 @@ Tasks for later on (I might never implement these)
             Bitmask set, unset, test, and all of the boolean logic operations
         Maker tools
             Add a "log" maker tool, which works just like the "log" (formerly "print") script action. Maybe add other maker tools that are just the same as some of the utility script actions
+        Scrollbars could be changed so that grabbing their handle off-center allows dragging from that point of the handle, instead of forcing the handle's center to scroll to the mouse cursor
     Specific requested features
         An attribute for Pikmin types that makes it possible to throw them farther/closer than standard
 

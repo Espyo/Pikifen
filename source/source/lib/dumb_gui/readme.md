@@ -148,6 +148,7 @@ While DumbGui works out of the box, you can create classes that derive from `Man
 ## About the project
 * Fairly light, and fairly simple.
 * No external dependencies. Uses only primitives, `std::string`, `std::vector`, and `std::function`.
+* No generative AI used.
 * Project license: MIT license.
 * Project developer: Espyo.
 * Project keywords for searches: abstraction, GUI, UI, UX, graphical user interface, HUD, heads-up display, keyboard, mouse, controller, navigation, position, hierarchy
