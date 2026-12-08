@@ -450,7 +450,7 @@ void OptionsMenu::addNewBindEntryItems(
  * @param input The input.
  */
 void OptionsMenu::addNewOrUpdateBindFromInput(const Inpution::Input& input) {
-    vector<Inpution::Bind>& allBinds = game.controls.binds();
+    vector<Inpution::Bind>& allBinds = game.controls.getBinds();
     if(curBindIdx >= allBinds.size()) {
         Inpution::Bind newBind;
         newBind.actionTypeId = curActionType;
@@ -458,7 +458,7 @@ void OptionsMenu::addNewOrUpdateBindFromInput(const Inpution::Input& input) {
         newBind.inputSource = input.source;
         allBinds.push_back(newBind);
     } else {
-        game.controls.binds()[curBindIdx].inputSource = input.source;
+        game.controls.getBinds()[curBindIdx].inputSource = input.source;
     }
 }
 
@@ -571,7 +571,7 @@ void OptionsMenu::chooseInput(
     capturingInputTimeout = OPTIONS_MENU::INPUT_CAPTURE_TIMEOUT_DURATION;
     game.controls.startIgnoringActions();
     
-    const vector<Inpution::Bind>& allBinds = game.controls.binds();
+    const vector<Inpution::Bind>& allBinds = game.controls.getBinds();
     size_t bindsCounted = 0;
     curActionType = actionType;
     curBindIdx = allBinds.size();
@@ -597,7 +597,7 @@ void OptionsMenu::chooseInput(
 void OptionsMenu::deleteBind(
     const PLAYER_ACTION_TYPE actionType, size_t bindIdx
 ) {
-    vector<Inpution::Bind>& allBinds = game.controls.binds();
+    vector<Inpution::Bind>& allBinds = game.controls.getBinds();
     size_t bindsCounted = 0;
     
     forIdx(b, allBinds) {
@@ -1821,7 +1821,7 @@ void OptionsMenu::populateBinds() {
     GuiItem* itemToFocus = nullptr;
     const vector<PlayerActionType>& allPlayerActionTypes =
         game.controls.getAllActionTypes();
-    vector<Inpution::Bind>& allBinds = game.controls.binds();
+    vector<Inpution::Bind>& allBinds = game.controls.getBinds();
     
     bindsPerActionType.clear();
     bindsPerActionType.assign(
@@ -1900,7 +1900,7 @@ void OptionsMenu::restoreDefaultBinds(
     const PlayerActionType& actionType =
         game.controls.getActionTypeById(actionTypeId);
     vector<Inpution::Bind>& allBinds =
-        game.controls.binds();
+        game.controls.getBinds();
         
     for(size_t b = 0; b < allBinds.size();) {
         if(
@@ -2007,7 +2007,7 @@ void OptionsMenu::updateBindWarnings() {
     const vector<PlayerActionType> actionTypes =
         game.controls.getAllActionTypes();
     const vector<Inpution::Bind> binds =
-        game.controls.binds();
+        game.controls.getBinds();
     forIdx(a, actionTypes) {
         const PlayerActionType& actionType = actionTypes[a];
         if(!actionType.recommended) continue;

@@ -370,6 +370,8 @@ public:
 
     //--- Public function declarations ---
     
+    //- Setup -
+    
     void addNewModifier(
         Inpution::ActionTypeId id, const Inpution::InputSource& source
     );
@@ -386,45 +388,60 @@ public:
         bool freezable = false,
         bool recommended = true
     );
+    
+    //- Basics -
+    
+    void newFrame(float deltaT);
+    
+    //- Action queue -
+    
+    vector<Inpution::Action>& getActionQueue();
+    bool getNextAction(Inpution::Action* outAction);
+    bool actionQueueContains(PLAYER_ACTION_TYPE actionTypeId) const;
+    void resetActionQueueIterator();
+    
+    //- Allegro things -
+    
+    bool handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
+    
+    //- Binds -
+    
     void loadBindsFromDataNode(DataNode* node, unsigned char playerNr);
     void saveBindsToDataNode(DataNode* node, unsigned char playerNr);
+    vector<Inpution::Bind>& getBinds();
+    Inpution::Bind findBind(
+        const PLAYER_ACTION_TYPE actionTypeId
+    ) const;
+    Inpution::Bind findBind(
+        const string& actionTypeName
+    ) const;
+    vector<Inpution::Bind> findBinds(
+        const PLAYER_ACTION_TYPE actionTypeId
+    ) const;
+    vector<Inpution::Bind> findBinds(
+        const string& actionTypeName
+    ) const;
     
-    vector<Inpution::Bind>& binds();
-    Inpution::Bind findBind(
-        const PLAYER_ACTION_TYPE actionTypeId
-    ) const;
-    Inpution::Bind findBind(
-        const string& actionTypeName
-    ) const;
-    vector<Inpution::Bind> findBinds(
-        const PLAYER_ACTION_TYPE actionTypeId
-    ) const;
-    vector<Inpution::Bind> findBinds(
-        const string& actionTypeName
-    ) const;
+    //- Getting information -
+    
     const vector<PlayerActionType>& getAllActionTypes() const;
     PlayerActionType getActionTypeById(PLAYER_ACTION_TYPE id) const;
     PLAYER_ACTION_TYPE getActionTypeByIName(const string& iName) const;
     float getValueOfInputSource(const Inpution::InputSource& source) const;
     float getValueOfActionType(PLAYER_ACTION_TYPE id) const;
     
+    //- Allegro and string conversions -
+    
     string inputSourceToStr(const Inpution::InputSource& s) const;
     Inpution::InputSource strToInputSource(const string& s) const;
     Inpution::Input allegroCharEventToInput(const ALLEGRO_EVENT& ev) const;
     Inpution::Input allegroEventToInput(const ALLEGRO_EVENT& ev) const;
     
-    vector<Inpution::Action>& getActionQueue();
-    bool actionQueueGetNext(Inpution::Action* outAction);
-    bool actionQueueContains(PLAYER_ACTION_TYPE actionTypeId) const;
-    void actionQueueResetIterator();
-    bool handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
+    //- Game state and ignoring -
+    
+    void setGameState(CONTROLS_GAME_STATE state);
     void ignoreActionsForOneFrame();
     void ignoreMenuCloseActions();
-    void newFrame(float deltaT);
-    void reinsertAction(const Inpution::Action& action);
-    void releaseAll();
-    void setGameState(CONTROLS_GAME_STATE state);
-    void setOptions(const Inpution::ManagerOptions& options);
     void startIgnoringActionInputSources(
         PLAYER_ACTION_TYPE actionType, bool nowOnly
     );
@@ -434,11 +451,20 @@ public:
     );
     void stopIgnoringActions();
     
+    //- Specific features -
+    
+    void reinsertAction(const Inpution::Action& action);
+    void releaseAll();
+    void setOptions(const Inpution::ManagerOptions& options);
+    
+    //- Auxiliary -
+    
     bool actionTypesShareInputSource(
         const vector<PLAYER_ACTION_TYPE> actionTypes
     ) const;
     bool getInputSourceIsBoundToActionType(
-        const Inpution::InputSource& inputSource, PLAYER_ACTION_TYPE actionType
+        const Inpution::InputSource& inputSource,
+        PLAYER_ACTION_TYPE actionTypeId
     ) const;
     
     

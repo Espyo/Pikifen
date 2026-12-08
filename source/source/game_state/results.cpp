@@ -314,9 +314,9 @@ void Results::doDrawing() {
  */
 void Results::doLogic() {
     if(!game.fadeMgr.isFading()) {
-        game.controls.actionQueueResetIterator();
+        game.controls.resetActionQueueIterator();
         Inpution::Action action;
-        while(game.controls.actionQueueGetNext(&action)) {
+        while(game.controls.getNextAction(&action)) {
             gui.handlePlayerAction(action);
             switch(action.actionTypeId) {
             case PLAYER_ACTION_TYPE_MENU_PAGE_LEFT: {
