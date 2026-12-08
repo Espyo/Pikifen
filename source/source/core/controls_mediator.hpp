@@ -414,7 +414,9 @@ public:
     Inpution::Input allegroEventToInput(const ALLEGRO_EVENT& ev) const;
     
     vector<Inpution::Action>& getActionQueue();
+    bool actionQueueGetNext(Inpution::Action* outAction);
     bool actionQueueContains(PLAYER_ACTION_TYPE actionTypeId) const;
+    void actionQueueResetIterator();
     bool handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
     void ignoreActionsForOneFrame();
     void ignoreMenuCloseActions();
@@ -434,7 +436,7 @@ public:
     
     bool actionTypesShareInputSource(
         const vector<PLAYER_ACTION_TYPE> actionTypes
-    );
+    ) const;
     bool getInputSourceIsBoundToActionType(
         const Inpution::InputSource& inputSource, PLAYER_ACTION_TYPE actionType
     ) const;

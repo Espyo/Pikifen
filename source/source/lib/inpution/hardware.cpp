@@ -21,7 +21,7 @@ namespace Inpution {
  * @param source The source.
  * @return The value, or 0 if not found.
  */
-float HardwareMediator::getInputSourceValue(const InputSource& source) const {
+float HardwareManager::getInputSourceValue(const InputSource& source) const {
     const auto it = inputSourceValues.find(source);
     if(it == inputSourceValues.end()) return 0.0f;
     return it->second;
@@ -36,7 +36,7 @@ float HardwareMediator::getInputSourceValue(const InputSource& source) const {
  * @param input The input.
  * @return The simplified inputs.
  */
-vector<Input> HardwareMediator::handleInputAndSimplify(const Input& input) {
+vector<Input> HardwareManager::handleInputAndSimplify(const Input& input) {
     vector<Input> simpleInputs;
     
     //Simplify the input, if needed.
@@ -121,7 +121,7 @@ vector<Input> HardwareMediator::handleInputAndSimplify(const Input& input) {
  *
  * @return Whether it is stateless.
  */
-bool HardwareMediator::isInputSourceTypeStateless(
+bool HardwareManager::isInputSourceTypeStateless(
     INPUT_SOURCE_TYPE type
 ) {
     switch(type) {
@@ -140,7 +140,7 @@ bool HardwareMediator::isInputSourceTypeStateless(
  *
  * @return Whether it succeeded.
  */
-bool HardwareMediator::releaseEverything() {
+bool HardwareManager::releaseEverything() {
     inputSourceValues.clear();
     return true;
 }

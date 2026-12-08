@@ -42,6 +42,26 @@ bool ControlsMediator::actionQueueContains(
 
 
 /**
+ * @brief Returns the next action in this frame's action queue,
+ * given the current iterator.
+ *
+ * @param outAction If there is any, the next action is returned here.
+ * @return Whether there is any next action.
+ */
+bool ControlsMediator::actionQueueGetNext(Inpution::Action* outAction) {
+    return mgr.actionQueueGetNext(outAction);
+}
+
+
+/**
+ * @brief Resets the action queue iterator.
+ */
+void ControlsMediator::actionQueueResetIterator() {
+    mgr.actionQueueResetIterator();
+}
+
+
+/**
  * @brief Returns whether the given action types have any binds where any of
  * them end up sharing an input source with another one.
  *
@@ -50,17 +70,12 @@ bool ControlsMediator::actionQueueContains(
  */
 bool ControlsMediator::actionTypesShareInputSource(
     const vector<PLAYER_ACTION_TYPE> actionTypes
-) {
-    set<Inpution::InputSource> sourcesUsed;
-    const vector<Inpution::Bind>& allBinds = binds();
-    forIdx(b, allBinds) {
-        if(!isInContainer(actionTypes, allBinds[b].actionTypeId)) continue;
-        if(sourcesUsed.find(allBinds[b].inputSource) != sourcesUsed.end()) {
-            return true;
-        }
-        sourcesUsed.insert(allBinds[b].inputSource);
+) const {
+    vector<Inpution::ActionTypeId> actionTypes2;
+    forIdx(t, actionTypes) {
+        actionTypes2.push_back(actionTypes[t]);
     }
-    return false;
+    return mgr.actionTypesShareInputSource(actionTypes2);
 }
 
 
@@ -517,15 +532,9 @@ void ControlsMediator::ignoreActionsForOneFrame() {
  */
 void ControlsMediator::ignoreMenuCloseActions() {
     //Ignore the actions that directly close menus, if any.
-    startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE_PAUSE, true
-    );
-    startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE_MENU_OK, true
-    );
-    startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE_MENU_BACK, true
-    );
+    mgr.preventActionLeak(PLAYER_ACTION_TYPE_PAUSE);
+    mgr.preventActionLeak(PLAYER_ACTION_TYPE_MENU_OK);
+    mgr.preventActionLeak(PLAYER_ACTION_TYPE_MENU_BACK);
     
     //Ignore the mouse click used to close a menu, if any.
     Inpution::InputSource lmb;

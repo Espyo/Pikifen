@@ -87,6 +87,7 @@ public:
     
     //Auto-repeat. 0 if disabled, otherwise this indicates the threshold [0 - 1]
     //after which the input will start auto-repeating.
+    //The manager's auto-repeat options need to be set for this to work.
     float autoRepeat = 0.0f;
     
     //If true, any input event that Inpution receives that's bound to this
@@ -172,17 +173,25 @@ public:
 
     //--- Public members ---
     
+    //- Setup -
+    
     //Map of all registered action types, using their IDs as the key.
     map<ActionTypeId, ActionType> actionTypes;
     
-    //Hardware state mediator.
-    HardwareMediator hardware;
+    //- Modules -
+    
+    //Hardware state manager.
+    HardwareManager hardware;
     
     //Input to action translator.
     Translator translator;
     
+    //- Action queue -
+    
     //Queue of actions the game needs to handle this frame.
     vector<Action> actionQueue;
+    
+    //- Other data -
     
     //If not 0, for the next n frames, ignore all actions.
     //If UINT32_MAX, ignore forever until changed manually.
@@ -194,19 +203,43 @@ public:
     
     //--- Public function declarations ---
     
-    float getInputSourceValue(const Inpution::InputSource& source) const;
-    float getValue(ActionTypeId actionTypeId) const;
+    //- Basics -
+    
     bool handleInput(const Input& input);
     void newFrame(float deltaT);
-    bool actionQueueContains(ActionTypeId actionTypeId) const;
-    bool reinsertAction(const Action& action);
-    bool releaseEverything();
-    bool resetStates();
+    bool actionQueueGetNext(Action* outAction);
+    
+    //- Obtaining information -
+    
+    float getInputSourceValue(const Inpution::InputSource& source) const;
+    float getValue(ActionTypeId actionTypeId) const;
+    
+    //- Game states and ignoring -
+    
     bool setGameState(const string& name = "");
+    
+    //- Edge case prevention -
+    
+    bool actionQueueContains(ActionTypeId actionTypeId) const;
+    size_t actionQueueRemoveSharingSource(ActionTypeId actionTypeId);
     bool startIgnoringActionInputSources(
         ActionTypeId actionTypeId, bool nowOnly
     );
     bool startIgnoringInputSource(const InputSource& inputSource, bool nowOnly);
+    size_t preventActionLeak(ActionTypeId actionTypeId);
+    
+    //- Other operations -
+    
+    void actionQueueResetIterator();
+    bool reinsertAction(const Action& action);
+    bool releaseEverything();
+    bool resetStates();
+    
+    //- Auxiliary -
+    
+    bool actionTypesShareInputSource(
+        const vector<ActionTypeId> actionTypes
+    ) const;
     
     
 protected:
@@ -273,12 +306,16 @@ protected:
     
     //--- Protected members ---
     
+    //- Action queue -
+    
     //Queue of actions being built this frame, to be given
     //to the game on the next frame.
     vector<Action> nextActionQueue;
     
-    //Input sources currently being ignored.
-    vector<IgnoreRule> ignoredInputSources;
+    //Iterator to use when iterating through the current frame's action queue.
+    size_t actionQueueIterator = 0;
+    
+    //- Game states and ignoring -
     
     //Name of the current game state, or empty if none specified.
     string curGameStateName;
@@ -289,14 +326,19 @@ protected:
     //Global "game state". Used for non-freezable action types.
     GameState globalState;
     
+    //Input sources currently being ignored.
+    vector<IgnoreRule> ignoredInputSources;
+    
+    //- Other things -
+    
     //Last known time delta.
     float lastDeltaT = 0.0f;
     
     
     //--- Protected function declarations ---
     
-    float convertActionValue(ActionTypeId actionTypeId, float value) const;
-    vector<ActionTypeId> getModifiersHeld() const;
+    //- Processing -
+    
     void processAutoRepeats(
         ActionTypeStatus& status, ActionTypeId actionTypeId,
         const ActionType& actionType, float deltaT
@@ -305,6 +347,12 @@ protected:
     void processTimers(
         ActionTypeStatus& status, const ActionType& actionType, float deltaT
     );
+    
+    //- Auxiliary -
+    
+    float convertActionValue(ActionTypeId actionTypeId, float value) const;
+    vector<ActionTypeId> getModifiersHeld() const;
+    
 };
 
 
