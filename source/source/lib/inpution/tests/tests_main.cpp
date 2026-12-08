@@ -208,7 +208,7 @@ struct Game {
 void gameTick() {
     manager.newFrame(1.0f / 60.0f);
     Action action;
-    while(manager.actionQueueGetNext(&action)) {
+    while(manager.getNextActionInQueue(&action)) {
         Game::Character& cha = game.characters[action.playerNr - 1];
         if(game.paused) {
             switch(action.actionTypeId) {

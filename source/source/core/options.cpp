@@ -420,7 +420,7 @@ void Options::loadFromDataNode(DataNode* file) {
     
     //Control binds.
     {
-        game.controls.binds().clear();
+        game.controls.getBinds().clear();
         for(unsigned char p = 0; p < MAX_PLAYERS; p++) {
             DataNode* bindsNode =
                 file->getChildByName("control_binds_p" + i2s(p + 1));

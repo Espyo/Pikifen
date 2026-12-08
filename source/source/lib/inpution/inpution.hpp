@@ -207,7 +207,7 @@ public:
     
     bool handleInput(const Input& input);
     void newFrame(float deltaT);
-    bool actionQueueGetNext(Action* outAction);
+    bool getNextActionInQueue(Action* outAction);
     
     //- Obtaining information -
     
@@ -221,7 +221,7 @@ public:
     //- Edge case prevention -
     
     bool actionQueueContains(ActionTypeId actionTypeId) const;
-    size_t actionQueueRemoveSharingSource(ActionTypeId actionTypeId);
+    size_t removeInActionQueueSharingSource(ActionTypeId actionTypeId);
     bool startIgnoringActionInputSources(
         ActionTypeId actionTypeId, bool nowOnly
     );
@@ -230,7 +230,7 @@ public:
     
     //- Other operations -
     
-    void actionQueueResetIterator();
+    void resetActionQueueIterator();
     bool reinsertAction(const Action& action);
     bool releaseEverything();
     bool resetStates();
