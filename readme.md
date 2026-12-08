@@ -73,21 +73,19 @@ For more detailed information, including tutorials, please check the included ma
 
 ## Notable features
 
-### Feature-rich
+### Lots of logic and content
 
 * Replicates most of the standard _Pikmin_ gameplay.
 * Implements some of the more complex features, such as dynamic music or Go Here!
 * Unique features like status effects, weather conditions, elaborate missions, and more.
 * A handful of pre-packaged content to play with right away.
+* In-game help and tutorials for newcomers to the franchise.
 
 ### Powerful content editing
 
 * Content that can be customized simply by editing its files.
 * Intuitive and deep editors, for areas, animations, particles, and the GUI. (Made with [Dear ImGui](https://github.com/ocornut/imgui)!)
 * Scripting for objects using [finite-state machines](https://en.wikipedia.org/wiki/Finite-state_machine) and a custom scripting language.
-
-### Content-making utilities
-
 * A pack system, designed to make sharing custom content easy.
 * Tools to help with debugging custom content.
 * A comprehensive but easy-to-follow manual to help with making content.
@@ -98,7 +96,7 @@ For more detailed information, including tutorials, please check the included ma
 * Filled with quality-of-life features and details, both for gameplay and for content-making.
 * Fairly low system requirements, 60FPS, no special permissions to run, no need to install, and is only a few hundred MB when extracted.
 
-### Open-source friendly
+### Open-source friendliness
 
 * Made almost entirely from scratch (with [Allegro](https://github.com/liballeg/allegro5)!), as free and open-source software, for Windows, Linux (Steam Deck too!), and Mac.
 * Made almost exclusively using free and open-source software, and no generative AI.
