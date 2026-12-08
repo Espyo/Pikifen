@@ -52,6 +52,41 @@ bool Translator::areBindRequirementsMet(
 
 
 /**
+ * @brief Finds the first registered control bind for player 1 that matches
+ * the requested action. Returns an empty bind if none is found.
+ *
+ * @param actionTypeId ID of the action type.
+ * @return The bind.
+ */
+Bind Translator::findBind(const ActionTypeId actionTypeId) const {
+    for(size_t b = 0; b < binds.size(); b++) {
+        if(binds[b].actionTypeId == actionTypeId) {
+            return binds[b];
+        }
+    }
+    return Bind();
+}
+
+
+/**
+ * @brief Finds all registered control binds for player 1 that match
+ * the requested action. Returns an empty list if none is found.
+ *
+ * @param actionTypeId ID of the action type.
+ * @return The list.
+ */
+vector<Bind> Translator::findBinds(const ActionTypeId actionTypeId) const {
+    vector<Bind> result;
+    for(size_t b = 0; b < binds.size(); b++) {
+        if(binds[b].actionTypeId == actionTypeId) {
+            result.push_back(binds[b]);
+        }
+    }
+    return result;
+}
+
+
+/**
  * @brief Returns a list of action that happened as a result of
  * the given input.
  *
@@ -80,6 +115,29 @@ vector<Action> Translator::getActionsFromInput(
     }
     
     return actions;
+}
+
+
+/**
+ * @brief Returns whether there's any bind where the given input source
+ * is bound to the given action type.
+ *
+ * @param inputSource The input source.
+ * @param actionType The action type.
+ * @return Whether a bind exists.
+ */
+bool Translator::isInputSourceBoundToActionType(
+    const InputSource& inputSource, ActionTypeId actionTypeId
+) const {
+    for(size_t b = 0; b < binds.size(); b++) {
+        if(
+            binds[b].inputSource == inputSource &&
+            binds[b].actionTypeId == actionTypeId
+        ) {
+            return true;
+        }
+    }
+    return false;
 }
 
 

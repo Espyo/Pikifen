@@ -211,7 +211,8 @@ int main() {
   3. The inputs are then converted to actions using the translator, which involves using the player's custom control binds. If the action type is marked as only working with direct events, this is how the action gets added to the queue.
 * When a new frame begins...
   1. Any non-direct action types get processed: Inpution checks the state of all actions last frame, compares them to this frame, and adds any changes to the action queue.
-  * Inpution keeps an iterator for the action queue. Normally, actions are iterated through using `Manager::actionQueueGetNext()`, and the iterator updates as this is called.
+* Inpution keeps an iterator for the action queue. Normally, actions are iterated through using `Manager::actionQueueGetNext()`, and the iterator updates as this is called.
+  * Alternatively, actions can be obtained by using `Manager::actionQueue` directly (though this makes it harder to remove entries from the queue), or values can be obtained with `Manager::getInputSourceValue()` or `Manager::getValue()`.
 
 
 ## Other usage information

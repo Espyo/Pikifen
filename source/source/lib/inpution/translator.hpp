@@ -118,9 +118,21 @@ public:
     
     //--- Public function declarations ---
     
+    //- Inpution manager communication -
+    
     vector<Action> getActionsFromInput(
         const Input& input, const vector<ActionTypeId>& modifiersHeld
     ) const;
+    
+    //- Obtaining information -
+    
+    Bind findBind(ActionTypeId actionTypeId) const;
+    vector<Bind> findBinds(ActionTypeId actionTypeId) const;
+    bool isInputSourceBoundToActionType(
+        const InputSource& inputSource, ActionTypeId actionTypeId
+    ) const;
+    
+    //- Auxiliary -
     
     bool areBindRequirementsMet(
         const Bind& bind, const vector<ActionTypeId>& actionTypesHeld

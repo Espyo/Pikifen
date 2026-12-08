@@ -460,9 +460,9 @@ void GameplayState::doLogic() {
     }
     
     //Controls.
-    game.controls.actionQueueResetIterator();
+    game.controls.resetActionQueueIterator();
     Inpution::Action action;
-    while(game.controls.actionQueueGetNext(&action)) {
+    while(game.controls.getNextAction(&action)) {
         handlePlayerAction(action);
         if(onionMenu) {
             onionMenu->handlePlayerAction(action);

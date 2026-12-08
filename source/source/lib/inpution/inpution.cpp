@@ -34,14 +34,14 @@ bool Manager::actionQueueContains(ActionTypeId actionTypeId) const {
 /**
  * @brief Returns the next action in this frame's action queue,
  * given the current iterator. If your game uses
- * Manager::actionQueueRemoveSharingSource, you should iterate through
+ * Manager::removeInActionQueueSharingSource, you should iterate through
  * the action queue this way.
- * See also Manager::actionQueueResetIterator.
+ * See also Manager::resetActionQueueIterator.
  *
  * @param outAction If there is any, the next action is returned here.
  * @return Whether there is any next action.
  */
-bool Manager::actionQueueGetNext(Action* outAction) {
+bool Manager::getNextActionInQueue(Action* outAction) {
     if(actionQueue.empty()) return false;
     if(actionQueueIterator >= actionQueue.size()) return false;
     *outAction = actionQueue[actionQueueIterator];
@@ -51,9 +51,10 @@ bool Manager::actionQueueGetNext(Action* outAction) {
 
 
 /**
- * @brief Resets the action queue iterator used in Manager::actionQueueGetNext.
+ * @brief Resets the action queue iterator used in
+ * Manager::getNextActionInQueue.
  */
-void Manager::actionQueueResetIterator() {
+void Manager::resetActionQueueIterator() {
     actionQueueIterator = 0;
 }
 
@@ -66,12 +67,12 @@ void Manager::actionQueueResetIterator() {
  * share an input.
  * Careful when iterating through the action queue manually,
  * since your iterator may be wrong after this operation.
- * Consider using Manager::actionQueueGetNext instead.
+ * Consider using Manager::getNextActionInQueue instead.
  *
  * @param actionTypeId The action type ID.
  * @return How many actions were removed.
  */
-size_t Manager::actionQueueRemoveSharingSource(ActionTypeId actionTypeId) {
+size_t Manager::removeInActionQueueSharingSource(ActionTypeId actionTypeId) {
     size_t removals = 0;
     
     for(size_t a = 0; a < actionQueue.size();) {
@@ -324,7 +325,7 @@ void Manager::newFrame(float deltaT) {
         }
     }
     nextActionQueue.clear();
-    actionQueueResetIterator();
+    resetActionQueueIterator();
     
     //Clear any ignore rules that were meant to apply now only, but their
     //input isn't > 0, so they are no longer valid.
@@ -351,14 +352,14 @@ void Manager::newFrame(float deltaT) {
 /**
  * @brief Prevents an "action leak" from happening. This happens in the same
  * scenario as the example in the documentation of
- * Manager::actionQueueRemoveSharingSource.
+ * Manager::removeInActionQueueSharingSource.
  *
  * @param actionTypeId The action type ID.
  * @return How many actions got prevented.
  */
 size_t Manager::preventActionLeak(ActionTypeId actionTypeId) {
     startIgnoringActionInputSources(actionTypeId, true);
-    return actionQueueRemoveSharingSource(actionTypeId);
+    return removeInActionQueueSharingSource(actionTypeId);
 }
 
 

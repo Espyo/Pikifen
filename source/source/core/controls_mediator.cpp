@@ -48,16 +48,16 @@ bool ControlsMediator::actionQueueContains(
  * @param outAction If there is any, the next action is returned here.
  * @return Whether there is any next action.
  */
-bool ControlsMediator::actionQueueGetNext(Inpution::Action* outAction) {
-    return mgr.actionQueueGetNext(outAction);
+bool ControlsMediator::getNextAction(Inpution::Action* outAction) {
+    return mgr.getNextActionInQueue(outAction);
 }
 
 
 /**
  * @brief Resets the action queue iterator.
  */
-void ControlsMediator::actionQueueResetIterator() {
-    mgr.actionQueueResetIterator();
+void ControlsMediator::resetActionQueueIterator() {
+    mgr.resetActionQueueIterator();
 }
 
 
@@ -253,7 +253,7 @@ Inpution::Input ControlsMediator::allegroEventToInput(
  *
  * @return The binds.
  */
-vector<Inpution::Bind>& ControlsMediator::binds() {
+vector<Inpution::Bind>& ControlsMediator::getBinds() {
     return mgr.translator.binds;
 }
 
@@ -268,12 +268,7 @@ vector<Inpution::Bind>& ControlsMediator::binds() {
 Inpution::Bind ControlsMediator::findBind(
     const PLAYER_ACTION_TYPE actionTypeId
 ) const {
-    forIdx(b, mgr.translator.binds) {
-        if(mgr.translator.binds[b].actionTypeId == actionTypeId) {
-            return mgr.translator.binds[b];
-        }
-    }
-    return Inpution::Bind();
+    return mgr.translator.findBind(actionTypeId);
 }
 
 
@@ -306,13 +301,7 @@ Inpution::Bind ControlsMediator::findBind(
 vector<Inpution::Bind> ControlsMediator::findBinds(
     const PLAYER_ACTION_TYPE actionTypeId
 ) const {
-    vector<Inpution::Bind> result;
-    forIdx(b, mgr.translator.binds) {
-        if(mgr.translator.binds[b].actionTypeId == actionTypeId) {
-            result.push_back(mgr.translator.binds[b]);
-        }
-    }
-    return result;
+    return mgr.translator.findBinds(actionTypeId);
 }
 
 
@@ -402,17 +391,12 @@ const vector<PlayerActionType>
  * @return Whether a bind exists.
  */
 bool ControlsMediator::getInputSourceIsBoundToActionType(
-    const Inpution::InputSource& inputSource, PLAYER_ACTION_TYPE actionType
+    const Inpution::InputSource& inputSource, PLAYER_ACTION_TYPE actionTypeId
 ) const {
-    forIdx(b, mgr.translator.binds) {
-        if(
-            mgr.translator.binds[b].inputSource == inputSource &&
-            mgr.translator.binds[b].actionTypeId == actionType
-        ) {
-            return true;
-        }
-    }
-    return false;
+    return
+        mgr.translator.isInputSourceBoundToActionType(
+            inputSource, actionTypeId
+        );
 }
 
 
@@ -616,7 +600,7 @@ void ControlsMediator::loadBindsFromDataNode(
             newBind.actionTypeId = playerActionTypes[a].id;
             newBind.playerNr = playerNr;
             newBind.inputSource = inputSource;
-            binds().push_back(newBind);
+            getBinds().push_back(newBind);
         }
     }
 }
@@ -664,7 +648,7 @@ void ControlsMediator::saveBindsToDataNode(
     map<string, string> bindStrs;
     const vector<PlayerActionType>& playerActionTypes =
         getAllActionTypes();
-    const vector<Inpution::Bind>& allBinds = binds();
+    const vector<Inpution::Bind>& allBinds = getBinds();
     
     //Fill the defaults, which are all empty strings.
     forIdx(b, playerActionTypes) {
