@@ -813,7 +813,7 @@ void initControls() {
         bind.actionTypeId = actionTypes[a].id;
         bind.playerNr = 0;
         bind.inputSource = game.controls.strToInputSource(def);
-        game.controls.binds().push_back(bind);
+        game.controls.getBinds().push_back(bind);
     }
 }
 

@@ -40,9 +40,9 @@ void AnnexScreen::doDrawing() {
  */
 void AnnexScreen::doLogic() {
     if(!game.fadeMgr.isFading()) {
-        game.controls.actionQueueResetIterator();
+        game.controls.resetActionQueueIterator();
         Inpution::Action action;
-        while(game.controls.actionQueueGetNext(&action)) {
+        while(game.controls.getNextAction(&action)) {
             if(curMenu) {
                 curMenu->handlePlayerAction(action);
             }
