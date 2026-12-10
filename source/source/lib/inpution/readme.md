@@ -220,6 +220,7 @@ int main() {
 * Inpution reports all player actions that happened. For instance, it could report the "jump" action and the "menu confirm" action when the player taps A. It is up to you to figure out your game state and accept or ignore certain actions.
 * Don't worry about the player assigning a stateful action to a stateless input, like assigning "move down" to the mouse wheel scrolling down. When the player scrolls the wheel, Inpution reports a "move down" action with a value of 1, and immediately after another with a value of 0. This still allows stateless actions like "change to next weapon" to work correctly.
 * If the player has multiple input sources bound to the same action, then provided the action type does not use direct events (`ActionType::directEvents`), the resulting value for the action will be the highest value of both combined. For instance, if the player assigns both analog sticks to movement, and is tilting the left analog stick to the right by 60%, and is tilting the right analog stick to the right by 20%, the "move right" action will be considered to have a value of 0.6.
+* Feel free to add custom actions or remove existing actions from the action queue every frame. Just make sure you're not iterating through the list as you are editing it!
 * For more information on how a part of the library works, read its comments in the header file, or check how the unit tests do it.
 
 

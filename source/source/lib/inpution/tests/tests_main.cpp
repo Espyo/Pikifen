@@ -7,7 +7,6 @@
  */
 
 
-#define INPUTION_UNIT_TESTS
 #ifdef INPUTION_UNIT_TESTS
 
 
