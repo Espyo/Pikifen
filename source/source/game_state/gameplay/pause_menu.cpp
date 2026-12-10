@@ -1604,7 +1604,7 @@ void PauseMenu::handlePlayerAction(const Inpution::Action& action) {
             } case PLAYER_ACTION_TYPE_MENU_RIGHT: {
                 if(
                     game.controls.actionQueueContains(
-                        PLAYER_ACTION_TYPE_RADAR_RIGHT
+                        PLAYER_ACTION_TYPE_RADAR_RIGHT, 1
                     )
                 ) {
                     handledByRadar = true;
@@ -1618,7 +1618,7 @@ void PauseMenu::handlePlayerAction(const Inpution::Action& action) {
             } case PLAYER_ACTION_TYPE_MENU_DOWN: {
                 if(
                     game.controls.actionQueueContains(
-                        PLAYER_ACTION_TYPE_RADAR_DOWN
+                        PLAYER_ACTION_TYPE_RADAR_DOWN, 1
                     )
                 ) {
                     handledByRadar = true;
@@ -1632,7 +1632,7 @@ void PauseMenu::handlePlayerAction(const Inpution::Action& action) {
             } case PLAYER_ACTION_TYPE_MENU_LEFT: {
                 if(
                     game.controls.actionQueueContains(
-                        PLAYER_ACTION_TYPE_RADAR_LEFT
+                        PLAYER_ACTION_TYPE_RADAR_LEFT, 1
                     )
                 ) {
                     handledByRadar = true;
@@ -1646,7 +1646,7 @@ void PauseMenu::handlePlayerAction(const Inpution::Action& action) {
             } case PLAYER_ACTION_TYPE_MENU_UP: {
                 if(
                     game.controls.actionQueueContains(
-                        PLAYER_ACTION_TYPE_RADAR_UP
+                        PLAYER_ACTION_TYPE_RADAR_UP, 1
                     )
                 ) {
                     handledByRadar = true;

@@ -33,7 +33,7 @@ enum PLAYER_ACTION {
     PLAYER_ACTION_SHOOT, //Shoot one projectile.
     PLAYER_ACTION_SHOOT_REPEAT, //Shoot one projectile, hold to repeat.
     PLAYER_ACTION_SHOOT_DIRECT, //Shoot one projectile, direct events.
-    
+
     PLAYER_ACTION_CHEAT_MOD, //Requirement for activating some cheat.
     PLAYER_ACTION_CHEAT, //Activates some cheat (when mod + shoot are held).
 };
@@ -196,6 +196,10 @@ Input keyEscIR = {
 };
 Input keyCtrlIH = {
     .source = keyCtrlIS,
+    .value = 1.0f,
+};
+Input analogRightIH = {
+    .source = analogRightIS,
     .value = 1.0f,
 };
 Input wheelUpI = {
@@ -646,14 +650,14 @@ int main(int argc, char** argv) {
         manager.handleInput(keyRightIH);
         game.tick();
         manager.startIgnoringActionInputSources(
-            PLAYER_ACTION_MOVE_RIGHT, false
+            PLAYER_ACTION_MOVE_RIGHT, -1, false
         );
         game.tick();
     };
     const auto doHoldRightAfterIgnoringActionAlways =
     [&] () {
         manager.startIgnoringActionInputSources(
-            PLAYER_ACTION_MOVE_RIGHT, false
+            PLAYER_ACTION_MOVE_RIGHT, -1, false
         );
         game.tick();
         manager.handleInput(keyRightIH);
@@ -673,14 +677,14 @@ int main(int argc, char** argv) {
         manager.handleInput(keyRightIH);
         game.tick();
         manager.startIgnoringActionInputSources(
-            PLAYER_ACTION_MOVE_RIGHT, true
+            PLAYER_ACTION_MOVE_RIGHT, -1, true
         );
         game.tick();
     };
     const auto doHoldRightAfterIgnoringActionNow =
     [&] () {
         manager.startIgnoringActionInputSources(
-            PLAYER_ACTION_MOVE_RIGHT, true
+            PLAYER_ACTION_MOVE_RIGHT, -1, true
         );
         game.tick();
         manager.handleInput(keyRightIH);
@@ -746,6 +750,11 @@ int main(int argc, char** argv) {
         for(int f = 0; f < 60; f++) { //One full second.
             game.tick();
         }
+    };
+    const auto doHoldRightP2 =
+    [&] () {
+        manager.handleInput(analogRightIH);
+        game.tick();
     };
     const auto doHoldRightAndUnpause =
     [&] () {
@@ -833,6 +842,17 @@ int main(int argc, char** argv) {
         checkNrEqual(game.paused, 0);
         checkNrEqual(game.cheating, 0);
     };
+    const auto checkP2MovingRight =
+    [&] () {
+        checkP1Initial();
+        checkNrGreater(game.characters[1].movement, 0);
+        checkNrEqual(game.characters[1].charge, 0);
+        checkNrEqual(game.characters[1].crouching, 0);
+        checkNrEqual(game.characters[1].airborne, 0);
+        checkNrEqual(game.projectiles, 0);
+        checkNrEqual(game.paused, 0);
+        checkNrEqual(game.cheating, 0);
+    };
     const auto checkOneProjectile =
     [&] () {
         checkP1Initial();
@@ -843,13 +863,20 @@ int main(int argc, char** argv) {
     };
     const auto checkPollingP1Right =
     [&] () {
-        checkNrGreater(manager.getValue(PLAYER_ACTION_MOVE_RIGHT), 0);
-        checkNrEqual(manager.getValue(PLAYER_ACTION_MOVE_LEFT), 0);
-        checkNrEqual(manager.getValue(PLAYER_ACTION_JUMP), 0);
-        checkNrEqual(manager.getValue(PLAYER_ACTION_SHOOT), 0);
-        checkNrEqual(manager.getValue(PLAYER_ACTION_PAUSE), 0);
-        checkNrEqual(manager.getValue(PLAYER_ACTION_MENU_OK), 0);
-        checkNrEqual(manager.getValue(PLAYER_ACTION_CHEAT), 0);
+        checkNrGreater(manager.getValue(PLAYER_ACTION_MOVE_RIGHT, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_MOVE_LEFT, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_JUMP, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_SHOOT, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_PAUSE, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_MENU_OK, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_CHEAT, 1), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_MOVE_RIGHT, 2), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_MOVE_LEFT, 2), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_JUMP, 2), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_SHOOT, 2), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_PAUSE, 2), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_MENU_OK, 2), 0);
+        checkNrEqual(manager.getValue(PLAYER_ACTION_CHEAT, 2), 0);
     };
     const auto checkCheatActivated =
     [&] () {
@@ -939,7 +966,10 @@ int main(int argc, char** argv) {
     );
     
     //Multiplayer.
-    //TODO add when multiplayer support is finished.
+    test(
+        "Test that holding right for player 2 moves only player 2.",
+        doHoldRightP2, checkP2MovingRight
+    );
 
     //Game states.
     test(
@@ -1023,7 +1053,6 @@ int main(int argc, char** argv) {
         "is recognized.",
         doHoldMultiRightAndShoot, checkP1MovingRightAndOneProjectile
     );
-    //TODO an analog button input being boiled down to a digital action (already set up for P2)
     
     //Tricky cases.
     test(

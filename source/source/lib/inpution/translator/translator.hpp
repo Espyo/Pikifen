@@ -43,7 +43,7 @@ public:
     //Main input source bound.
     InputSource inputSource;
     
-    //Player number, starting at 1. 0 if N/A.
+    //Player number, starting at 1. 0 if N/A, like system menu navigation.
     int playerNr = 0;
     
     //If true, the modifiers have to be respected.
