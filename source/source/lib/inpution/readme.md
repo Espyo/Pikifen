@@ -191,7 +191,7 @@ int main() {
 * Fairly light, and fairly simple.
 * Very agnostic, and with no external dependencies.
 * Simple unit test coverage for the library itself.
-* Split into two sub-libraries that can be used independently. Check their readmes!
+* Composed of two sub-libraries, which can be used standalone: the [hardware manager](hardware/readme.md) and the [translator](translator/readme.md).
 * No Generative AI used.
 
 

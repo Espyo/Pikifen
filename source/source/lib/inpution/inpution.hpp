@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -18,6 +19,7 @@
 
 
 using std::map;
+using std::set;
 using std::string;
 using std::tuple;
 using std::vector;
@@ -30,6 +32,10 @@ typedef int ActionTypeId;
 
 
 #pragma region Constants
+
+
+extern const size_t ACTION_IGNORING_FOREVER;
+extern const int PLAYER_FILTER_ANY;
 
 
 //Possible flags for emitted actions.
@@ -80,9 +86,9 @@ public:
 
     //--- Public members ---
     
-    //Type of value it can take. If digital but the input source is analog,
-    //the value is rounded to 0 or 1 (i.e. depends on whether it's more than
-    //or less than held halfway in).
+    //Type of value it can store. If digital but the input source is analog,
+    //the value is rounded to 0 or 1 (i.e. depends on whether it's held
+    //more than or less than halfway in).
     ACTION_VALUE_TYPE valueType = ACTION_VALUE_TYPE_ANALOG;
     
     //Auto-repeat. 0 if disabled, otherwise this indicates the threshold [0 - 1]
@@ -91,25 +97,26 @@ public:
     float autoRepeat = 0.0f;
     
     //If true, any input event that Inpution receives that's bound to this
-    //action type will immediately add an event to the list that gets returned
-    //by newFrame(). This can be useful, for instance, if you have two buttons
+    //action type will immediately add an action to the action queue.
+    //This can be useful, for instance, if you have two buttons
     //bound to the same action, and want either button's hold event
-    //to trigger an action, like in a fast-paced rhythm game.
+    //to trigger an action, like in a fast-paced rhythm game or a QTE
+    //where you must mash both shoulder bumper buttons.
     //If false, input events feed an internal hardware state inside Inpution,
     //which is processed every frame to deliver the list in newFrame(). This
     //is useful for most cases, since if you have two inputs for the same
     //action, only the highest value of the two at any moment will be returned.
     //For example, if you have an analog stick and a D-pad bound to menu
-    //focus movement.
+    //focus cursor movement.
     bool directEvents = false;
     
-    //Actions can be told to return to the queue given by newFrame(). This is
+    //Actions can be told to return to the action queue. This is
     //useful as a buffer, where if the game can't handle that action, it can
     //throw it back into the queue to try to handle it in one of the next few
     //frames. For instance, the player held the kick button while mid-air,
     //close to the ground. The game can't perform a kick now, so it sends the
     //action back to the queue. In a few frames, the character lands, and the
-    //action event can now be processed, even if it happened some frames after
+    //action can now be processed, even if it happened some frames after
     //the player really held the button.
     //This number controls the maximum time to live for a re-inserted action.
     //0 means it cannot be reinserted.
@@ -218,7 +225,7 @@ public:
     //- Other data -
     
     //If not 0, for the next n frames, ignore all actions.
-    //If UINT32_MAX, ignore forever until changed manually.
+    //If ACTION_IGNORING_FOREVER, ignore forever until changed manually.
     size_t actionIgnoringFrames = 0;
     
     //Options of the manager itself.
@@ -236,7 +243,7 @@ public:
     //- Obtaining information -
     
     float getInputSourceValue(const Inpution::InputSource& source) const;
-    float getValue(ActionTypeId actionTypeId) const;
+    float getValue(ActionTypeId actionTypeId, int playerNr) const;
     
     //- Game states and ignoring -
     
@@ -244,10 +251,12 @@ public:
     
     //- Edge case prevention -
     
-    bool actionQueueContains(ActionTypeId actionTypeId) const;
+    bool actionQueueContains(
+        ActionTypeId actionTypeId, int playerNrFilter
+    ) const;
     size_t removeInActionQueueSharingSource(ActionTypeId actionTypeId);
     bool startIgnoringActionInputSources(
-        ActionTypeId actionTypeId, bool nowOnly
+        ActionTypeId actionTypeId, int player, bool nowOnly
     );
     bool startIgnoringInputSource(const InputSource& inputSource, bool nowOnly);
     size_t preventActionLeak(ActionTypeId actionTypeId);
@@ -264,6 +273,7 @@ public:
     bool actionTypesShareInputSource(
         const vector<ActionTypeId> actionTypes
     ) const;
+    set<int> getKnownPlayerNumbers() const;
     
     
 protected:
@@ -303,8 +313,8 @@ protected:
         
         //--- Public members ---
         
-        //Status of each action type in this game state.
-        map<ActionTypeId, ActionTypeStatus> actionTypeStatuses;
+        //Status of each action type in this game state, per player.
+        map<int, map<ActionTypeId, ActionTypeStatus> > actionTypeStatuses;
         
     };
     
