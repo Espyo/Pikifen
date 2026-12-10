@@ -8,7 +8,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <set>
 
 #include "inpution.hpp"
 
@@ -16,16 +15,33 @@
 namespace Inpution {
 
 
+//Used in Manager::actionIgnoringFrames to signify actions should be ignored
+//forever until changed manually.
+const size_t ACTION_IGNORING_FOREVER = UINT32_MAX;
+
+//Used when a player number filter is needed to signify that the function can
+//match with any player number.
+const int PLAYER_FILTER_ANY = -1;
+
+
 /**
  * @brief Returns whether the action queue contains an action of the given
  * action type.
  *
  * @param actionTypeId Action type to check.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
  * @return Whether it contains.
  */
-bool Manager::actionQueueContains(ActionTypeId actionTypeId) const {
+bool Manager::actionQueueContains(
+    ActionTypeId actionTypeId, int playerNrFilter
+) const {
+    const bool mustFilterPlayer = playerNrFilter != PLAYER_FILTER_ANY;
     for(size_t a = 0; a < actionQueue.size(); a++) {
-        if(actionQueue[a].actionTypeId == actionTypeId) return true;
+        const Action& action = actionQueue[a];
+        if(action.actionTypeId != actionTypeId) continue;
+        if(mustFilterPlayer && action.playerNr != playerNrFilter) continue;
+        return true;
     }
     return false;
 }
@@ -102,7 +118,7 @@ size_t Manager::removeInActionQueueSharingSource(ActionTypeId actionTypeId) {
 bool Manager::actionTypesShareInputSource(
     const vector<ActionTypeId> actionTypes
 ) const {
-    std::set<InputSource> sourcesUsed;
+    set<InputSource> sourcesUsed;
     const vector<Bind>& allBinds = translator.binds;
     for(size_t b = 0; b < allBinds.size(); b++) {
         if(
@@ -174,6 +190,21 @@ float Manager::getInputSourceValue(
 
 
 /**
+ * @brief Returns a list of all known player numbers, by checking the
+ * registered binds.
+ * 
+ * @return The list.
+ */
+set<int> Manager::getKnownPlayerNumbers() const {
+    set<int> playerNumbers;
+    for(size_t b = 0; b < translator.binds.size(); b++) {
+        playerNumbers.insert(translator.binds[b].playerNr);
+    }
+    return playerNumbers;
+}
+
+
+/**
  * @brief Returns which modifier action types are currently held down.
  *
  * @return The modifiers.
@@ -192,15 +223,17 @@ vector<ActionTypeId> Manager::getModifiersHeld() const {
 
 
 /**
- * @brief Returns the current value of a given action type.
+ * @brief Returns the current value of a given action type, for a given player.
  *
  * @param actionTypeId ID of the action type.
+ * @param playerNr The player number.
  * @return The value, or 0 on failure.
  */
-float Manager::getValue(ActionTypeId actionTypeId) const {
+float Manager::getValue(ActionTypeId actionTypeId, int playerNr) const {
     float highestValue = 0.0f;
     for(const auto& bind : translator.binds) {
         if(bind.actionTypeId != actionTypeId) continue;
+        if(bind.playerNr != playerNr) continue;
         if(!translator.areBindRequirementsMet(bind, getModifiersHeld())) {
             continue;
         }
@@ -279,11 +312,15 @@ bool Manager::handleInput(const Input& input) {
 void Manager::newFrame(float deltaT) {
     lastDeltaT = deltaT;
     auto& curGameState = gameStates[curGameStateName];
+    set<int> playerNumbers = getKnownPlayerNumbers();
     
     //Get the current value of each action type.
     for(auto& a : actionTypes) {
         GameState& state = a.second.freezable ? curGameState : globalState;
-        state.actionTypeStatuses[a.first].value = getValue(a.first);
+        for(int p : playerNumbers) {
+            state.actionTypeStatuses[p][a.first].value =
+                getValue(a.first, p);
+        }
     }
     
     //Add actions to the queue as needed.
@@ -293,36 +330,44 @@ void Manager::newFrame(float deltaT) {
             continue;
         }
         GameState& state = a.second.freezable ? curGameState : globalState;
-        if(
-            state.actionTypeStatuses[a.first].oldValue !=
-            state.actionTypeStatuses[a.first].value
-        ) {
-            Action newAction;
-            newAction.actionTypeId = a.first;
-            newAction.value = state.actionTypeStatuses[a.first].value;
-            newAction.reinsertionLifetime = actionTypes[a.first].reinsertionTTL;
-            newAction.playerNr = 1;
-            newAction.gameStateName = curGameStateName;
-            nextActionQueue.push_back(newAction);
+        for(int p : playerNumbers) {
+            if(
+                state.actionTypeStatuses[p][a.first].oldValue !=
+                state.actionTypeStatuses[p][a.first].value
+            ) {
+                Action newAction;
+                newAction.actionTypeId = a.first;
+                newAction.value =
+                    state.actionTypeStatuses[p][a.first].value;
+                newAction.reinsertionLifetime =
+                    actionTypes[a.first].reinsertionTTL;
+                newAction.playerNr = p;
+                newAction.gameStateName = curGameStateName;
+                nextActionQueue.push_back(newAction);
+            }
         }
     }
     
     //Process timers and auto-repeats.
     for(auto& a : actionTypes) {
         GameState& state = a.second.freezable ? curGameState : globalState;
-        processTimers(
-            state.actionTypeStatuses[a.first], a.second, deltaT
-        );
-        processAutoRepeats(
-            state.actionTypeStatuses[a.first], a.first, a.second, deltaT
-        );
+        for(int p : playerNumbers) {
+            processTimers(
+                state.actionTypeStatuses[p][a.first],
+                a.second, deltaT
+            );
+            processAutoRepeats(
+                state.actionTypeStatuses[p][a.first],
+                a.first, a.second, deltaT
+            );
+        }
     }
     
     actionQueue.clear();
     if(actionIgnoringFrames == 0) {
         actionQueue = nextActionQueue;
     } else {
-        if(actionIgnoringFrames != UINT32_MAX) {
+        if(actionIgnoringFrames != ACTION_IGNORING_FOREVER) {
             actionIgnoringFrames--;
         }
     }
@@ -345,8 +390,10 @@ void Manager::newFrame(float deltaT) {
     //Prepare things for the next frame.
     for(auto& a : actionTypes) {
         GameState& state = a.second.freezable ? curGameState : globalState;
-        state.actionTypeStatuses[a.first].oldValue =
-            state.actionTypeStatuses[a.first].value;
+        for(int p : playerNumbers) {
+            state.actionTypeStatuses[p][a.first].oldValue =
+                state.actionTypeStatuses[p][a.first].value;
+        }
     }
 }
 
@@ -360,7 +407,7 @@ void Manager::newFrame(float deltaT) {
  * @return How many actions got prevented.
  */
 size_t Manager::preventActionLeak(ActionTypeId actionTypeId) {
-    startIgnoringActionInputSources(actionTypeId, true);
+    startIgnoringActionInputSources(actionTypeId, true, PLAYER_FILTER_ANY);
     return removeInActionQueueSharingSource(actionTypeId);
 }
 
@@ -546,18 +593,22 @@ bool Manager::setGameState(const string& name) {
  * all input sources of a given action.
  *
  * @param actionTypeId Action type whose input sources to ignore.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
  * @param nowOnly If true, only apply to inputs that are currently already
  * held down (> 0) this frame.
  * If false, keep the ignore rule up to the next time it's held down.
  * @return Whether it succeeded.
  */
 bool Manager::startIgnoringActionInputSources(
-    ActionTypeId actionTypeId, bool nowOnly
+    ActionTypeId actionTypeId, int playerNrFilter, bool nowOnly
 ) {
+    const bool mustFilterPlayer = playerNrFilter != PLAYER_FILTER_ANY;
     bool result = false;
     for(size_t b = 0; b < translator.binds.size(); b++) {
         Bind* bPtr = &translator.binds[b];
         if(bPtr->actionTypeId != actionTypeId) continue;
+        if(mustFilterPlayer && bPtr->playerNr != playerNrFilter) continue;
         result |= startIgnoringInputSource(bPtr->inputSource, nowOnly);
     }
     return result;

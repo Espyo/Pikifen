@@ -32,12 +32,14 @@
  * action type.
  *
  * @param actionTypeId Action type to check.
+ * @param playerNrFilter Player number to filter by, or
+ * Inpution::PLAYER_FILTER_ANY to match any player number.
  * @return Whether it contains.
  */
 bool ControlsMediator::actionQueueContains(
-    PLAYER_ACTION_TYPE actionTypeId
+    PLAYER_ACTION_TYPE actionTypeId, int playerNrFilter
 ) const {
-    return mgr.actionQueueContains(actionTypeId);
+    return mgr.actionQueueContains(actionTypeId, playerNrFilter);
 }
 
 
@@ -404,12 +406,13 @@ bool ControlsMediator::getInputSourceIsBoundToActionType(
  * @brief Returns the current input value of a given action type.
  *
  * @param playerActionTypeId Action type to use.
+ * @param playerNr The player.
  * @return The value.
  */
 float ControlsMediator::getValueOfActionType(
-    PLAYER_ACTION_TYPE playerActionTypeId
+    PLAYER_ACTION_TYPE playerActionTypeId, int playerNr
 ) const {
-    return mgr.getValue((Inpution::ActionTypeId) playerActionTypeId);
+    return mgr.getValue((Inpution::ActionTypeId) playerActionTypeId, playerNr);
 }
 
 
@@ -712,13 +715,15 @@ void ControlsMediator::setOptions(const Inpution::ManagerOptions& options) {
  * performs the input with value 0, at which point it becomes unignored.
  *
  * @param actionType Action type whose input sources to ignore.
+ * @param playerNrFilter Player number to filter by, or
+ * Inpution::PLAYER_FILTER_ANY to match any player number.
  * @param nowOnly If true, only apply to inputs that are currently held down.
  * If false, keep the ignore rule up to the next time it's pressed down.
  */
 void ControlsMediator::startIgnoringActionInputSources(
-    PLAYER_ACTION_TYPE actionType, bool nowOnly
+    PLAYER_ACTION_TYPE actionType, int playerNrFilter, bool nowOnly
 ) {
-    mgr.startIgnoringActionInputSources(actionType, nowOnly);
+    mgr.startIgnoringActionInputSources(actionType, playerNrFilter, nowOnly);
 }
 
 

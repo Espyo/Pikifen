@@ -397,7 +397,9 @@ public:
     
     vector<Inpution::Action>& getActionQueue();
     bool getNextAction(Inpution::Action* outAction);
-    bool actionQueueContains(PLAYER_ACTION_TYPE actionTypeId) const;
+    bool actionQueueContains(
+        PLAYER_ACTION_TYPE actionTypeId, int playerNr
+    ) const;
     void resetActionQueueIterator();
     
     //- Allegro things -
@@ -428,7 +430,7 @@ public:
     PlayerActionType getActionTypeById(PLAYER_ACTION_TYPE id) const;
     PLAYER_ACTION_TYPE getActionTypeByIName(const string& iName) const;
     float getValueOfInputSource(const Inpution::InputSource& source) const;
-    float getValueOfActionType(PLAYER_ACTION_TYPE id) const;
+    float getValueOfActionType(PLAYER_ACTION_TYPE id, int playerNr) const;
     
     //- Allegro and string conversions -
     
@@ -443,7 +445,7 @@ public:
     void ignoreActionsForOneFrame();
     void ignoreMenuCloseActions();
     void startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE actionType, bool nowOnly
+        PLAYER_ACTION_TYPE actionType, int playerNrFilter, bool nowOnly
     );
     void startIgnoringActions();
     void startIgnoringInputSource(

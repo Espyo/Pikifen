@@ -83,8 +83,6 @@ Next tasks (roughly sorted most important first)
     Editor improvements
         Review panel checks for whether the area has tags, a thumbnail, etc.
     Controls improvements
-        Inpution needs to properly support multiple players, including a "none" player for things like maker tools, screenshot, etc.
-        Add the remaining unit tests to Inpution
         Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
         Do I need to block certain states from receiving input events if others already received them? If so, here's a potential hierarchy
             Hardware mediator - always
@@ -934,6 +932,7 @@ Small tasks (for when I'm feeling lazy)
         Prettier switch cases -- contiguous cases should still have the opening and closing braces for consistency, and the break;s of each case should be outside their braces
         Organize named enums better. Maybe using some smart macros. Some use EnumNameDatabase, some use readEnumProp, some do things their own way by themselves
             Largely fixed in Feb 06, but ideally there'd be a function or macro or something for custom enums, like those needed when iterating through a mob type's sounds to match string names, or the custom inactive logic property enum in MobType::loadFromDataNode. Basically, search the project for '== "' and see what could be improved
+        Split class members and functions in header files into sub-categories, like Inpution's header
     Some things still store center and size separately, and they should be a Rect instead
     Make use of the fmt library?
     String util ideas from https://docs.godotengine.org/en/stable/classes/class_string.html

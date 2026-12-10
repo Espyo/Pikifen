@@ -777,13 +777,13 @@ void GameplayState::doGameplayLogic(float deltaT) {
             //Get movement info.
             MovementInfo mov;
             mov.right =
-                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_RIGHT);
+                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_RIGHT, 1);
             mov.down =
-                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_DOWN);
+                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_DOWN, 1);
             mov.left =
-                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_LEFT);
+                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_LEFT, 1);
             mov.up =
-                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_UP);
+                game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_UP, 1);
             Point movCoords;
             Angle dummyAngle;
             float dummyMagnitude;
