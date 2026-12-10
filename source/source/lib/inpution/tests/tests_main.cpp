@@ -7,131 +7,33 @@
  */
 
 
+#define INPUTION_UNIT_TESTS
 #ifdef INPUTION_UNIT_TESTS
 
 
 #include <functional>
 #include <string>
 
+#include "scaffolding.hpp"
 #include "../inpution.hpp"
 
 using namespace Inpution;
 
 
-#pragma region Generic test scaffolding
-
-
-constexpr const char* COLOR_BOLD = "\033[1m";
-constexpr const char* COLOR_GREEN = "\033[32m";
-constexpr const char* COLOR_RED = "\033[31m";
-constexpr const char* COLOR_RESET = "\033[0m";
-constexpr const char* COLOR_YELLOW = "\033[33m";
-
-
-//Number of tests executed so far.
-size_t nTestsExecuted = 0;
-
-//Description of the current test.
-string testDescription = "";
-
-//Number of checks executed this test so far.
-size_t nChecksExecuted = 0;
-
-
-/**
- * @brief Fails the current check.
- *
- * @param number Number that was being checked.
- * @param comparison Number it was being compared against.
- * @param extraInfo Extra information to display.
- */
-void failCheck(int number, int comparison, const std::string& extraInfo) {
-    printf(
-        "%sTest #%u check #%u failed!%s\n",
-        COLOR_RED, (unsigned int) nTestsExecuted + 1,
-        (unsigned int) nChecksExecuted + 1, COLOR_RESET
-    );
-    printf(
-        "  \"%s\"\n  Comparing %i against %i\n",
-        testDescription.c_str(), number, comparison
-    );
-    if(!extraInfo.empty()) {
-        printf("  %s\n", extraInfo.c_str());
-    }
-    abort();
-}
-
-
-/**
- * @brief Performs a generic check for whether a number is equal to another.
- * Aborts if it fails.
- *
- * @param receivedNr Received number.
- * @param compareNr Number to compare against.
- * @param extraInfo Extra information to display if the check fails.
- */
-void checkNrEqual(
-    int receivedNr, int compareNr,
-    const std::string& extraInfo = ""
-) {
-    if(receivedNr != compareNr) {
-        failCheck(receivedNr, compareNr, extraInfo);
-    }
-    nChecksExecuted++;
-}
-
-
-/**
- * @brief Performs a generic check for whether the number is greater than
- * another. Aborts if it fails.
- *
- * @param receivedNr Received number.
- * @param compareNr Number to compare against.
- * @param extraInfo Extra information to display if the check fails.
- */
-void checkNrGreater(
-    int receivedNr, int compareNr,
-    const std::string& extraInfo = ""
-) {
-    if(receivedNr <= compareNr) {
-        failCheck(receivedNr, compareNr, extraInfo);
-    }
-    nChecksExecuted++;
-}
-
-
-/**
- * @brief Performs a generic check for whether the number is lesser than
- * another. Aborts if it fails.
- *
- * @param receivedNr Received number.
- * @param compareNr Number to compare against.
- * @param extraInfo Extra information to display if the check fails.
- */
-void checkNrLesser(
-    int receivedNr, int compareNr,
-    const std::string& extraInfo = ""
-) {
-    if(receivedNr >= compareNr) {
-        failCheck(receivedNr, compareNr, extraInfo);
-    }
-    nChecksExecuted++;
-}
-
-
-#pragma endregion
-#pragma region Inpution test scaffolding
+#pragma region Mock game
 
 
 enum PLAYER_ACTION {
     PLAYER_ACTION_PAUSE, //Pause and unpause.
     PLAYER_ACTION_MENU_OK, //Confirm selected pause menu option.
+
     PLAYER_ACTION_MOVE_LEFT, //Move left.
     PLAYER_ACTION_MOVE_RIGHT, //Move right.
     PLAYER_ACTION_JUMP, //Hold to charge jump, release to lift off.
     PLAYER_ACTION_SHOOT, //Shoot one projectile.
     PLAYER_ACTION_SHOOT_REPEAT, //Shoot one projectile, hold to repeat.
     PLAYER_ACTION_SHOOT_DIRECT, //Shoot one projectile, direct events.
+    
     PLAYER_ACTION_CHEAT_MOD, //Requirement for activating some cheat.
     PLAYER_ACTION_CHEAT, //Activates some cheat (when mod + shoot are held).
 };
@@ -166,28 +68,174 @@ enum CONTROLLER_BUTTON {
     CONTROLLER_BUTTON_RT,
 };
 
+InputSource keyLeftIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_LEFT,
+};
+InputSource keyRightIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_RIGHT,
+};
+InputSource keySpaceIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_SPACE,
+};
+InputSource keyAIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_A,
+};
+InputSource keySIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_S,
+};
+InputSource keyDIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_D,
+};
+InputSource keyQIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_Q,
+};
+InputSource keyWIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_W,
+};
+InputSource keyEIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_E,
+};
+InputSource keyEscIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_ESC,
+};
+InputSource keyCtrlIS = {
+    .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
+    .buttonNr = KEYBOARD_KEY_CTRL,
+};
+InputSource wheelUpIS = {
+    .type = INPUT_SOURCE_TYPE_MOUSE_WHEEL_UP,
+};
+InputSource wheelDownIS = {
+    .type = INPUT_SOURCE_TYPE_MOUSE_WHEEL_DOWN,
+};
+InputSource analogRightIS = {
+    .type = INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS,
+    .deviceNr = 0,
+    .stickNr = CONTROLLER_STICK_LEFT,
+    .axisNr = CONTROLLER_AXIS_HORIZONTAL,
+};
+InputSource analogLeftIS = {
+    .type = INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG,
+    .deviceNr = 0,
+    .stickNr = CONTROLLER_STICK_LEFT,
+    .axisNr = CONTROLLER_AXIS_VERTICAL,
+};
+InputSource buttonAIS = {
+    .type = INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
+    .deviceNr = 0,
+    .buttonNr = CONTROLLER_BUTTON_A,
+};
+InputSource buttonStartIS = {
+    .type = INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
+    .deviceNr = 0,
+    .buttonNr = CONTROLLER_BUTTON_START,
+};
+InputSource buttonRTIS = {
+    .type = INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
+    .deviceNr = 0,
+    .buttonNr = CONTROLLER_BUTTON_RT,
+};
+
+Input keyRightIH = {
+    .source = keyRightIS,
+    .value = 1.0f,
+};
+Input keySpaceIH = {
+    .source = keySpaceIS,
+    .value = 1.0f,
+};
+Input keySpaceIR = {
+    .source = keySpaceIS,
+    .value = 0.0f,
+};
+Input keyAIH = {
+    .source = keyAIS,
+    .value = 1.0f,
+};
+Input keyAIR = {
+    .source = keyAIS,
+    .value = 0.0f,
+};
+Input keySIH = {
+    .source = keySIS,
+    .value = 1.0f,
+};
+Input keyDIH = {
+    .source = keyDIS,
+    .value = 1.0f,
+};
+Input keyQIH = {
+    .source = keyQIS,
+    .value = 1.0f,
+};
+Input keyWIH = {
+    .source = keyWIS,
+    .value = 1.0f,
+};
+Input keyEIH = {
+    .source = keyEIS,
+    .value = 1.0f,
+};
+Input keyEscIH = {
+    .source = keyEscIS,
+    .value = 1.0f,
+};
+Input keyEscIR = {
+    .source = keyEscIS,
+    .value = 0.0f,
+};
+Input keyCtrlIH = {
+    .source = keyCtrlIS,
+    .value = 1.0f,
+};
+Input wheelUpI = {
+    .source = wheelUpIS,
+    .value = 1.0f,
+};
+Input wheelDownI = {
+    .source = wheelDownIS,
+    .value = 1.0f,
+};
+
 
 //Global Inpution manager.
 Manager manager;
 
 
+//The mock game. It consists of two characters (one for each player),
+//where the players can move them left or right, crouch down to charge a jump,
+//release to lift off, shoot a projectile.
+//The game can also be paused into a simple pause menu with just
+//one option (unpause), and there is also a button combination that enables
+//a cheat mode.
 struct Game {
 
+    //Represents a character.
     struct Character {
     
-        //The character's current movement speed.
+        //Current movement speed.
         int movement = 0;
         
-        //How long the character has charged a jump for.
+        //How long they have charged a jump for.
         int charge = 0;
         
-        //Whether the character is crouching to charge a jump.
+        //Whether they are crouching to charge a jump.
         bool crouching = false;
         
-        //Whether the character is airborne.
+        //Whether they are airborne from a jump.
         bool airborne = false;
 
-        //How many frames left until the character is no longer dazed.
+        //How many frames left until they are no longer dazed.
         int dazedFrames = 0;
         
     };
@@ -195,7 +243,7 @@ struct Game {
     //Both players's characters.
     Character characters[2];
     
-    //How many projectiles have been shot.
+    //How many projectiles are currently in the air.
     int projectiles = 0;
     
     //Whether the game is paused.
@@ -203,121 +251,331 @@ struct Game {
     
     //Whether some cheat is activated.
     bool cheating = false;
+
+
+    //Sets up the mock game and Inpution.
+    void setup() {
+        manager.actionTypes[PLAYER_ACTION_MOVE_LEFT] = {
+            .valueType = ACTION_VALUE_TYPE_ANALOG,
+            .reinsertionTTL = 0.200f
+        };
+        manager.actionTypes[PLAYER_ACTION_MOVE_RIGHT] = {
+            .valueType = ACTION_VALUE_TYPE_ANALOG,
+            .reinsertionTTL = 0.200f
+        };
+        manager.actionTypes[PLAYER_ACTION_JUMP] = {
+            .valueType = ACTION_VALUE_TYPE_DIGITAL,
+            .reinsertionTTL = 0.200f
+        };
+        manager.actionTypes[PLAYER_ACTION_SHOOT] = {
+            .valueType = ACTION_VALUE_TYPE_DIGITAL,
+            .reinsertionTTL = 0.200f
+        };
+        manager.actionTypes[PLAYER_ACTION_SHOOT_REPEAT] = {
+            .valueType = ACTION_VALUE_TYPE_DIGITAL,
+            .autoRepeat = 0.5f,
+            .reinsertionTTL = 0.200f
+        };
+        manager.actionTypes[PLAYER_ACTION_SHOOT_DIRECT] = {
+            .valueType = ACTION_VALUE_TYPE_DIGITAL,
+            .directEvents = true,
+            .reinsertionTTL = 0.200f
+        };
+        manager.actionTypes[PLAYER_ACTION_PAUSE] = {
+            .valueType = ACTION_VALUE_TYPE_DIGITAL
+        };
+
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MOVE_LEFT,
+            .inputSource = keyLeftIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
+            .inputSource = keyRightIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_JUMP,
+            .inputSource = keySpaceIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT,
+            .inputSource = keyAIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT_REPEAT,
+            .inputSource = keySIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT,
+            .inputSource = keyQIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT_DIRECT,
+            .inputSource = keyWIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT_DIRECT,
+            .inputSource = keyEIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_PAUSE,
+            .inputSource = keyEscIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MENU_OK,
+            .inputSource = keyAIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT,
+            .inputSource = wheelUpIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
+            .inputSource = wheelDownIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
+            .inputSource = keyDIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT,
+            .inputSource = keyDIS,
+            .playerNr = 1,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_CHEAT,
+            .inputSource = keyAIS,
+            .playerNr = 1,
+            .requireModifiers = true,
+            .modifiers = { PLAYER_ACTION_CHEAT_MOD },
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
+            .inputSource = analogRightIS,
+            .playerNr = 2,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MOVE_LEFT,
+            .inputSource = analogLeftIS,
+            .playerNr = 2,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_JUMP,
+            .inputSource = buttonAIS,
+            .playerNr = 2,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_SHOOT,
+            .inputSource = buttonRTIS,
+            .playerNr = 2,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_PAUSE,
+            .inputSource = buttonStartIS,
+            .playerNr = 2,
+            .modifiers = {}
+        }
+        );
+        manager.translator.binds.push_back(
+        Bind {
+            .actionTypeId = PLAYER_ACTION_MENU_OK,
+            .inputSource = buttonAIS,
+            .playerNr = 2,
+            .modifiers = {}
+        }
+        );
+        
+        manager.translator.modifiers[PLAYER_ACTION_CHEAT_MOD] = keyCtrlIS;
+    }
+
+    //Ticks one frame of logic.
+    void tick() {
+        manager.newFrame(1.0f / 60.0f);
+        Action action;
+        while(manager.getNextActionInQueue(&action)) {
+            Game::Character& cha = characters[action.playerNr - 1];
+            if(paused) {
+                switch(action.actionTypeId) {
+                case PLAYER_ACTION_PAUSE:
+                    if(action.value > 0.0f) {
+                        manager.setGameState("");
+                        paused = false;
+                    }
+                    break;
+                case PLAYER_ACTION_MENU_OK:
+                    //Pretend there's only one menu option, which is to unpause.
+                    if(action.value > 0.0f && paused) {
+                        manager.setGameState("");
+                        manager.preventActionLeak(PLAYER_ACTION_MENU_OK);
+                        paused = false;
+                    }
+                    break;
+                }
+            } else if(cha.dazedFrames > 0) {
+                switch(action.actionTypeId) {
+                case PLAYER_ACTION_MOVE_LEFT:
+                case PLAYER_ACTION_MOVE_RIGHT:
+                case PLAYER_ACTION_JUMP:
+                case PLAYER_ACTION_SHOOT:
+                case PLAYER_ACTION_SHOOT_DIRECT:
+                case PLAYER_ACTION_SHOOT_REPEAT:
+                    manager.reinsertAction(action);
+                break;
+                }
+            } else {
+                switch(action.actionTypeId) {
+                case PLAYER_ACTION_MOVE_LEFT:
+                    cha.movement = -action.value * 100;
+                    break;
+                case PLAYER_ACTION_MOVE_RIGHT:
+                    cha.movement = action.value * 100;
+                    break;
+                case PLAYER_ACTION_JUMP:
+                    if(action.value > 0.0f && !cha.crouching) {
+                        cha.crouching = true;
+                    } else if(action.value == 0.0f && cha.crouching) {
+                        cha.charge = 0;
+                        cha.crouching = false;
+                        cha.airborne = true;
+                    }
+                    break;
+                case PLAYER_ACTION_SHOOT:
+                case PLAYER_ACTION_SHOOT_REPEAT:
+                case PLAYER_ACTION_SHOOT_DIRECT:
+                    if(action.value > 0.0f) {
+                        projectiles++;
+                    }
+                    break;
+                case PLAYER_ACTION_PAUSE:
+                    if(action.value > 0.0f) {
+                        manager.setGameState("pause");
+                        paused = true;
+                    }
+                    break;
+                case PLAYER_ACTION_CHEAT:
+                    if(action.value > 0.0f) {
+                        cheating = true;
+                    }
+                    break;
+                }
+            }
+        }
+        
+        if(!paused) {
+            if(characters[0].crouching) characters[0].charge++;
+            if(characters[1].crouching) characters[1].charge++;
+            if(characters[0].dazedFrames > 0) characters[0].dazedFrames--;
+            if(characters[1].dazedFrames > 0) characters[1].dazedFrames--;
+        }
+    }
+
+    //Resets the gameplay scene.
+    void reset() {
+        characters[0].movement = 0;
+        characters[0].charge = 0;
+        characters[0].crouching = false;
+        characters[0].airborne = false;
+        characters[1].movement = 0;
+        characters[1].charge = 0;
+        characters[1].crouching = false;
+        characters[1].airborne = false;
+        projectiles = 0;
+        paused = false;
+        cheating = false;
+    }
     
 } game;
 
 
-//Ticks one frame of logic in the test game.
-void gameTick() {
-    manager.newFrame(1.0f / 60.0f);
-    Action action;
-    while(manager.getNextActionInQueue(&action)) {
-        Game::Character& cha = game.characters[action.playerNr - 1];
-        if(game.paused) {
-            switch(action.actionTypeId) {
-            case PLAYER_ACTION_PAUSE:
-                if(action.value > 0.0f) {
-                    manager.setGameState("");
-                    game.paused = false;
-                }
-                break;
-            case PLAYER_ACTION_MENU_OK:
-                //Pretend there's only one menu option, which is to unpause.
-                if(action.value > 0.0f && game.paused) {
-                    manager.setGameState("");
-                    manager.preventActionLeak(PLAYER_ACTION_MENU_OK);
-                    game.paused = false;
-                }
-                break;
-            }
-        } else if(cha.dazedFrames > 0) {
-            switch(action.actionTypeId) {
-            case PLAYER_ACTION_MOVE_LEFT:
-            case PLAYER_ACTION_MOVE_RIGHT:
-            case PLAYER_ACTION_JUMP:
-            case PLAYER_ACTION_SHOOT:
-            case PLAYER_ACTION_SHOOT_DIRECT:
-            case PLAYER_ACTION_SHOOT_REPEAT:
-                manager.reinsertAction(action);
-            break;
-            }
-        } else {
-            switch(action.actionTypeId) {
-            case PLAYER_ACTION_MOVE_LEFT:
-                cha.movement = -action.value * 100;
-                break;
-            case PLAYER_ACTION_MOVE_RIGHT:
-                cha.movement = action.value * 100;
-                break;
-            case PLAYER_ACTION_JUMP:
-                if(action.value > 0.0f && !cha.crouching) {
-                    cha.crouching = true;
-                } else if(action.value == 0.0f && cha.crouching) {
-                    cha.charge = 0;
-                    cha.crouching = false;
-                    cha.airborne = true;
-                }
-                break;
-            case PLAYER_ACTION_SHOOT:
-            case PLAYER_ACTION_SHOOT_REPEAT:
-            case PLAYER_ACTION_SHOOT_DIRECT:
-                if(action.value > 0.0f) {
-                    game.projectiles++;
-                }
-                break;
-            case PLAYER_ACTION_PAUSE:
-                if(action.value > 0.0f) {
-                    manager.setGameState("pause");
-                    game.paused = true;
-                }
-                break;
-            case PLAYER_ACTION_CHEAT:
-                if(action.value > 0.0f) {
-                    game.cheating = true;
-                }
-                break;
-            }
-        }
-    }
-    
-    if(!game.paused) {
-        if(game.characters[0].crouching) game.characters[0].charge++;
-        if(game.characters[1].crouching) game.characters[1].charge++;
-        if(game.characters[0].dazedFrames > 0) game.characters[0].dazedFrames--;
-        if(game.characters[1].dazedFrames > 0) game.characters[1].dazedFrames--;
-    }
-}
+#pragma endregion
+#pragma region Test program
 
 
 //Performs a new test in the mock game.
-void testGame(
+void test(
     const std::string& description,
     const std::function<void()> steps, const std::function<void()> check
 ) {
     testDescription = description;
     nChecksExecuted = 0;
     
-    game.characters[0].movement = 0;
-    game.characters[0].charge = 0;
-    game.characters[0].crouching = false;
-    game.characters[0].airborne = false;
-    game.characters[1].movement = 0;
-    game.characters[1].charge = 0;
-    game.characters[1].crouching = false;
-    game.characters[1].airborne = false;
-    game.projectiles = 0;
-    game.paused = false;
-    game.cheating = 0;
+    game.reset();
     manager.resetStates();
     
     if(steps) steps();
     check();
     nTestsExecuted++;
 }
-
-
-#pragma endregion
-#pragma region Test program
 
 
 /**
@@ -335,528 +593,187 @@ int main(int argc, char** argv) {
     );
     printf("Testing...\n");
     
-    //--- Environment setup ---
-    
-    manager.actionTypes[PLAYER_ACTION_MOVE_LEFT] = {
-        .valueType = ACTION_VALUE_TYPE_ANALOG,
-        .reinsertionTTL = 0.200f
-    };
-    manager.actionTypes[PLAYER_ACTION_MOVE_RIGHT] = {
-        .valueType = ACTION_VALUE_TYPE_ANALOG,
-        .reinsertionTTL = 0.200f
-    };
-    manager.actionTypes[PLAYER_ACTION_JUMP] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL,
-        .reinsertionTTL = 0.200f
-    };
-    manager.actionTypes[PLAYER_ACTION_SHOOT] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL,
-        .reinsertionTTL = 0.200f
-    };
-    manager.actionTypes[PLAYER_ACTION_SHOOT_REPEAT] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL,
-        .autoRepeat = 0.5f,
-        .reinsertionTTL = 0.200f
-    };
-    manager.actionTypes[PLAYER_ACTION_SHOOT_DIRECT] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL,
-        .directEvents = true,
-        .reinsertionTTL = 0.200f
-    };
-    manager.actionTypes[PLAYER_ACTION_PAUSE] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL
-    };
-    
-    InputSource keyLeftIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_LEFT,
-    };
-    InputSource keyRightIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_RIGHT,
-    };
-    InputSource keySpaceIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_SPACE,
-    };
-    InputSource keyAIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_A,
-    };
-    InputSource keySIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_S,
-    };
-    InputSource keyDIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_D,
-    };
-    InputSource keyQIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_Q,
-    };
-    InputSource keyWIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_W,
-    };
-    InputSource keyEIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_E,
-    };
-    InputSource keyEscIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_ESC,
-    };
-    InputSource keyCtrlIS = {
-        .type = INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-        .buttonNr = KEYBOARD_KEY_CTRL,
-    };
-    InputSource wheelUpIS = {
-        .type = INPUT_SOURCE_TYPE_MOUSE_WHEEL_UP,
-    };
-    InputSource wheelDownIS = {
-        .type = INPUT_SOURCE_TYPE_MOUSE_WHEEL_DOWN,
-    };
-    InputSource analogRightIS = {
-        .type = INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS,
-        .deviceNr = 0,
-        .stickNr = CONTROLLER_STICK_LEFT,
-        .axisNr = CONTROLLER_AXIS_HORIZONTAL,
-    };
-    InputSource analogLeftIS = {
-        .type = INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG,
-        .deviceNr = 0,
-        .stickNr = CONTROLLER_STICK_LEFT,
-        .axisNr = CONTROLLER_AXIS_VERTICAL,
-    };
-    InputSource buttonAIS = {
-        .type = INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
-        .deviceNr = 0,
-        .buttonNr = CONTROLLER_BUTTON_A,
-    };
-    InputSource buttonStartIS = {
-        .type = INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
-        .deviceNr = 0,
-        .buttonNr = CONTROLLER_BUTTON_START,
-    };
-    InputSource buttonRTIS = {
-        .type = INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
-        .deviceNr = 0,
-        .buttonNr = CONTROLLER_BUTTON_RT,
-    };
-    
-    Input keyRightIH = {
-        .source = keyRightIS,
-        .value = 1.0f,
-    };
-    Input keySpaceIH = {
-        .source = keySpaceIS,
-        .value = 1.0f,
-    };
-    Input keySpaceIR = {
-        .source = keySpaceIS,
-        .value = 0.0f,
-    };
-    Input keyAIH = {
-        .source = keyAIS,
-        .value = 1.0f,
-    };
-    Input keyAIR = {
-        .source = keyAIS,
-        .value = 0.0f,
-    };
-    Input keySIH = {
-        .source = keySIS,
-        .value = 1.0f,
-    };
-    Input keyDIH = {
-        .source = keyDIS,
-        .value = 1.0f,
-    };
-    Input keyQIH = {
-        .source = keyQIS,
-        .value = 1.0f,
-    };
-    Input keyWIH = {
-        .source = keyWIS,
-        .value = 1.0f,
-    };
-    Input keyEIH = {
-        .source = keyEIS,
-        .value = 1.0f,
-    };
-    Input keyEscIH = {
-        .source = keyEscIS,
-        .value = 1.0f,
-    };
-    Input keyEscIR = {
-        .source = keyEscIS,
-        .value = 0.0f,
-    };
-    Input keyCtrlIH = {
-        .source = keyCtrlIS,
-        .value = 1.0f,
-    };
-    Input wheelUpI = {
-        .source = wheelUpIS,
-        .value = 1.0f,
-    };
-    Input wheelDownI = {
-        .source = wheelDownIS,
-        .value = 1.0f,
-    };
-    
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MOVE_LEFT,
-        .inputSource = keyLeftIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
-        .inputSource = keyRightIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_JUMP,
-        .inputSource = keySpaceIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT,
-        .inputSource = keyAIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT_REPEAT,
-        .inputSource = keySIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT,
-        .inputSource = keyQIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT_DIRECT,
-        .inputSource = keyWIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT_DIRECT,
-        .inputSource = keyEIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_PAUSE,
-        .inputSource = keyEscIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MENU_OK,
-        .inputSource = keyAIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT,
-        .inputSource = wheelUpIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
-        .inputSource = wheelDownIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
-        .inputSource = keyDIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT,
-        .inputSource = keyDIS,
-        .playerNr = 1,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_CHEAT,
-        .inputSource = keyAIS,
-        .playerNr = 1,
-        .requireModifiers = true,
-        .modifiers = { PLAYER_ACTION_CHEAT_MOD },
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MOVE_RIGHT,
-        .inputSource = analogRightIS,
-        .playerNr = 2,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MOVE_LEFT,
-        .inputSource = analogLeftIS,
-        .playerNr = 2,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_JUMP,
-        .inputSource = buttonAIS,
-        .playerNr = 2,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_SHOOT,
-        .inputSource = buttonRTIS,
-        .playerNr = 2,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_PAUSE,
-        .inputSource = buttonStartIS,
-        .playerNr = 2,
-        .modifiers = {}
-    }
-    );
-    manager.translator.binds.push_back(
-    Bind {
-        .actionTypeId = PLAYER_ACTION_MENU_OK,
-        .inputSource = buttonAIS,
-        .playerNr = 2,
-        .modifiers = {}
-    }
-    );
-    
-    manager.translator.modifiers[PLAYER_ACTION_CHEAT_MOD] = keyCtrlIS;
+    game.setup();
     
     //--- Steps ---
     
     const auto doNothing3Frames =
     [&] () {
-        gameTick();
-        gameTick();
-        gameTick();
+        game.tick();
+        game.tick();
+        game.tick();
     };
     const auto doHoldRight =
     [&] () {
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldJump =
     [&] () {
         manager.handleInput(keySpaceIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldAndReleaseJump =
     [&] () {
         manager.handleInput(keySpaceIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keySpaceIR);
-        gameTick();
+        game.tick();
     };
     const auto doHoldShoot3Frames =
     [&] () {
         manager.handleInput(keyAIH);
-        gameTick();
-        gameTick();
-        gameTick();
+        game.tick();
+        game.tick();
+        game.tick();
     };
     const auto doHoldShootThenShootDirect =
     [&] () {
         manager.handleInput(keyWIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyEIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldShootThenShootNonDirect =
     [&] () {
         manager.handleInput(keyAIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyQIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightBeforeIgnoringActionAlways =
     [&] () {
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
         manager.startIgnoringActionInputSources(
             PLAYER_ACTION_MOVE_RIGHT, false
         );
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightAfterIgnoringActionAlways =
     [&] () {
         manager.startIgnoringActionInputSources(
             PLAYER_ACTION_MOVE_RIGHT, false
         );
-        gameTick();
+        game.tick();
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightBeforeIgnoringSourceAlways =
     [&] () {
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
         manager.startIgnoringInputSource(
             keyRightIS, false
         );
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightBeforeIgnoringActionNow =
     [&] () {
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
         manager.startIgnoringActionInputSources(
             PLAYER_ACTION_MOVE_RIGHT, true
         );
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightAfterIgnoringActionNow =
     [&] () {
         manager.startIgnoringActionInputSources(
             PLAYER_ACTION_MOVE_RIGHT, true
         );
-        gameTick();
+        game.tick();
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightAfterIgnoringEverything =
     [&] () {
         manager.actionIgnoringFrames = UINT32_MAX;
-        gameTick();
+        game.tick();
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldRightAfterIgnoringEverything1Frame =
     [&] () {
         manager.actionIgnoringFrames = 1;
-        gameTick();
+        game.tick();
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldCheatModAndShoot =
     [&] () {
         manager.handleInput(keyCtrlIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyAIH);
-        gameTick();
+        game.tick();
     };
     const auto doWheelMoveRight =
     [&] () {
         manager.handleInput(wheelDownI);
-        gameTick();
+        game.tick();
     };
     const auto doWheelShoot =
     [&] () {
         manager.handleInput(wheelUpI);
-        gameTick();
+        game.tick();
     };
     const auto doDazeAndShoot =
     [&] () {
         game.characters[0].dazedFrames = 4;
         manager.handleInput(keyAIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyAIR);
-        gameTick();
-        gameTick();
-        gameTick();
-        gameTick();
+        game.tick();
+        game.tick();
+        game.tick();
+        game.tick();
     };
     const auto doHoldJumpAndForceReleaseEverything =
     [&] () {
         manager.handleInput(keySpaceIH);
-        gameTick();
+        game.tick();
         manager.releaseEverything();
-        gameTick();
+        game.tick();
     };
     const auto doHoldMultiRightAndShoot =
     [&] () {
         manager.handleInput(keyDIH);
-        gameTick();
+        game.tick();
     };
     const auto doHoldShootRepeatManyFrames =
     [&] () {
         manager.handleInput(keySIH);
         for(int f = 0; f < 60; f++) { //One full second.
-            gameTick();
+            game.tick();
         }
     };
     const auto doHoldRightAndUnpause =
     [&] () {
         manager.handleInput(keyEscIH);
         manager.handleInput(keyEscIR);
-        gameTick();
+        game.tick();
         manager.handleInput(keyRightIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyEscIH);
     };
     const auto doHoldShootAndUnpause =
     [&] () {
         manager.handleInput(keyEscIH);
         manager.handleInput(keyEscIR);
-        gameTick();
+        game.tick();
         manager.handleInput(keyEIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyEscIH);
     };
     const auto doPauseAndUnpauseMenuConfirm =
     [&] () {
         manager.handleInput(keyEscIH);
-        gameTick();
+        game.tick();
         manager.handleInput(keyEscIR);
-        gameTick();
+        game.tick();
         manager.handleInput(keyAIH);
-        gameTick();
-        gameTick();
+        game.tick();
+        game.tick();
     };
     
     //--- Checkers ---
@@ -971,51 +888,51 @@ int main(int argc, char** argv) {
     //--- Do the tests ---
     
     //Basics.
-    testGame(
+    test(
         "Test that doing nothing for 3 frames changes nothing.",
         doNothing3Frames, checkInitial
     );
-    testGame(
+    test(
         "Test that holding right moves right.",
         doHoldRight, checkP1MovingRight
     );
-    testGame(
+    test(
         "Test that holding jump starts charging.",
         doHoldJump, checkP1Charging
     );
-    testGame(
+    test(
         "Test that holding jump and then releasing lifts off.",
         doHoldAndReleaseJump, checkP1Jumping
     );
-    testGame(
+    test(
         "Test that holding shoot fires only one projectile.",
         doHoldShoot3Frames, checkOneProjectile
     );
     
     //Polling and events.
-    testGame(
+    test(
         "Test that holding right and polling for the value works.",
         doHoldRight, checkPollingP1Right
     );
-    testGame(
+    test(
         "Test that holding right and polling for the actual key works.",
         doHoldRight, checkPollingP1RightInput
     );
     
     //Direct events.
-    testGame(
+    test(
         "Test that holding a shoot button, then another, for a shoot action "
         "configured for direct events, launches two projectiles.",
         doHoldShootThenShootDirect, checkMultipleProjectiles
     );
-    testGame(
+    test(
         "Test that holding a shoot button, then another, for a shoot action "
         "not configured for direct events, launches one projectile.",
         doHoldShootThenShootNonDirect, checkOneProjectile
     );
     
     //Auto-repeats.
-    testGame(
+    test(
         "Test that holding an input that auto-repeats "
         "performs its action multiple times.",
         doHoldShootRepeatManyFrames, checkMultipleProjectiles
@@ -1025,83 +942,83 @@ int main(int argc, char** argv) {
     //TODO add when multiplayer support is finished.
 
     //Game states.
-    testGame(
+    test(
         "Test that holding a continuous gameplay input during the pause menu "
         "and unpausing performs the move immediately.",
         doHoldRightAndUnpause, checkP1MovingRight
     );
-    testGame(
+    test(
         "Test that holding a one-shot gameplay input during the pause menu "
         "and unpausing performs the move immediately.",
         doHoldShootAndUnpause, checkOneProjectile
     );
     
     //Ignoring.
-    testGame(
+    test(
         "Test that holding right and then ignoring moving right (action, "
         "always), no movement occurs.",
         doHoldRightBeforeIgnoringActionAlways, checkInitial
     );
-    testGame(
+    test(
         "Test that ignoring moving right (action, "
         "always) and then holding right, no movement occurs.",
         doHoldRightAfterIgnoringActionAlways, checkInitial
     );
-    testGame(
+    test(
         "Test that holding right and then ignoring moving right (source, "
         "always), no movement occurs.",
         doHoldRightBeforeIgnoringSourceAlways, checkInitial
     );
-    testGame(
+    test(
         "Test that holding right and then ignoring moving right (action, "
         "'now'), no movement occurs.",
         doHoldRightBeforeIgnoringActionNow, checkInitial
     );
-    testGame(
+    test(
         "Test that ignoring moving right (action, "
         "'now') and then holding right, movement occurs.",
         doHoldRightAfterIgnoringActionNow, checkP1MovingRight
     );
-    testGame(
+    test(
         "Test that generally ignoring actions, then moving right does nothing",
         doHoldRightAfterIgnoringEverything, checkInitial
     );
-    testGame(
+    test(
         "Test that generally ignoring actions for one frame, "
         "then moving right moves right",
         doHoldRightAfterIgnoringEverything1Frame, checkP1MovingRight
     );
     
     //Modifiers.
-    testGame(
+    test(
         "Test if hitting the Ctrl modifier and the shoot button activate "
         "a cheat.",
         doHoldCheatModAndShoot, checkCheatActivated
     );
     
     //Stateless inputs.
-    testGame(
+    test(
         "Test that scrolling the mouse wheel doesn't hold its action.",
         doWheelMoveRight, checkInitial
     );
-    testGame(
+    test(
         "Test that scrolling the mouse wheel performs one-off actions.",
         doWheelShoot, checkOneProjectile
     );
 
     //Queue reinsertion.
-    testGame(
+    test(
         "Test that performing an action that can't be processed right now "
         "and is reinserted into the queue gets processed later.",
         doDazeAndShoot, checkOneProjectile
     );
     
     //Misc. things.
-    testGame(
+    test(
         "Test that forcing everything to be released releases a jump.",
         doHoldJumpAndForceReleaseEverything, checkP1Jumping
     );
-    testGame(
+    test(
         "Test that holding an input that moves right and shoots simultaneously "
         "is recognized.",
         doHoldMultiRightAndShoot, checkP1MovingRightAndOneProjectile
@@ -1109,7 +1026,7 @@ int main(int argc, char** argv) {
     //TODO an analog button input being boiled down to a digital action (already set up for P2)
     
     //Tricky cases.
-    testGame(
+    test(
         "Test that holding a menu confirm option won't do an action outside "
         "the menu.",
         doPauseAndUnpauseMenuConfirm, checkInitial
