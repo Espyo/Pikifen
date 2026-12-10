@@ -186,6 +186,9 @@ struct Game {
         
         //Whether the character is airborne.
         bool airborne = false;
+
+        //How many frames left until the character is no longer dazed.
+        int dazedFrames = 0;
         
     };
     
@@ -226,6 +229,17 @@ void gameTick() {
                     game.paused = false;
                 }
                 break;
+            }
+        } else if(cha.dazedFrames > 0) {
+            switch(action.actionTypeId) {
+            case PLAYER_ACTION_MOVE_LEFT:
+            case PLAYER_ACTION_MOVE_RIGHT:
+            case PLAYER_ACTION_JUMP:
+            case PLAYER_ACTION_SHOOT:
+            case PLAYER_ACTION_SHOOT_DIRECT:
+            case PLAYER_ACTION_SHOOT_REPEAT:
+                manager.reinsertAction(action);
+            break;
             }
         } else {
             switch(action.actionTypeId) {
@@ -269,6 +283,8 @@ void gameTick() {
     if(!game.paused) {
         if(game.characters[0].crouching) game.characters[0].charge++;
         if(game.characters[1].crouching) game.characters[1].charge++;
+        if(game.characters[0].dazedFrames > 0) game.characters[0].dazedFrames--;
+        if(game.characters[1].dazedFrames > 0) game.characters[1].dazedFrames--;
     }
 }
 
@@ -322,24 +338,30 @@ int main(int argc, char** argv) {
     //--- Environment setup ---
     
     manager.actionTypes[PLAYER_ACTION_MOVE_LEFT] = {
-        .valueType = ACTION_VALUE_TYPE_ANALOG
+        .valueType = ACTION_VALUE_TYPE_ANALOG,
+        .reinsertionTTL = 0.200f
     };
     manager.actionTypes[PLAYER_ACTION_MOVE_RIGHT] = {
-        .valueType = ACTION_VALUE_TYPE_ANALOG
+        .valueType = ACTION_VALUE_TYPE_ANALOG,
+        .reinsertionTTL = 0.200f
     };
     manager.actionTypes[PLAYER_ACTION_JUMP] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL
+        .valueType = ACTION_VALUE_TYPE_DIGITAL,
+        .reinsertionTTL = 0.200f
     };
     manager.actionTypes[PLAYER_ACTION_SHOOT] = {
-        .valueType = ACTION_VALUE_TYPE_DIGITAL
+        .valueType = ACTION_VALUE_TYPE_DIGITAL,
+        .reinsertionTTL = 0.200f
     };
     manager.actionTypes[PLAYER_ACTION_SHOOT_REPEAT] = {
         .valueType = ACTION_VALUE_TYPE_DIGITAL,
         .autoRepeat = 0.5f,
+        .reinsertionTTL = 0.200f
     };
     manager.actionTypes[PLAYER_ACTION_SHOOT_DIRECT] = {
         .valueType = ACTION_VALUE_TYPE_DIGITAL,
         .directEvents = true,
+        .reinsertionTTL = 0.200f
     };
     manager.actionTypes[PLAYER_ACTION_PAUSE] = {
         .valueType = ACTION_VALUE_TYPE_DIGITAL
@@ -438,6 +460,10 @@ int main(int argc, char** argv) {
     Input keyAIH = {
         .source = keyAIS,
         .value = 1.0f,
+    };
+    Input keyAIR = {
+        .source = keyAIS,
+        .value = 0.0f,
     };
     Input keySIH = {
         .source = keySIS,
@@ -743,6 +769,20 @@ int main(int argc, char** argv) {
         manager.handleInput(keyRightIH);
         gameTick();
     };
+    const auto doHoldRightAfterIgnoringEverything =
+    [&] () {
+        manager.actionIgnoringFrames = UINT32_MAX;
+        gameTick();
+        manager.handleInput(keyRightIH);
+        gameTick();
+    };
+    const auto doHoldRightAfterIgnoringEverything1Frame =
+    [&] () {
+        manager.actionIgnoringFrames = 1;
+        gameTick();
+        manager.handleInput(keyRightIH);
+        gameTick();
+    };
     const auto doHoldCheatModAndShoot =
     [&] () {
         manager.handleInput(keyCtrlIH);
@@ -758,6 +798,17 @@ int main(int argc, char** argv) {
     const auto doWheelShoot =
     [&] () {
         manager.handleInput(wheelUpI);
+        gameTick();
+    };
+    const auto doDazeAndShoot =
+    [&] () {
+        game.characters[0].dazedFrames = 4;
+        manager.handleInput(keyAIH);
+        gameTick();
+        manager.handleInput(keyAIR);
+        gameTick();
+        gameTick();
+        gameTick();
         gameTick();
     };
     const auto doHoldJumpAndForceReleaseEverything =
@@ -778,6 +829,24 @@ int main(int argc, char** argv) {
         for(int f = 0; f < 60; f++) { //One full second.
             gameTick();
         }
+    };
+    const auto doHoldRightAndUnpause =
+    [&] () {
+        manager.handleInput(keyEscIH);
+        manager.handleInput(keyEscIR);
+        gameTick();
+        manager.handleInput(keyRightIH);
+        gameTick();
+        manager.handleInput(keyEscIH);
+    };
+    const auto doHoldShootAndUnpause =
+    [&] () {
+        manager.handleInput(keyEscIH);
+        manager.handleInput(keyEscIR);
+        gameTick();
+        manager.handleInput(keyEIH);
+        gameTick();
+        manager.handleInput(keyEscIH);
     };
     const auto doPauseAndUnpauseMenuConfirm =
     [&] () {
@@ -954,6 +1023,18 @@ int main(int argc, char** argv) {
     
     //Multiplayer.
     //TODO add when multiplayer support is finished.
+
+    //Game states.
+    testGame(
+        "Test that holding a continuous gameplay input during the pause menu "
+        "and unpausing performs the move immediately.",
+        doHoldRightAndUnpause, checkP1MovingRight
+    );
+    testGame(
+        "Test that holding a one-shot gameplay input during the pause menu "
+        "and unpausing performs the move immediately.",
+        doHoldShootAndUnpause, checkOneProjectile
+    );
     
     //Ignoring.
     testGame(
@@ -981,6 +1062,15 @@ int main(int argc, char** argv) {
         "'now') and then holding right, movement occurs.",
         doHoldRightAfterIgnoringActionNow, checkP1MovingRight
     );
+    testGame(
+        "Test that generally ignoring actions, then moving right does nothing",
+        doHoldRightAfterIgnoringEverything, checkInitial
+    );
+    testGame(
+        "Test that generally ignoring actions for one frame, "
+        "then moving right moves right",
+        doHoldRightAfterIgnoringEverything1Frame, checkP1MovingRight
+    );
     
     //Modifiers.
     testGame(
@@ -998,6 +1088,13 @@ int main(int argc, char** argv) {
         "Test that scrolling the mouse wheel performs one-off actions.",
         doWheelShoot, checkOneProjectile
     );
+
+    //Queue reinsertion.
+    testGame(
+        "Test that performing an action that can't be processed right now "
+        "and is reinserted into the queue gets processed later.",
+        doDazeAndShoot, checkOneProjectile
+    );
     
     //Misc. things.
     testGame(
@@ -1010,9 +1107,6 @@ int main(int argc, char** argv) {
         doHoldMultiRightAndShoot, checkP1MovingRightAndOneProjectile
     );
     //TODO an analog button input being boiled down to a digital action (already set up for P2)
-    //TODO queue reinsertion
-    //TODO holding move right before unpausing should move right frame 1
-    //TODO ignore actions (e.g. capturing input for the binds menu)
     
     //Tricky cases.
     testGame(
