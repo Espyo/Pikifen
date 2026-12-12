@@ -363,9 +363,11 @@ void Interface::getBestItems(
         }
         
 #ifdef EASY_SPAT_NAV_DEBUG
-        lastNavInfo[i.first].score = itemScore;
-        lastNavInfo[i.first].accepted = true;
-        lastNavInfo[i.first].looped = loopedItems;
+        std::map<ItemId, DebugItem>* lni =
+            (std::map<ItemId, DebugItem>*) &lastNavInfo;
+        lni->operator[](i.first).score = itemScore;
+        lni->operator[](i.first).accepted = true;
+        lni->operator[](i.first).looped = loopedItems;
 #endif
         
     }
@@ -464,10 +466,12 @@ void Interface::getItemDiffs(
     *outDiffY = itemY - workingY;
     
 #ifdef EASY_SPAT_NAV_DEBUG
-    lastNavInfo[iPtr->id].focusX = workingX;
-    lastNavInfo[iPtr->id].focusY = workingY;
-    lastNavInfo[iPtr->id].itemX = itemX;
-    lastNavInfo[iPtr->id].itemY = itemY;
+    std::map<ItemId, DebugItem>* lni =
+        (std::map<ItemId, DebugItem>*) &lastNavInfo;
+    lni->operator[](iPtr->id).focusX = workingX;
+    lni->operator[](iPtr->id).focusY = workingY;
+    lni->operator[](iPtr->id).itemX = itemX;
+    lni->operator[](iPtr->id).itemY = itemY;
 #endif
 }
 
@@ -559,10 +563,12 @@ void Interface::getItemRelativeUnits(
         diffX = iPtr->flatX - focusX;
         diffY = iPtr->flatY - focusY;
 #ifdef EASY_SPAT_NAV_DEBUG
-        lastNavInfo[iPtr->id].focusX = focusX;
-        lastNavInfo[iPtr->id].focusY = focusY;
-        lastNavInfo[iPtr->id].itemX = iPtr->flatX;
-        lastNavInfo[iPtr->id].itemY = iPtr->flatY;
+        std::map<ItemId, DebugItem>* lni =
+            (std::map<ItemId, DebugItem>*) &lastNavInfo;
+        lni->operator[](iPtr->id).focusX = focusX;
+        lni->operator[](iPtr->id).focusY = focusY;
+        lni->operator[](iPtr->id).itemX = iPtr->flatX;
+        lni->operator[](iPtr->id).itemY = iPtr->flatY;
 #endif
         
     } else {
@@ -673,6 +679,17 @@ Interface::getItemsWithRelativeUnits(
     }
     
     return result;
+}
+
+
+/**
+ * @brief Returns whether a given item is already registered.
+ *
+ * @param id The item's ID.
+ * @return Whether it's registered.
+ */
+bool Interface::hasItem(ItemId id) const {
+    return items.contains(id);
 }
 
 
