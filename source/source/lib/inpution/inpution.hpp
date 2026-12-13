@@ -266,6 +266,8 @@ public:
     void resetActionQueueIterator();
     bool reinsertAction(const Action& action);
     bool releaseEverything();
+    bool releaseInput(const InputSource& inputSource);
+    bool releaseInputs(ActionTypeId actionTypeId, int playerNrFilter);
     bool resetStates();
     
     //- Auxiliary -

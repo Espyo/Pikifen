@@ -150,6 +150,8 @@ public:
     
     vector<Input> handleInputAndSimplify(const Input& input);
     float getInputSourceValue(const InputSource& source) const;
+    
+    bool releaseInput(const InputSource& inputSource);
     bool releaseEverything();
     
     static bool isInputSourceTypeStateless(INPUT_SOURCE_TYPE type);

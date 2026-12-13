@@ -667,7 +667,7 @@ void HardwareMediator::updateControllers(bool silent) {
                 "Controller disconnected!", true, false
             );
             game.states.gameplay->tryPause();
-            game.controls.releaseAll();
+            game.controls.releaseEverything();
         }
     }
 }

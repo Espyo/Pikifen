@@ -637,7 +637,7 @@ void MakerConsoleTerminal::clear() {
  * @param instant Whether to close it instantaneously.
  */
 void MakerConsoleTerminal::close(bool instant) {
-    game.controls.releaseAll();
+    game.controls.releaseEverything();
     switch(visibilityState) {
     case OPEN_CLOSE_STATE_CLOSED:
     case OPEN_CLOSE_STATE_CLOSING: {
@@ -1142,7 +1142,7 @@ bool MakerConsoleTerminal::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
  * @param instant Whether to open it instantaneously.
  */
 void MakerConsoleTerminal::open(bool instant) {
-    game.controls.releaseAll();
+    game.controls.releaseEverything();
     switch(visibilityState) {
     case OPEN_CLOSE_STATE_OPEN:
     case OPEN_CLOSE_STATE_OPENING: {

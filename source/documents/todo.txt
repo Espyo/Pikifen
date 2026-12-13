@@ -6,9 +6,6 @@ Current tasks (tasks being worked on, but not yet committed)
 
 Next tasks (roughly sorted most important first)
     --- Problems to fix ---
-    In the stats menu, using spatial navigation works weird (e.g. hitting down from the Continue button focuses on nothing)
-    Try to figure out what causes the OS to freeze for a second when opening Pikifen (at least on Linux)
-    If you're holding a direction in the radar screen then swap screens without releasing, it'll keep going in that direction when you come back
 
     --- 1.2.0 ---
     
@@ -158,7 +155,6 @@ Next tasks (roughly sorted most important first)
         God rays -- beams of light shining between the leaves; they should spin with the sun, and sometimes fade out to non-existence
         Mob shadows should depend on the mob's radius AND height
         Upon taking damage, the screen should shake and temporarily turn red (thanks Neo)
-    Make it so fullscreen makes the window resolution become the fullscreen resolution
     Update the inhale sound https://freesound.org/people/Sadiquecat/sounds/817257/ (thanks Neo)
     Areas should be able to include "decals", in the same vein as tree shadows. These are a lightweight way to add leaves, rocks, pebbles, sticks, small plants, cobwebs, etc. to the area's terrain without using sectors or objects
         Add the previously mentioned ones to the base content
@@ -1125,4 +1121,5 @@ Difficult tasks (things I don't know how to tackle yet)
     If a hazard vulnerability is set to 0 but has a replacement, it should apply the replacement anyway... Except the hazard/damage/status/replacement logic is a bit intertwined and it's not so simple. For now, makers can just make the damage multiplier be like 0.001 or something
     If you have 100 Red Pikmin with you, go to the Master Onion, put 100 inside and pull 100 Blue Pikmin outside, when you confirm the dialog only the Red Pikmin will go in, and the Blue Pikmin won't know that they need to show up afterwards. This would have to be solved with a complex queuing system... Plus, what happens if the Red Pikmin that are meant to go in get whistled? Or only some of them? What if they get killed by a bomb rock? What if them dying tripped an extinction and now the Onion also wants to spit out a new seed? (Thanks Piksol)
     Mobs with large sprites, like the monstera, can visibly be seen vanishing from the edge of the camera
+    ContentTypeManager::fillManifests makes the OS freeze while it's doing it. Any way I could improve this...?
     

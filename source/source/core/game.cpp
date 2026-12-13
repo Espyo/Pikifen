@@ -265,7 +265,7 @@ void Game::globalHandleAllegroOtherEvent(const ALLEGRO_EVENT& ev) {
         
     } else if(ev.type == ALLEGRO_EVENT_DISPLAY_SWITCH_OUT) {
         //Switching to another window.
-        controls.releaseAll();
+        controls.releaseEverything();
         
     } else if(ev.type == ALLEGRO_EVENT_DISPLAY_SWITCH_IN) {
         //On Windows, when you tab out then back in, sometimes you'd see
