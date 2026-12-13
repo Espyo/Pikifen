@@ -2556,6 +2556,8 @@ void PauseMenu::switchPage(
         GUI_MANAGER_ANIM_CENTER_TO_LEFT,
         GAMEPLAY::MENU_EXIT_HUD_MOVE_TIME
     );
+    
+    radarPan.reset();
 }
 
 
