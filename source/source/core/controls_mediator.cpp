@@ -633,9 +633,38 @@ void ControlsMediator::reinsertAction(const Inpution::Action& action) {
  * @brief Releases all player inputs. Basically, set all of their values to 0.
  * Useful for when the game state is changed, or the window is out of focus.
  */
-void ControlsMediator::releaseAll() {
+void ControlsMediator::releaseEverything() {
     al_clear_keyboard_state(game.display);
     mgr.releaseEverything();
+}
+
+
+/**
+ * @brief Acts as if the given input source has been released by the player.
+ *
+ * @param actionType The action.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ */
+void ControlsMediator::releaseInput(
+    const Inpution::InputSource& inputSource
+) {
+    mgr.releaseInput(inputSource);
+}
+
+
+/**
+ * @brief Acts as if all input sources bound to the given action
+ * have been released by the player.
+ *
+ * @param actionType The action.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ */
+void ControlsMediator::releaseInputs(
+    PLAYER_ACTION_TYPE actionType, int playerNrFilter
+) {
+    mgr.releaseInputs(actionType, playerNrFilter);
 }
 
 

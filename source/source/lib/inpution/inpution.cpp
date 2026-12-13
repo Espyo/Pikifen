@@ -192,7 +192,7 @@ float Manager::getInputSourceValue(
 /**
  * @brief Returns a list of all known player numbers, by checking the
  * registered binds.
- * 
+ *
  * @return The list.
  */
 set<int> Manager::getKnownPlayerNumbers() const {
@@ -538,8 +538,40 @@ bool Manager::reinsertAction(const Action& action) {
  * @return Whether it succeeded.
  */
 bool Manager::releaseEverything() {
-    hardware.releaseEverything();
-    return true;
+    return hardware.releaseEverything();
+}
+
+
+/**
+ * @brief Acts as if the given input source has been released by the player.
+ *
+ * @param inputSource The input source.
+ * @return Whether it succeeded.
+ */
+bool Manager::releaseInput(const InputSource& inputSource) {
+    return hardware.releaseInput(inputSource);
+}
+
+
+/**
+ * @brief Acts as if all input sources bound to the given action
+ * have been released by the player.
+ *
+ * @param actionType The action.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ * @return Whether it succeeded.
+ */
+bool Manager::releaseInputs(ActionTypeId actionTypeId, int playerNrFilter) {
+    const bool mustFilterPlayer = playerNrFilter != PLAYER_FILTER_ANY;
+    bool result = false;
+    for(size_t b = 0; b < translator.binds.size(); b++) {
+        Bind* bPtr = &translator.binds[b];
+        if(bPtr->actionTypeId != actionTypeId) continue;
+        if(mustFilterPlayer && bPtr->playerNr != playerNrFilter) continue;
+        result |= releaseInput(bPtr->inputSource);
+    }
+    return result;
 }
 
 

@@ -147,6 +147,19 @@ bool HardwareManager::releaseEverything() {
 
 
 /**
+ * @brief Acts as if the given input source has been released by the player.
+ *
+ * @param inputSource
+ * @return
+ */
+bool HardwareManager::releaseInput(const InputSource& inputSource) {
+    if(!inputSourceValues.contains(inputSource)) return false;
+    inputSourceValues.erase(inputSource);
+    return true;
+}
+
+
+/**
  * @brief Returns whether two input sources are the same.
  *
  * @param s2 The other input source.

@@ -456,7 +456,9 @@ public:
     //- Specific features -
     
     void reinsertAction(const Inpution::Action& action);
-    void releaseAll();
+    void releaseEverything();
+    void releaseInput(const Inpution::InputSource& inputSource);
+    void releaseInputs(PLAYER_ACTION_TYPE actionType, int playerNrFilter);
     void setOptions(const Inpution::ManagerOptions& options);
     
     //- Auxiliary -
