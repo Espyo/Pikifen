@@ -1215,6 +1215,8 @@ void GameplayState::load() {
     areaTimePassed = 0.0f;
     gameplayTimePassed = 0.0f;
     game.makerTools.resetForGameplay();
+    //Set the interlude early so that mobs spawning don't emit sounds.
+    interlude.set(INTERLUDE_READY, true);
     
     afterHours = false;
     pikminBorn = 0;

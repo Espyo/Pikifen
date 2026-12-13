@@ -3104,6 +3104,10 @@ void AreaEditor::updateAffectedSectors(
     
     for(Sector* sPtr : affectedSectors) {
         if(!sPtr) continue;
+        if(!isInContainer(game.curArea->sectors, sPtr)) {
+            //This got deleted earlier in the process. Never mind.
+            continue;
+        }
         
         set<Edge*> triangulationLoneEdges;
         TRIANGULATION_ERROR triangulationError =

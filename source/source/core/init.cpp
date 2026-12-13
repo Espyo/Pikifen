@@ -597,7 +597,7 @@ void initControls() {
         PLAYER_ACTION_CAT_GENERAL_MAKER_TOOLS,
         "Console",
         "Open or close the maker toolkit's console.",
-        "mt_console", "k_70", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "mt_console", "k_60", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
@@ -1042,6 +1042,10 @@ void initEventThings(
         );
     }
     game.display = al_create_display(game.winW, game.winH);
+    //Refetch the display dimensions, since ALLEGRO_FULLSCREEN_WINDOW makes
+    //screen-sized windows that could be different from our target resolution.
+    game.winW = al_get_display_width(game.display);
+    game.winH = al_get_display_height(game.display);
     
     //It's possible that this resolution is not valid for fullscreen.
     //Detect this and try again in windowed.
@@ -1429,6 +1433,15 @@ void initMakerToolTypes() {
         MakerToolRunners::setAutoStart,
         "Sets Pikifen to auto-start on the state and content you're "
         "currently on."
+    );
+    
+    //Set song position near loop.
+    commitTool(
+        MAKER_TOOL_TYPE_SET_SONG_POS_NEAR_LOOP,
+        "set_song_pos_near_loop", true,
+        MakerToolRunners::setSongPosNearLoop,
+        "Changes the current position of all songs to be just a few seconds "
+        "before their loop point."
     );
     
     
@@ -2607,6 +2620,13 @@ void initScriptActionTypes() {
         SCRIPT_ACTION_HOLD_FOCUS,
         "hold_focused_mob",
         ScriptActionRunners::holdFocus
+    );
+    
+    //Leave leader's group.
+    commitAction(
+        SCRIPT_ACTION_LEAVE_LEADER_GROUP,
+        "leave_leader_group",
+        ScriptActionRunners::leaveLeaderGroup
     );
     
     //Link with focused mob.
