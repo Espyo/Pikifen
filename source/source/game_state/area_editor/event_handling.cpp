@@ -380,6 +380,7 @@ void AreaEditor::handleKeyDownCanvas(const ALLEGRO_EVENT& ev) {
         
     } else if(keyCheck(ev.keyboard.keycode, ALLEGRO_KEY_P, false, true)) {
         previewMode = !previewMode;
+        quickPreviewTimer.timeLeft = 0.0f;
         
     } else if(keyCheck(ev.keyboard.keycode, ALLEGRO_KEY_T, true)) {
         pasteTextureCmd(1.0f);

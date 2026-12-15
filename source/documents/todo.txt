@@ -77,9 +77,8 @@ Next tasks (roughly sorted most important first)
     GUI improvements
         https://github.com/Helodity/Pikifen/tree/button-revamp
         A mode for DumbGui where items are activated when an input is held down (default, current) or when it's held down and then released (the focused item must be the same in both moments)
-    Editor improvements
-        Review panel checks for whether the area has tags, a thumbnail, etc.
     Controls improvements
+        Inpution -- A way to ignore inputs if the application is not focused (mostly for joysticks)
         Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
         Do I need to block certain states from receiving input events if others already received them? If so, here's a potential hierarchy
             Hardware mediator - always
