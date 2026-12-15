@@ -601,11 +601,11 @@ void initControls() {
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_AUTO_START,
+        PLAYER_ACTION_TYPE_MT_SET_AUTO_START,
         PLAYER_ACTION_CAT_GENERAL_MAKER_TOOLS,
-        "Auto-start",
+        "Set auto-start",
         "Make the game auto-start on the current state (and content).",
-        "mt_auto_start", "k_56", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "mt_set_auto_start", "k_56", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
@@ -635,28 +635,21 @@ void initControls() {
     
     //Gameplay maker tools.
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_AREA_IMAGE,
+        PLAYER_ACTION_TYPE_MT_CONTROL_CAM,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Area image",
-        "Save an image of the current area.",
-        "mt_area_image", "k_36", Inpution::ACTION_VALUE_TYPE_DIGITAL,
-        0.0f, 0.0f, false, false
-    );
-    game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_AREA_INSPECTOR,
-        PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Area inspector",
-        "Toggle info about the current area.",
-        "mt_area_inspector", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "Control camera",
+        "Allows control of the camera. "
+        "Use \"modifier 1\" to fix the camera and keep playing.",
+        "mt_control_cam", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_CHANGE_SPEED,
+        PLAYER_ACTION_TYPE_MT_CREATE_REMINDER,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Change speed",
-        "Change the gameplay speed.",
-        "mt_change_speed", "k_28", Inpution::ACTION_VALUE_TYPE_DIGITAL,
-        0.0f, 0.0f, false, false
+        "Crate reminder",
+        "Create a new area maker reminder under the mouse cursor.",
+        "mt_create_reminder", "k_35", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
         PLAYER_ACTION_TYPE_MT_DELETE_MOB,
@@ -685,28 +678,11 @@ void initControls() {
         0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_FREE_CAM,
-        PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Free camera",
-        "Allows control of the camera. "
-        "Use \"modifier 1\" to fix the camera and keep playing.",
-        "mt_free_cam", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
-        0.5f, 0.0f, false, false
-    );
-    game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_GEOMETRY_INFO,
-        PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Geometry info",
-        "Toggle info about the geometry under the mouse cursor.",
-        "mt_geometry_info", "k_33", Inpution::ACTION_VALUE_TYPE_DIGITAL,
-        0.0f, 0.0f, false, false
-    );
-    game.controls.addNewActionType(
         PLAYER_ACTION_TYPE_MT_HIDE_HUD,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
         "Hide HUD",
         "Toggle the visibility of the HUD.",
-        "mt_hud", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "mt_hide_hud", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
@@ -718,35 +694,35 @@ void initControls() {
         0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_MOB_INSPECTOR,
+        PLAYER_ACTION_TYPE_MT_INSPECT_AREA,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Mob inspector",
-        "Toggle info about the mob under the mouse cursor.",
-        "mt_mob_inspector", "k_32", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "Inspect area",
+        "Toggle info about the current area.",
+        "mt_inspect_area", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_NEW_PIKMIN,
+        PLAYER_ACTION_TYPE_MT_INSPECT_MOB,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "New Pikmin",
-        "Create a new Pikmin under the mouse cursor.",
-        "mt_new_pikmin", "k_31", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "Inspect mob",
+        "Toggle info about the object under the mouse cursor.",
+        "mt_inspect_mob", "k_32", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_NEW_REMINDER,
+        PLAYER_ACTION_TYPE_MT_SAVE_AREA_IMAGE,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "New reminder",
-        "Create a new area maker reminder under the mouse cursor.",
-        "mt_new_reminder", "k_35", Inpution::ACTION_VALUE_TYPE_DIGITAL,
-        0.5f, 0.0f, false, false
+        "Save area image",
+        "Save an image of the current area.",
+        "mt_save_area_image", "k_36", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
-        PLAYER_ACTION_TYPE_MT_PATH_INFO,
+        PLAYER_ACTION_TYPE_MT_SET_SPEED,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
-        "Path info",
-        "Toggle info about paths the inspected mob is taking.",
-        "mt_path_info", "k_34", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        "Set speed",
+        "Change the gameplay speed.",
+        "mt_set_speed", "k_28", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
@@ -758,11 +734,27 @@ void initControls() {
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
+        PLAYER_ACTION_TYPE_MT_SHOW_GEOMETRY_INFO,
+        PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
+        "Show geometry info",
+        "Toggle info about the geometry under the mouse cursor.",
+        "mt_show_geometry_info", "k_33", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        0.0f, 0.0f, false, false
+    );
+    game.controls.addNewActionType(
         PLAYER_ACTION_TYPE_MT_SHOW_HITBOXES,
         PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
         "Show hitboxes",
         "Toggle drawing each mob's hitboxes.",
         "mt_show_hitboxes", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        0.0f, 0.0f, false, false
+    );
+    game.controls.addNewActionType(
+        PLAYER_ACTION_TYPE_MT_SHOW_PATH_INFO,
+        PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
+        "Show path info",
+        "Toggle info about paths the inspected mob is taking.",
+        "mt_show_path_info", "k_34", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.0f, 0.0f, false, false
     );
     game.controls.addNewActionType(
@@ -772,6 +764,14 @@ void initControls() {
         "Toggle drawing the inspected mob's reaches.",
         "mt_show_reaches", "", Inpution::ACTION_VALUE_TYPE_DIGITAL,
         0.0f, 0.0f, false, false
+    );
+    game.controls.addNewActionType(
+        PLAYER_ACTION_TYPE_MT_SPAWN_PIKMIN,
+        PLAYER_ACTION_CAT_GAMEPLAY_MAKER_TOOLS,
+        "Spawn Pikmin",
+        "Create a new Pikmin under the mouse cursor.",
+        "mt_spawn_pikmin", "k_31", Inpution::ACTION_VALUE_TYPE_DIGITAL,
+        0.5f, 0.0f, false, false
     );
     game.controls.addNewActionType(
         PLAYER_ACTION_TYPE_MT_TELEPORT,
@@ -813,7 +813,7 @@ void initControls() {
         bind.actionTypeId = actionTypes[a].id;
         bind.playerNr = 0;
         bind.inputSource = game.controls.strToInputSource(def);
-        game.controls.binds().push_back(bind);
+        game.controls.getBinds().push_back(bind);
     }
 }
 
@@ -842,7 +842,7 @@ void initDearImGui() {
             [assetInternalName].path;
             
         if(!strEndsWith(strToLower(path), ".ttf")) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Could not load the editor font \"" + path + "\"! Only "
                 "TTF font files are allowed."
@@ -1050,7 +1050,7 @@ void initEventThings(
     //It's possible that this resolution is not valid for fullscreen.
     //Detect this and try again in windowed.
     if(!game.display && game.winFullscreen) {
-        game.log.report(
+        game.log.write(
             LOG_LEVEL_ERROR,
             "Could not create a fullscreen window with the resolution " +
             i2s(game.winW) + "x" + i2s(game.winH) + ". "
@@ -1409,14 +1409,13 @@ void initMakerToolTypes() {
     const COMMAND_PARAM_TYPE ptInt = COMMAND_PARAM_TYPE_INT;
     const COMMAND_PARAM_TYPE ptFloat = COMMAND_PARAM_TYPE_FLOAT;
     const COMMAND_PARAM_TYPE ptBool = COMMAND_PARAM_TYPE_BOOL;
-    const COMMAND_PARAM_TYPE ptString = COMMAND_PARAM_TYPE_STRING;
     const COMMAND_PARAM_TYPE ptEnum = COMMAND_PARAM_TYPE_ENUM;
     const COMMAND_PARAM_FLAG pfOpt = COMMAND_PARAM_FLAG_OPTIONAL;
     
     
     //-Anywhere tools-
     contexts =
-        getIdxBitmask(MAKER_TOOL_CONTEXT_ANYWHERE) |
+        getIdxBitmask(MAKER_TOOL_CONTEXT_OUT_OF_GAMEPLAY) |
         getIdxBitmask(MAKER_TOOL_CONTEXT_GAMEPLAY);
         
     //Unknown.
@@ -1424,6 +1423,14 @@ void initMakerToolTypes() {
         MAKER_TOOL_TYPE_NONE,
         "none", false,
         nullptr, ""
+    );
+    
+    //Help.
+    commitTool(
+        MAKER_TOOL_TYPE_HELP,
+        "help", false,
+        MakerToolRunners::help,
+        "Shows some basic help and a list of maker tools."
     );
     
     //Set auto-start data.
@@ -1435,10 +1442,15 @@ void initMakerToolTypes() {
         "currently on."
     );
     
-    //Set song position near loop.
+    //Set song position near loop point.
+    queueParam("seconds", ptFloat, pfOpt, "4");
+    params.back().minValue = 0.0f;
+    params.back().description =
+        "How many seconds before the loop point.";
+        
     commitTool(
         MAKER_TOOL_TYPE_SET_SONG_POS_NEAR_LOOP,
-        "set_song_pos_near_loop", true,
+        "set_song_pos_near_loop", false,
         MakerToolRunners::setSongPosNearLoop,
         "Changes the current position of all songs to be just a few seconds "
         "before their loop point."
@@ -1449,50 +1461,39 @@ void initMakerToolTypes() {
     contexts =
         getIdxBitmask(MAKER_TOOL_CONTEXT_GAMEPLAY);
         
-    //Area image.
-    queueParam("size", ptInt, pfOpt, "2048");
-    params.back().minValue = 1.0f;
-    params.back().description =
-        "Maximum image width or height, in pixels. "
-        "2048 is a good size for medium or large areas, "
-        "otherwise 1024 works fine.";
-    queueParam("padding", ptInt, pfOpt, "32");
-    params.back().minValue = 0.0f;
-    params.back().description =
-        "Padding around the actual area. "
-        "This is measured in area pixels, and is the total for "
-        "either dimension. e.g. 32 means 16 area pixels above "
-        "the area and 16 area pixels below the area will be "
-        "included; same for 16 pixels to the left and 16 to the right.";
-    queueParam("shadows", ptBool, pfOpt, "true");
-    params.back().description =
-        "Whether you want to see tree shadows.";
+    //Clear terminal output.
     commitTool(
-        MAKER_TOOL_TYPE_AREA_IMAGE,
-        "area_image", true,
-        MakerToolRunners::areaImage,
-        "Creates an image of the entire area."
+        MAKER_TOOL_TYPE_CLEAR,
+        "clear", false,
+        MakerToolRunners::clear,
+        "Clears the console's output."
     );
     
-    //Area inspector.
+    //Control cam.
+    queueParam("action", ptEnum, pfOpt, "control");
+    params.back().enumValues = enumGetNames(makerToolControlCamActionINames);
+    params.back().description =
+        "Action to perform. \"mode\" toggles the entire mode. "
+        "\"freeze\" toggles whether the camera is frozen "
+        "(player controls the leader) or mobile "
+        "(player controls the camera).";
+        
     commitTool(
-        MAKER_TOOL_TYPE_AREA_INSPECTOR,
-        "area_inspector", true,
-        MakerToolRunners::areaInspector,
-        "Toggles showing information about the current area and its script."
+        MAKER_TOOL_TYPE_CONTROL_CAM,
+        "control_cam", true,
+        MakerToolRunners::controlCam,
+        "Allows control of the camera. Includes freezing it in place as "
+        "the player controls the leader."
     );
     
-    //Change speed.
-    queueParam("multiplier", ptFloat, pfOpt, "2");
-    params.back().minValue = 0.001f;
-    params.back().description =
-        "Game speed multiplier. "
-        "1 is normal speed, 0.5 is half speed, 2.0 is double speed, etc.";
+    //Create reminder.
     commitTool(
-        MAKER_TOOL_TYPE_CHANGE_SPEED,
-        "change_speed", true,
-        MakerToolRunners::changeSpeed,
-        "Changes the gameplay speed."
+        MAKER_TOOL_TYPE_CREATE_REMINDER,
+        "create_reminder", false,
+        MakerToolRunners::createReminder,
+        "Creates a new reminder for the area maker, using the mouse "
+        "cursor's position as its position. You are then asked to "
+        "fill in the reminder's data."
     );
     
     //Delete mob.
@@ -1508,6 +1509,7 @@ void initMakerToolTypes() {
     params.back().minValue = 0.0f;
     params.back().description =
         "Amount to set all inventory items to.";
+        
     commitTool(
         MAKER_TOOL_TYPE_FILL_INVENTORY,
         "fill_inventory", true,
@@ -1521,36 +1523,12 @@ void initMakerToolTypes() {
     params.back().description =
         "Action to perform. \"advance\" pauses gameplay if unpaused, otherwise "
         "advances one frame. \"resume\" resumes normal gameplay.";
+        
     commitTool(
         MAKER_TOOL_TYPE_FRAME_ADVANCE,
         "frame_advance", true,
         MakerToolRunners::frameAdvance,
         "Pauses gameplay and advances only one frame at a time."
-    );
-    
-    //Free cam.
-    queueParam("action", ptEnum, pfOpt, "control");
-    params.back().enumValues = enumGetNames(makerToolFreeCamActionINames);
-    params.back().description =
-        "Action to perform. \"mode\" toggles free cam mode. "
-        "\"freeze\" toggles whether the free camera is frozen "
-        "(player controls the leader) or mobile "
-        "(player controls the camera).";
-    commitTool(
-        MAKER_TOOL_TYPE_FREE_CAM,
-        "free_cam", true,
-        MakerToolRunners::freeCam,
-        "Allows control of the camera. Includes freezing it in place as "
-        "the player controls the leader."
-    );
-    
-    //Geometry info.
-    commitTool(
-        MAKER_TOOL_TYPE_GEOMETRY_INFO,
-        "geometry_info", true,
-        MakerToolRunners::geometryInfo,
-        "Toggles showing information about the area layout data under "
-        "the mouse cursor, as well as information about the cursor proper."
     );
     
     //Hide HUD.
@@ -1567,6 +1545,7 @@ void initMakerToolTypes() {
         "Ratio of damage. 0.5 means it loses 50% of its max health. "
         "1.0 means it loses all its health, -0.2 means it regains 20% of its "
         "max health, etc.";
+        
     commitTool(
         MAKER_TOOL_TYPE_HURT_MOB,
         "hurt_mob", true,
@@ -1574,53 +1553,66 @@ void initMakerToolTypes() {
         "Hurts or heals the mob closest to the mouse cursor."
     );
     
-    //Mob inspector.
-    queueParam("action", ptEnum, pfOpt, "closest");
-    params.back().enumValues = enumGetNames(makerToolMobInspectorActionINames);
+    //Inspect area.
+    commitTool(
+        MAKER_TOOL_TYPE_INSPECT_AREA,
+        "inspect_area", true,
+        MakerToolRunners::inspectArea,
+        "Toggles showing information about the current area and its script."
+    );
+    
+    //Inspect mob.
+    queueParam("action", ptEnum, pfOpt, "get_closest");
+    params.back().enumValues = enumGetNames(makerToolInspectMobActionINames);
     params.back().description =
-        "Action to perform. \"closest\" makes it detect the mob closest "
+        "Action to perform. \"get_closest\" makes it detect the mob closest "
         "to the mouse cursor. \"iterate\" makes it detect mobs near the "
         "mouse cursor or swap to the next one in that list. \"stop\" makes "
         "it stop inspecting.";
+        
     commitTool(
-        MAKER_TOOL_TYPE_MOB_INSPECTOR,
-        "mob_inspector", true,
-        MakerToolRunners::mobInspector,
-        "Inspects a mob, showing information about itself and its script."
+        MAKER_TOOL_TYPE_INSPECT_MOB,
+        "inspect_mob", true,
+        MakerToolRunners::inspectMob,
+        "Toggles showing information about an object mob, "
+        "showing information about itself and its script."
     );
     
-    //New Pikmin.
-    queueParam("type", ptString, pfOpt, "next");
+    //Save area image.
+    queueParam("size", ptInt, pfOpt, "2048");
+    params.back().minValue = 1.0f;
     params.back().description =
-        "Type of Pikmin to spawn. This can be a proper type's internal name, "
-        "or \"next\" to spawn one of the next type from the last spawned one, "
-        "or \"same\" to spawn one of the same type as the last spawned one.";
-    queueParam("maturity", ptEnum, pfOpt, "flower");
-    params.back().enumValues = enumGetNames(maturityINames);
+        "Maximum image width or height, in pixels. "
+        "2048 is suggested for medium or large areas, 1024 otherwise.";
+    queueParam("padding", ptInt, pfOpt, "32");
+    params.back().minValue = 0.0f;
+    params.back().description =
+        "Padding around the actual area, in area pixels. "
+        "e.g. 32 means 16 area pixels above, 16 below, 16 to the left, "
+        "and 16 to the right.";
+    queueParam("shadows", ptBool, pfOpt, "true");
+    params.back().description =
+        "Whether to draw tree shadows.";
+        
     commitTool(
-        MAKER_TOOL_TYPE_NEW_PIKMIN,
-        "new_pikmin", true,
-        MakerToolRunners::newPikmin,
-        "Spawns a new idle Pikmin under the mouse cursor."
+        MAKER_TOOL_TYPE_SAVE_AREA_IMAGE,
+        "save_area_image", true,
+        MakerToolRunners::saveAreaImage,
+        "Creates and saves an image of the entire area."
     );
     
-    //New reminder.
+    //Set gameplay speed.
+    queueParam("multiplier", ptFloat, pfOpt, "2");
+    params.back().minValue = 0.001f;
+    params.back().description =
+        "Game speed multiplier. "
+        "1 is normal speed, 0.5 is half speed, 2.0 is double speed, etc.";
+        
     commitTool(
-        MAKER_TOOL_TYPE_NEW_REMINDER,
-        "new_reminder", false,
-        MakerToolRunners::newReminder,
-        "Creates a new reminder for the area maker, using the mouse "
-        "cursor's position as its position. You are then asked to "
-        "fill in the reminder's data."
-    );
-    
-    //Path info.
-    commitTool(
-        MAKER_TOOL_TYPE_PATH_INFO,
-        "path_info", true,
-        MakerToolRunners::pathInfo,
-        "Toggles showing information about the path that the inspected mob "
-        "is taking, if any."
+        MAKER_TOOL_TYPE_SET_SPEED,
+        "set_speed", true,
+        MakerToolRunners::setSpeed,
+        "Changes the gameplay speed."
     );
     
     //Show collision.
@@ -1631,12 +1623,30 @@ void initMakerToolTypes() {
         "Toggles visibility of mob collision boxes and bubbles."
     );
     
+    //Show geometry info.
+    commitTool(
+        MAKER_TOOL_TYPE_SHOW_GEOMETRY_INFO,
+        "show_geometry_info", true,
+        MakerToolRunners::showGeometryInfo,
+        "Toggles showing information about the area layout data under "
+        "the mouse cursor, as well as information about the cursor proper."
+    );
+    
     //Show hitboxes.
     commitTool(
         MAKER_TOOL_TYPE_SHOW_HITBOXES,
         "show_hitboxes", true,
         MakerToolRunners::showHitboxes,
         "Toggles visibility of mob hitboxes."
+    );
+    
+    //Show path info.
+    commitTool(
+        MAKER_TOOL_TYPE_SHOW_PATH_INFO,
+        "show_path_info", true,
+        MakerToolRunners::showPathInfo,
+        "Toggles showing information about the path that the inspected mob "
+        "is taking, if any."
     );
     
     //Show reaches.
@@ -1648,6 +1658,46 @@ void initMakerToolTypes() {
         "inspected mob."
     );
     
+    //Spawn mob.
+    queueParam("type", ptEnum, 0, "");
+    params.back().description =
+        "Internal name of the type of mob to spawn.";
+    queueParam("amount", ptInt, pfOpt, "1");
+    params.back().minValue = 1.0f;
+    params.back().description =
+        "Amount to spawn.";
+        
+    commitTool(
+        MAKER_TOOL_TYPE_SPAWN_MOB,
+        "spawn_mob", true,
+        MakerToolRunners::spawnMob,
+        "Spawns a new mob under the mouse cursor."
+    );
+    
+    //Spawn Pikmin.
+    queueParam("type", ptEnum, pfOpt, "next");
+    params.back().description =
+        "Type of Pikmin to spawn. A proper type's internal name, "
+        "or \"next\" to use the next type from the last spawned, "
+        "or \"next_a\" to use the next type alphabetically from "
+        "the last spawned, "
+        "or \"same\" to use the same type as the last spawned.";
+    queueParam("amount", ptInt, pfOpt, "1");
+    params.back().minValue = 1.0f;
+    params.back().description =
+        "Amount to spawn.";
+    queueParam("maturity", ptEnum, pfOpt, "flower");
+    params.back().enumValues = enumGetNames(maturityINames);
+    params.back().description =
+        "The Pikmin's maturity.";
+        
+    commitTool(
+        MAKER_TOOL_TYPE_SPAWN_PIKMIN,
+        "spawn_pikmin", true,
+        MakerToolRunners::spawnPikmin,
+        "Spawns a new idle Pikmin under the mouse cursor."
+    );
+    
     //Teleport.
     queueParam("use inspected mob", ptBool, pfOpt, "false");
     params.back().description =
@@ -1657,6 +1707,7 @@ void initMakerToolTypes() {
     params.back().description =
         "Whether to teleport the target mob and its group, or to "
         "instead leave the group members behind.";
+        
     commitTool(
         MAKER_TOOL_TYPE_TELEPORT,
         "teleport", true,
@@ -1664,6 +1715,8 @@ void initMakerToolTypes() {
         "Teleports the current leader or inspected mob to where the mouse "
         "cursor is."
     );
+    
+    game.makerTools.update();
 }
 
 

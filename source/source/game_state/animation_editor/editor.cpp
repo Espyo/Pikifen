@@ -137,7 +137,7 @@ AnimationEditor::AnimationEditor() :
     hitboxSelection.onSetInfo =
         [this] (
             size_t idx, const Point & newCenter,
-            const Point & newSize, float newAngle
+            const Point & newSize, Angle newAngle
     ) {
         if(!sideView) {
             curSprite->hitboxes[idx].center = newCenter;
@@ -1878,6 +1878,8 @@ void AnimationEditor::spriteBmpFloodFill(
      * @brief A point, but with integer coordinates.
      */
     struct IntPoint {
+
+    public:
     
         //--- Public members ---
         
@@ -2138,13 +2140,13 @@ void AnimationEditor::zoomEverythingCmd(float inputValue) {
     if(!sPtr || !sPtr->bitmap) return;
     
     RectCorners cameraCorners =
-        getTransformedRectangleBBox(
+        getRotatedRectangleBBox(
             Rect(sPtr->tf.trans, sPtr->bmpSize * sPtr->tf.scale), sPtr->tf.rot
         );
         
     if(sPtr->topVisible) {
         RectCorners topCorners =
-            getTransformedRectangleBBox(
+            getRotatedRectangleBBox(
                 Rect(sPtr->topPose.pos, sPtr->topPose.size), sPtr->topPose.angle
             );
         updateMinCoords(cameraCorners.tl, topCorners.tl);

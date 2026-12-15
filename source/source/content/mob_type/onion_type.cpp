@@ -32,7 +32,7 @@ OnionType::OnionType() :
     aepPikInside.type = AEMP_TYPE_TEXT;
     aepPikInside.defValue = "";
     aepPikInside.tooltip =
-        "How many Pikmin are inside. One word per maturity.\n"
+        "How many Pikmin are inside. One word per maturity. "
         "The first three words are for the first type, "
         "then three more for the second type, and so on. "
         "e.g.: \"8 0 1\" means it has 8 leaf Pikmin inside, and 1 flower.";
@@ -126,7 +126,7 @@ void OnionType::loadCatResources(DataNode* file) {
     //Now's a good time to check the leg body parts.
     forIdx(b, nest->legBodyParts) {
         if(animDb->findBodyPart(nest->legBodyParts[b]) == INVALID) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "The Onion type \"" + name + "\" specifies a leg body part "
                 "called \"" + nest->legBodyParts[b] + "\", "

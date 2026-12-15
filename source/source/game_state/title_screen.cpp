@@ -56,8 +56,8 @@ const float ZOOM_DURATION = 3.5f;
 void MainMenu::hide() {
     forIdx(g, guis) {
         GuiManager* gPtr = guis[g];
-        gPtr->hideItems();
         gPtr->responsive = false;
+        gPtr->visible = false;
     }
 }
 
@@ -82,23 +82,10 @@ void MainMenu::initGuiMainPage() {
     bool statsIconLeft = getIconLeft("statistics", "true");
     bool quitIconLeft = getIconLeft("quit", "false");
     
-    //Menu items.
-    mainGui.registerCoords("play",       42, 58, 44, 12);
-    mainGui.registerCoords("make",       58, 72, 44, 12);
-    mainGui.registerCoords("help",       24, 83, 24,  6);
-    mainGui.registerCoords("options",    50, 83, 24,  6);
-    mainGui.registerCoords("stats",      76, 83, 24,  6);
-    mainGui.registerCoords("discord",    74, 91,  4,  5);
-    mainGui.registerCoords("github",     80, 91,  4,  5);
-    mainGui.registerCoords("exit",       91, 91, 14,  6);
-    mainGui.registerCoords("exit_input", 97, 93,  4,  4);
-    mainGui.registerCoords("tooltip",    50, 96, 96,  4);
-    mainGui.readDataFile(guiFile);
-    
     //Play button.
     ButtonGuiItem* playButton =
         new ButtonGuiItem("Play", game.sysContent.fntAreaName);
-    playButton->onDraw =
+    playButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_PLAY, draw.center, draw.size, playIconLeft, draw.tint
@@ -111,7 +98,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     playButton->onActivate =
-    [this] (const Point&) {
+    [this] (float, float) {
         if(game.statistics.areaEntries == 0) {
             game.modal.reset();
             game.modal.title = "Tutorial";
@@ -123,7 +110,7 @@ void MainMenu::initGuiMainPage() {
             ModalGuiManager::Button {
                 .text = "No",
                 .tooltip = "Go to the standard area selection menu.",
-                .onActivate = [this] (const Point&) {
+                .onActivate = [this] (float, float) {
                     transitionGuis(
                         mainGui, playGui,
                         GUI_MANAGER_ANIM_CENTER_TO_RIGHT,
@@ -136,7 +123,7 @@ void MainMenu::initGuiMainPage() {
             ModalGuiManager::Button {
                 .text = "Yes",
                 .tooltip = "Play Tutorial Meadow now.",
-                .onActivate = [] (const Point&) {
+                .onActivate = [] (float, float) {
                     game.states.gameplay->pathOfAreaToLoad =
                     game.content.areas.manifestToPath(
                         ContentManifest(
@@ -165,12 +152,12 @@ void MainMenu::initGuiMainPage() {
     };
     playButton->onGetTooltip =
     [] () { return "Choose an area to play in."; };
-    mainGui.addItem(playButton, "play");
+    mainGui.addItemP(playButton, "play");
     
     //Make button.
     ButtonGuiItem* makeButton =
         new ButtonGuiItem("Make", game.sysContent.fntAreaName);
-    makeButton->onDraw =
+    makeButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_MAKE, draw.center, draw.size, makeIconLeft, draw.tint
@@ -183,7 +170,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     makeButton->onActivate =
-    [this] (const Point&) {
+    [this] (float, float) {
         transitionGuis(
             mainGui, makeGui, GUI_MANAGER_ANIM_CENTER_TO_LEFT,
             MAIN_MENU::HUD_MOVE_TIME
@@ -191,12 +178,12 @@ void MainMenu::initGuiMainPage() {
     };
     makeButton->onGetTooltip =
     [] () { return "Make your own content, like areas or animations."; };
-    mainGui.addItem(makeButton, "make");
+    mainGui.addItemP(makeButton, "make");
     
     //Help button.
     ButtonGuiItem* helpButton =
         new ButtonGuiItem("Help", game.sysContent.fntAreaName);
-    helpButton->onDraw =
+    helpButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_HELP, draw.center, draw.size, helpIconLeft, draw.tint
@@ -209,7 +196,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     helpButton->onActivate =
-    [this] (const Point&) {
+    [this] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.changeState(game.states.annexScreen);
         });
@@ -220,12 +207,12 @@ void MainMenu::initGuiMainPage() {
             "Quick help and tips about how to play. "
             "You can also find this in the pause menu.";
     };
-    mainGui.addItem(helpButton, "help");
+    mainGui.addItemP(helpButton, "help");
     
     //Options button.
     ButtonGuiItem* optionsButton =
         new ButtonGuiItem("Options", game.sysContent.fntAreaName);
-    optionsButton->onDraw =
+    optionsButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_OPTIONS, draw.center, draw.size, optionsIconLeft,
@@ -239,7 +226,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     optionsButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.states.annexScreen->menuToLoad =
                 ANNEX_SCREEN_MENU_OPTIONS;
@@ -252,12 +239,12 @@ void MainMenu::initGuiMainPage() {
             "Customize your playing experience. "
             "You can also find this in the pause menu.";
     };
-    mainGui.addItem(optionsButton, "options");
+    mainGui.addItemP(optionsButton, "options");
     
     //Statistics button.
     ButtonGuiItem* statsButton =
         new ButtonGuiItem("Statistics", game.sysContent.fntAreaName);
-    statsButton->onDraw =
+    statsButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_STATISTICS, draw.center, draw.size, statsIconLeft,
@@ -271,7 +258,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     statsButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.states.annexScreen->menuToLoad =
                 ANNEX_SCREEN_MENU_STATS;
@@ -284,13 +271,13 @@ void MainMenu::initGuiMainPage() {
             "Check out some fun lifetime statistics. "
             "You can also find this in the pause menu.";
     };
-    mainGui.addItem(statsButton, "stats");
+    mainGui.addItemP(statsButton, "stats");
     
     //Discord server button.
     ButtonGuiItem* discordButton =
         new ButtonGuiItem("", game.sysContent.fntAreaName);
     discordButton->forceSquare = true;
-    discordButton->onDraw =
+    discordButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawBitmapInBox(
             game.sysContent.bmpDiscordIcon, draw.center, draw.size * 0.8f,
@@ -304,7 +291,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     discordButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         openWebBrowser(DISCORD_SERVER_URL);
     };
     discordButton->onGetTooltip =
@@ -313,13 +300,13 @@ void MainMenu::initGuiMainPage() {
             "Open the project's Discord server! Discussions! Feedback! "
             "Questions! New content!";
     };
-    mainGui.addItem(discordButton, "discord");
+    mainGui.addItemP(discordButton, "discord");
     
     //GitHub page button.
     ButtonGuiItem* githubButton =
         new ButtonGuiItem("", game.sysContent.fntAreaName);
     githubButton->forceSquare = true;
-    githubButton->onDraw =
+    githubButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawBitmapInBox(
             game.sysContent.bmpGithubIcon, draw.center, draw.size * 0.8f,
@@ -333,19 +320,19 @@ void MainMenu::initGuiMainPage() {
         );
     };
     githubButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         openWebBrowser(GITHUB_PAGE_URL);
     };
     githubButton->onGetTooltip =
     [] () { return "Open the project's development page on GitHub!"; };
-    mainGui.addItem(githubButton, "github");
+    mainGui.addItemP(githubButton, "github");
     
     //Exit button.
     mainGui.backItem =
         new ButtonGuiItem(
         "Exit", game.sysContent.fntAreaName, game.config.guiColors.bad
     );
-    mainGui.backItem->onDraw =
+    mainGui.backItem->onDrawP =
     [this, quitIconLeft] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_QUIT, draw.center, draw.size, quitIconLeft, draw.tint
@@ -361,7 +348,7 @@ void MainMenu::initGuiMainPage() {
         );
     };
     mainGui.backItem->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         saveStatistics();
         game.isGameRunning = false;
     };
@@ -372,7 +359,7 @@ void MainMenu::initGuiMainPage() {
             "Quit Pikifen." :
             "Quit " + game.config.general.name + ".";
     };
-    mainGui.addItem(mainGui.backItem, "exit");
+    mainGui.addItemP(mainGui.backItem, "exit");
     
     //Exit input icon.
     guiCreateBackInputIcon(&mainGui, "exit_input");
@@ -380,12 +367,15 @@ void MainMenu::initGuiMainPage() {
     //Tooltip text.
     TooltipGuiItem* tooltipText =
         new TooltipGuiItem(&mainGui);
-    mainGui.addItem(tooltipText, "tooltip");
+    mainGui.addItemP(tooltipText, "tooltip");
+    
+    //Add custom items and set the coordinates.
+    mainGui.readDataFile(guiFile);
     
     //Finishing touches.
-    mainGui.setFocusedItem(playButton, true);
+    mainGui.setFocusedItemP(playButton, true);
     mainGui.responsive = false;
-    mainGui.hideItems();
+    mainGui.visible = false;
 }
 
 
@@ -408,21 +398,10 @@ void MainMenu::initGuiMakePage() {
     bool particleEditorIconLeft = getIconLeft("particle_editor", "true");
     bool guiEditorIconLeft = getIconLeft("gui_editor", "false");
     
-    //Menu items.
-    makeGui.registerCoords("animation_editor", 27.5, 63, 43, 12);
-    makeGui.registerCoords("area_editor",      72.5, 63, 43, 12);
-    makeGui.registerCoords("gui_editor",         69, 78, 34,  8);
-    makeGui.registerCoords("particle_editor",    31, 78, 34,  8);
-    makeGui.registerCoords("back",                9, 91, 14,  6);
-    makeGui.registerCoords("back_input",          3, 93,  4,  4);
-    makeGui.registerCoords("more",               91, 91, 14,  6);
-    makeGui.registerCoords("tooltip",            50, 96, 96,  4);
-    makeGui.readDataFile(guiFile);
-    
     //Animation editor button.
     ButtonGuiItem* animEdButton =
         new ButtonGuiItem("Animations", game.sysContent.fntAreaName);
-    animEdButton->onDraw =
+    animEdButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_ANIM_EDITOR, draw.center, draw.size, animEditorIconLeft,
@@ -436,19 +415,19 @@ void MainMenu::initGuiMakePage() {
         );
     };
     animEdButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.changeState(game.states.animationEd);
         });
     };
     animEdButton->onGetTooltip =
     [] () { return "Make an animation for any object in the game."; };
-    makeGui.addItem(animEdButton, "animation_editor");
+    makeGui.addItemP(animEdButton, "animation_editor");
     
     //Area editor button.
     ButtonGuiItem* areaEdButton =
         new ButtonGuiItem("Areas", game.sysContent.fntAreaName);
-    areaEdButton->onDraw =
+    areaEdButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_AREA_EDITOR, draw.center, draw.size, areaEditorIconLeft,
@@ -462,19 +441,19 @@ void MainMenu::initGuiMakePage() {
         );
     };
     areaEdButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.changeState(game.states.areaEd);
         });
     };
     areaEdButton->onGetTooltip =
     [] () { return "Make an area to play on."; };
-    makeGui.addItem(areaEdButton, "area_editor");
+    makeGui.addItemP(areaEdButton, "area_editor");
     
     //Particle editor button.
     ButtonGuiItem* partEdButton =
         new ButtonGuiItem("Particles", game.sysContent.fntAreaName);
-    partEdButton->onDraw =
+    partEdButton->onDrawP =
     [ = ](const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_PARTICLE_EDITOR, draw.center, draw.size,
@@ -488,19 +467,19 @@ void MainMenu::initGuiMakePage() {
         );
     };
     partEdButton->onActivate =
-    [](const Point&) {
+    [](float, float) {
         game.fadeMgr.startFade(false, []() {
             game.changeState(game.states.particleEd);
         });
     };
     partEdButton->onGetTooltip =
     []() { return "Make generators that create particles."; };
-    makeGui.addItem(partEdButton, "particle_editor");
+    makeGui.addItemP(partEdButton, "particle_editor");
     
     //GUI editor button.
     ButtonGuiItem* guiEdButton =
         new ButtonGuiItem("GUI", game.sysContent.fntAreaName);
-    guiEdButton->onDraw =
+    guiEdButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_GUI_EDITOR, draw.center, draw.size, guiEditorIconLeft,
@@ -514,14 +493,14 @@ void MainMenu::initGuiMakePage() {
         );
     };
     guiEdButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.changeState(game.states.guiEd);
         });
     };
     guiEdButton->onGetTooltip =
     [] () { return "Change the way menus and the gameplay HUD look."; };
-    makeGui.addItem(guiEdButton, "gui_editor");
+    makeGui.addItemP(guiEdButton, "gui_editor");
     
     //Back button.
     makeGui.backItem =
@@ -529,7 +508,7 @@ void MainMenu::initGuiMakePage() {
         "Back", game.sysContent.fntAreaName, game.config.guiColors.back
     );
     makeGui.backItem->onActivate =
-    [this] (const Point&) {
+    [this] (float, float) {
         transitionGuis(
             makeGui, mainGui, GUI_MANAGER_ANIM_CENTER_TO_RIGHT,
             MAIN_MENU::HUD_MOVE_TIME
@@ -539,7 +518,7 @@ void MainMenu::initGuiMakePage() {
     [] () {
         return "Return to the main page.";
     };
-    makeGui.addItem(makeGui.backItem, "back");
+    makeGui.addItemP(makeGui.backItem, "back");
     
     //Back input icon.
     guiCreateBackInputIcon(&makeGui);
@@ -548,7 +527,7 @@ void MainMenu::initGuiMakePage() {
     ButtonGuiItem* moreButton =
         new ButtonGuiItem("Other...", game.sysContent.fntStandard);
     moreButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.modal.reset();
         game.modal.title = "Content making";
         game.modal.prompt =
@@ -560,7 +539,7 @@ void MainMenu::initGuiMakePage() {
         ModalGuiManager::Button {
             .text = "Open manual",
             .tooltip = "Open the manual in the content making page.",
-            .onActivate = [] (const Point&) {
+            .onActivate = [] (float, float) {
                 openManual("making.html");
             }
         }
@@ -569,7 +548,7 @@ void MainMenu::initGuiMakePage() {
         ModalGuiManager::Button {
             .text = "Open game folder",
             .tooltip = "Open the folder with the game's content.",
-            .onActivate = [] (const Point&) {
+            .onActivate = [] (float, float) {
                 openFileExplorer(FOLDER_PATHS_FROM_ROOT::GAME_DATA);
             }
         }
@@ -582,17 +561,20 @@ void MainMenu::initGuiMakePage() {
         return
             "Information on how to make other content.";
     };
-    makeGui.addItem(moreButton, "more");
+    makeGui.addItemP(moreButton, "more");
     
     //Tooltip text.
     TooltipGuiItem* tooltipText =
         new TooltipGuiItem(&makeGui);
-    makeGui.addItem(tooltipText, "tooltip");
+    makeGui.addItemP(tooltipText, "tooltip");
+    
+    //Add custom items and set the coordinates.
+    makeGui.readDataFile(guiFile);
     
     //Finishing touches.
-    makeGui.setFocusedItem(animEdButton, true);
+    makeGui.setFocusedItemP(animEdButton, true);
     makeGui.responsive = false;
-    makeGui.hideItems();
+    makeGui.visible = false;
 }
 
 
@@ -610,51 +592,13 @@ void MainMenu::initGuiPlayPage() {
         return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def));
     };
     
-    bool simpleAreasIconLeft = getIconLeft("simple_areas", "true");
     bool missionsIconLeft = getIconLeft("missions", "true");
-    
-    //Menu items.
-    playGui.registerCoords("simple",     42, 60, 60, 12.5);
-    playGui.registerCoords("mission",    44, 78, 60, 12.5);
-    playGui.registerCoords("back",        9, 91, 14,    6);
-    playGui.registerCoords("back_input",  3, 93,  4,    4);
-    playGui.registerCoords("tooltip",    50, 96, 96,    4);
-    playGui.readDataFile(guiFile);
-    
-    //Play a simple area button.
-    ButtonGuiItem* simpleButton =
-        new ButtonGuiItem("Simple areas", game.sysContent.fntAreaName);
-    simpleButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_SIMPLE_AREAS, draw.center, draw.size, simpleAreasIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            simpleButton->text, simpleButton->font,
-            simpleButton->color, simpleButton->focused,
-            simpleButton->getJuiceValue(), draw.tint
-        );
-    };
-    simpleButton->onActivate =
-    [] (const Point&) {
-        game.fadeMgr.startFade(false, [] () {
-            game.states.annexScreen->areaMenuAreaType =
-                AREA_TYPE_SIMPLE;
-            game.states.annexScreen->menuToLoad =
-                ANNEX_SCREEN_MENU_AREA_SELECTION;
-            game.changeState(game.states.annexScreen);
-        });
-    };
-    simpleButton->onGetTooltip =
-    [] () { return "Pick a simple area with no goal, and start playing!"; };
-    playGui.addItem(simpleButton, "simple");
+    bool simpleAreasIconLeft = getIconLeft("simple_areas", "true");
     
     //Play a mission area button.
     ButtonGuiItem* missionButton =
         new ButtonGuiItem("Missions", game.sysContent.fntAreaName);
-    missionButton->onDraw =
+    missionButton->onDrawP =
     [ = ] (const DrawInfo & draw) {
         drawMenuButtonIcon(
             MENU_ICON_MISSIONS, draw.center, draw.size, missionsIconLeft,
@@ -668,7 +612,7 @@ void MainMenu::initGuiPlayPage() {
         );
     };
     missionButton->onActivate =
-    [] (const Point&) {
+    [] (float, float) {
         game.fadeMgr.startFade(false, [] () {
             game.states.annexScreen->areaMenuAreaType =
                 AREA_TYPE_MISSION;
@@ -683,7 +627,37 @@ void MainMenu::initGuiPlayPage() {
             "Pick a mission area with goals and limitations, "
             "and start playing!";
     };
-    playGui.addItem(missionButton, "mission");
+    playGui.addItemP(missionButton, "mission");
+    
+    //Play a simple area button.
+    ButtonGuiItem* simpleButton =
+        new ButtonGuiItem("Exploration", game.sysContent.fntAreaName);
+    simpleButton->onDrawP =
+    [ = ] (const DrawInfo & draw) {
+        drawMenuButtonIcon(
+            MENU_ICON_SIMPLE_AREAS, draw.center, draw.size, simpleAreasIconLeft,
+            draw.tint
+        );
+        drawButton(
+            draw.center, draw.size,
+            simpleButton->text, simpleButton->font,
+            simpleButton->color, simpleButton->focused,
+            simpleButton->getJuiceValue(), draw.tint
+        );
+    };
+    simpleButton->onActivate =
+    [] (float, float) {
+        game.fadeMgr.startFade(false, [] () {
+            game.states.annexScreen->areaMenuAreaType =
+                AREA_TYPE_SIMPLE;
+            game.states.annexScreen->menuToLoad =
+                ANNEX_SCREEN_MENU_AREA_SELECTION;
+            game.changeState(game.states.annexScreen);
+        });
+    };
+    simpleButton->onGetTooltip =
+    [] () { return "Pick a simple area with no goal, and start playing!"; };
+    playGui.addItemP(simpleButton, "simple");
     
     //Back button.
     playGui.backItem =
@@ -691,7 +665,7 @@ void MainMenu::initGuiPlayPage() {
         "Back", game.sysContent.fntAreaName, game.config.guiColors.back
     );
     playGui.backItem->onActivate =
-    [this] (const Point&) {
+    [this] (float, float) {
         transitionGuis(
             playGui, mainGui, GUI_MANAGER_ANIM_CENTER_TO_LEFT,
             MAIN_MENU::HUD_MOVE_TIME
@@ -701,7 +675,7 @@ void MainMenu::initGuiPlayPage() {
     [] () {
         return "Return to the main page.";
     };
-    playGui.addItem(playGui.backItem, "back");
+    playGui.addItemP(playGui.backItem, "back");
     
     //Back input icon.
     guiCreateBackInputIcon(&playGui);
@@ -709,12 +683,15 @@ void MainMenu::initGuiPlayPage() {
     //Tooltip text.
     TooltipGuiItem* tooltipText =
         new TooltipGuiItem(&playGui);
-    playGui.addItem(tooltipText, "tooltip");
+    playGui.addItemP(tooltipText, "tooltip");
+    
+    //Add custom items and set the coordinates.
+    playGui.readDataFile(guiFile);
     
     //Finishing touches.
-    playGui.setFocusedItem(simpleButton, true);
+    playGui.setFocusedItemP(missionButton, true);
     playGui.responsive = false;
-    playGui.hideItems();
+    playGui.visible = false;
 }
 
 
@@ -729,15 +706,15 @@ void MainMenu::load() {
     switch(pageToLoad) {
     case MAIN_MENU_PAGE_MAIN: {
         mainGui.responsive = true;
-        mainGui.showItems();
+        mainGui.visible = true;
         break;
     } case MAIN_MENU_PAGE_PLAY: {
         playGui.responsive = true;
-        playGui.showItems();
+        playGui.visible = true;
         break;
     } case MAIN_MENU_PAGE_MAKE: {
         makeGui.responsive = true;
-        makeGui.showItems();
+        makeGui.visible = true;
         break;
     }
     }
@@ -874,11 +851,13 @@ void TitleScreen::doLogic() {
     }
     
     if(!game.fadeMgr.isFading()) {
-        forIdx(a, game.controls.actionQueue) {
+        game.controls.resetActionQueueIterator();
+        Inpution::Action action;
+        while(game.controls.getNextAction(&action)) {
             bool handled =
-                mainMenu.handlePlayerAction(game.controls.actionQueue[a]);
+                mainMenu.handlePlayerAction(action);
             if(!handled) {
-                game.controls.reinsertAction(game.controls.actionQueue[a]);
+                game.controls.reinsertAction(action);
             }
         }
     }
@@ -1006,23 +985,30 @@ string TitleScreen::getName() const {
 
 
 /**
- * @brief Handles Allegro events.
+ * @brief Handles an Allegro event related to user input.
  *
  * @param ev Event to handle.
  */
-void TitleScreen::handleAllegroEvent(ALLEGRO_EVENT& ev) {
-    if(isAllegroEventUserInput(ev)) {
-        if(guiFadeTimer > 0.0f) {
-            guiFadeTimer = 0.0f;
-            mainMenu.startFadingIn();
-            game.mouseCursor.purposely0Alpha = false;
-        }
-        mainMenu.speedUpFadeIn();
+void TitleScreen::handleAllegroInputEvent(ALLEGRO_EVENT& ev) {
+    if(guiFadeTimer > 0.0f) {
+        guiFadeTimer = 0.0f;
+        mainMenu.startFadingIn();
+        game.mouseCursor.purposely0Alpha = false;
     }
+    mainMenu.speedUpFadeIn();
     
     if(game.fadeMgr.isFading()) return;
     
-    mainMenu.handleAllegroEvent(ev);
+    mainMenu.handleAllegroInputEvent(ev);
+}
+
+
+/**
+ * @brief Handles an Allegro event not related to user input.
+ *
+ * @param ev Event to handle.
+ */
+void TitleScreen::handleAllegroOtherEvent(ALLEGRO_EVENT& ev) {
 }
 
 
@@ -1095,7 +1081,7 @@ void TitleScreen::load() {
             if(row[c] == '.') continue;
             if(!isInMap(wordmarkTypeBitmaps, row[c])) {
                 mapOk = false;
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "Title screen Pikmin logo map has an unknown character \"" +
                     string(1, row[c]) + "\" on row " + i2s(r + 1) +

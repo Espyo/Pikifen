@@ -45,25 +45,6 @@ using std::vector;
 #pragma region Constants
 
 
-namespace CONSOLE {
-extern const ALLEGRO_COLOR COLOR_BG;
-extern const ALLEGRO_COLOR COLOR_DECOR_DARK;
-extern const ALLEGRO_COLOR COLOR_DECOR_LIGHT;
-extern const ALLEGRO_COLOR COLOR_ERROR;
-extern const ALLEGRO_COLOR COLOR_MAIN;
-extern const ALLEGRO_COLOR COLOR_MUTED;
-extern const ALLEGRO_COLOR COLOR_WARNING;
-extern const float INPUT_SIZE;
-extern const int LINE_PADDING;
-extern const size_t OUTPUT_INDENT;
-extern const size_t OUTPUT_MAX_CHARS_PER_LINE;
-extern const size_t OUTPUT_MAX_SIZE;
-extern const size_t OUTPUT_MAX_VISIBLE_LINES;
-extern const int PADDING;
-extern const float VISIBILITY_CHANGE_SPEED;
-}
-
-
 namespace CUTSCENE_MSG_BOX {
 extern const float ADVANCE_BUTTON_FADE_SPEED;
 extern const float BUTTON_OFFSET_MULT;
@@ -262,7 +243,9 @@ enum STRING_TOKEN {
  * @brief Info about the game camera. Where it is, where it wants
  * to go, etc.
  */
-struct Camera {
+class Camera {
+
+public:
 
     //--- Public members ---
     
@@ -308,7 +291,9 @@ struct Camera {
  * @brief A segment of the game window that shows a view into the game world.
  * For instance, regular gameplay, the radar, the area editor's canvas, etc.
  */
-struct Viewport {
+class Viewport {
+
+public:
 
     //--- Public members ---
     
@@ -353,7 +338,9 @@ struct Viewport {
  * @brief Info about a parameter that a command-like thing
  * can receive.
  */
-struct CommandParam {
+class CommandParam {
+
+public:
 
     //--- Public members ---
     
@@ -395,171 +382,20 @@ struct CommandParam {
 
 
 /**
- * @brief Represents the interactive terminal portion of the maker toolkit
- * console. Users can use this to write commands and see previous outputs.
- */
-struct MakerConsoleTerminal {
-
-    //--- Public function declarations ---
-    
-    void clear();
-    int draw(int y) const;
-    void tick(float deltaT);
-    void write(LOG_LEVEL level, const string& text);
-    void open(bool instant = false);
-    void close(bool instant = false);
-    void toggle(bool instant = false);
-    OPEN_CLOSE_STATE getVisibilityState() const;
-    
-    
-    private:
-    
-    //--- Private members ---
-    
-    //Visibility state.
-    OPEN_CLOSE_STATE visibilityState = OPEN_CLOSE_STATE_CLOSED;
-    
-    //How much of it is visible [0 - 1].
-    //Used when scrolling it in and out of view.
-    float visibility = 0.0f;
-    
-    //Text that had been written out, in chronological order.
-    vector<string> output;
-    
-    //Timestamp for each output line.
-    vector<float> outputTimestamps;
-    
-    //Log level of each output line.
-    vector<LOG_LEVEL> outputLevels;
-    
-    //Currently written input text.
-    string input;
-    
-};
-
-
-/**
- * @brief Represents a small window at the top of the screen that shows
- * any important warnings, errors, or other outputs, informing the user
- * to open the terminal for more information.
- */
-struct MakerConsoleNotifier {
-
-    //--- Public function declarations ---
-    
-    void clear();
-    int draw(int y) const;
-    void tick(float deltaT);
-    void write(LOG_LEVEL level, const string& text, float duration);
-    void open(bool instant = false);
-    void close(bool instant = false);
-    
-    
-    private:
-    
-    //--- Private members ---
-    
-    //Visibility state.
-    OPEN_CLOSE_STATE visibilityState = OPEN_CLOSE_STATE_CLOSED;
-    
-    //How much of it is visible [0 - 1].
-    //Used when fading it in and out of view.
-    float visibility = 0.0f;
-    
-    //Text that is currently being shown.
-    string text;
-    
-    //Log level of the current text.
-    LOG_LEVEL level = LOG_LEVEL_INFO;
-    
-    //How long until the notifier is closed automatically.
-    float timeLeft = 0.0f;
-    
-};
-
-
-/**
- * @brief Represents the interactive console that shows up at the top of
- * the screen, allowing makers to debug their content.
- */
-struct MakerConsole {
-
-    //--- Public function declarations ---
-    
-    void clear();
-    int draw(int y) const;
-    void tick(float deltaT);
-    void write(
-        LOG_LEVEL level, const string& text,
-        float notificationDuration = 10.0f
-    );
-    void openTerminal(bool instant = false);
-    void closeTerminal(bool instant = false);
-    void toggleTerminal(bool instant = false);
-    
-    
-    private:
-    
-    //--- Private members ---
-    
-    //The terminal.
-    MakerConsoleTerminal terminal;
-    
-    //The notifier.
-    MakerConsoleNotifier notifier;
-    
-};
-
-
-/**
- * @brief Represents the non-interactive display that shows up at the top of
- * the screen, allowing makers to debug their content.
- */
-struct MakerDisplay {
-
-    //--- Public function declarations ---
-    
-    void clear();
-    int draw(int y) const;
-    void tick(float deltaT);
-    void write(const string& text, float duration = 0.1f);
-    void open(bool instant = false);
-    void close(bool instant = false);
-    
-    
-    private:
-    
-    //--- Private members ---
-    
-    //Visibility state.
-    OPEN_CLOSE_STATE visibilityState = OPEN_CLOSE_STATE_CLOSED;
-    
-    //How much of it is visible [0 - 1].
-    //Used when fading it in and out of view.
-    float visibility = 0.0f;
-    
-    //Text that is currently being shown.
-    string text;
-    
-    //How long until the display is closed automatically.
-    float timeLeft = 0.0f;
-    
-};
-
-
-/**
  * @brief Manages any important log messages that occur with the engine's
  * content or logic.
  */
-struct LogManager {
+class LogManager {
+
+public:
 
     //--- Public function declarations ---
     
-    void report(
+    void write(
         LOG_LEVEL level, const string& text,
         const string& filePath, size_t fileLineNr
     );
-    void report(
+    void write(
         LOG_LEVEL level, const string& text,
         const DataNode* dataNode = nullptr
     );
@@ -598,7 +434,9 @@ struct LogManager {
 /**
  * @brief Info about a token in a string.
  */
-struct StringToken {
+class StringToken {
+
+public:
 
     //--- Public members ---
     
@@ -617,7 +455,9 @@ struct StringToken {
 /**
  * @brief Info about the operative system's mouse cursor.
  */
-struct MouseCursor {
+class MouseCursor {
+
+public:
 
     //--- Public members ---
     
@@ -662,13 +502,15 @@ struct MouseCursor {
 
 
 
-struct Player;
+class Player;
 
 
 /**
  * @brief Represents a possible inventory item.
  */
-struct InventoryItem {
+class InventoryItem {
+
+public:
 
     //--- Public members ---
     
@@ -698,14 +540,16 @@ struct InventoryItem {
  * @brief Holds all of the possible inventory items; their names, icons,
  * what they do when used, etc.
  */
-struct InventoryItemDatabase {
+class InventoryItemDatabase {
+
+public:
 
     //--- Public function declarations ---
     
     void init();
     void clear();
     size_t getAmount() const;
-    InventoryItem* getByIndex(size_t index);
+    InventoryItem* getByIdx(size_t idx);
     InventoryItem* getByIName(const string& iName);
     
     
@@ -722,7 +566,9 @@ struct InventoryItemDatabase {
 /**
  * @brief Manages random number generation.
  */
-struct RngManager {
+class RngManager {
+
+public:
 
     //--- Public members ---
     
@@ -752,7 +598,9 @@ struct RngManager {
  * writing them in data files much easier.
  * On the get functions, specify the name of the child and the variable.
  */
-struct GetterWriter {
+class GetterWriter {
+
+public:
 
     //--- Public members ---
     
@@ -834,7 +682,9 @@ struct GetterWriter {
  * On the set functions, specify the name of the child and the variable.
  * If the child is empty, the variable will not be set.
  */
-struct ReaderSetter {
+class ReaderSetter {
+
+public:
 
     //--- Public members ---
     
@@ -908,7 +758,9 @@ struct ReaderSetter {
 /**
  * @brief Manages a collection of script vars and their values.
  */
-struct ScriptVarManager {
+class ScriptVarManager {
+
+public:
 
     //--- Public functions ---
     
@@ -951,7 +803,9 @@ struct ScriptVarManager {
 /**
  * @brief List of content that is needed system-wide.
  */
-struct SystemContentList {
+class SystemContentList {
+
+public:
 
     //--- Public members ---
     
@@ -1260,7 +1114,9 @@ struct SystemContentList {
 /**
  * @brief List of internal names of content that is needed by the system.
  */
-struct SystemContentNames {
+class SystemContentNames {
+
+public:
 
     //--- Public members ---
     
@@ -1647,7 +1503,9 @@ struct SystemContentNames {
 /**
  * @brief Manages fade ins/outs for transitions.
  */
-struct FadeManager {
+class FadeManager {
+
+public:
 
     public:
     
@@ -1688,7 +1546,9 @@ struct FadeManager {
 /**
  * @brief Manages system notifications, drawing them, queuing them, etc.
  */
-struct SystemNotificationManager {
+class SystemNotificationManager {
+
+public:
 
     //--- Public function declarations ---
     
@@ -1717,6 +1577,8 @@ struct SystemNotificationManager {
     
     //Represents a notification.
     struct Notification {
+    
+    public:
     
         //--- Public members ---
         
@@ -1748,9 +1610,9 @@ struct SystemNotificationManager {
  * @brief Information about any sort of GUI text input field,
  * with support for Allegro events.
  */
-struct TextInput {
+class TextInput {
 
-    public:
+public:
     
     //--- Public members ---
     
@@ -1763,7 +1625,9 @@ struct TextInput {
     void reset();
     string getString() const;
     size_t getCaretPos() const;
-    bool handleAllegroEvent(const ALLEGRO_EVENT& ev);
+    bool handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
+    void setCaretPos(size_t newPos);
+    void setString(const string& newString, bool caretAtEnd = false);
     
     
     private:
@@ -1785,9 +1649,9 @@ struct TextInput {
  * leader, telling the player what button to press to do something,
  * like plucking.
  */
-struct LeaderPrompt {
+class LeaderPrompt {
 
-    public:
+public:
     
     //--- Public function declarations ---
     
@@ -1828,7 +1692,9 @@ struct LeaderPrompt {
  * @brief Info on how a bitmap should be drawn, in regards to
  * translation, rotation, coloring, etc.
  */
-struct BitmapEffect {
+class BitmapEffect {
+
+public:
 
     //--- Public members ---
     
@@ -1860,9 +1726,9 @@ enum PERF_MON_STATE {
  * @brief Info about how long certain things took. Useful for makers
  * to monitor performance with.
  */
-struct PerformanceMonitor {
+class PerformanceMonitor {
 
-    public:
+public:
     
     //--- Public function declarations ---
     
@@ -1885,7 +1751,7 @@ struct PerformanceMonitor {
      */
     struct Page {
     
-        public:
+    public:
         
         //--- Public members ---
         
@@ -1952,16 +1818,16 @@ struct PerformanceMonitor {
 };
 
 
-struct SubgroupTypeManager;
+class SubgroupTypeManager;
 
 
 /**
  * @brief Represents a leader subgroup type;
  * a Red Pikmin, a Yellow Pikmin, a leader, etc.
  */
-struct SubgroupType {
+class SubgroupType {
 
-    public:
+public:
     
     //--- Public function declarations ---
     
@@ -1989,9 +1855,9 @@ private:
 /**
  * @brief Manages what types of subgroups exist.
  */
-struct SubgroupTypeManager {
+class SubgroupTypeManager {
 
-    public:
+public:
     
     //--- Public function declarations ---
     
@@ -2022,7 +1888,9 @@ struct SubgroupTypeManager {
 /**
  * @brief Info about the engine's lifetime statistics.
  */
-struct Statistics {
+class Statistics {
+
+public:
 
     //--- Public members ---
     
@@ -2086,7 +1954,9 @@ struct Statistics {
 /**
  * @brief Cached information about how an edge should draw its offset effects.
  */
-struct EdgeOffsetCache {
+class EdgeOffsetCache {
+
+public:
 
     //--- Public members ---
     
@@ -2094,7 +1964,7 @@ struct EdgeOffsetCache {
     float lengths[2] = {0.0f, 0.0f};
     
     //Angle of the effect's "rectangle", per end vertex.
-    float angles[2] = {0.0f, 0.0f};
+    Angle angles[2] = {0.0f, 0.0f};
     
     //Color of the effect, per end vertex.
     ALLEGRO_COLOR colors[2] = {COLOR_EMPTY, COLOR_EMPTY};
@@ -2103,7 +1973,7 @@ struct EdgeOffsetCache {
     float elbowLengths[2] = {0.0f, 0.0f};
     
     //Angle of the effect's "elbow", per end vertex.
-    float elbowAngles[2] = {0.0f, 0.0f};
+    Angle elbowAngles[2] = {0.0f, 0.0f};
     
     //Index of the vertex that should be processed first.
     unsigned char firstEndVertexIdx = 0;
@@ -2114,7 +1984,9 @@ struct EdgeOffsetCache {
 /**
  * @brief Info about the current whistle usage.
  */
-struct Whistle {
+class Whistle {
+
+public:
 
     //--- Public members ---
     
@@ -2320,6 +2192,8 @@ protected:
      * @brief Info about an asset.
      */
     struct AssetUse {
+
+    public:
     
         //--- Public members ---
         

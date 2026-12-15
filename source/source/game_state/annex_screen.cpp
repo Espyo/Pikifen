@@ -40,9 +40,11 @@ void AnnexScreen::doDrawing() {
  */
 void AnnexScreen::doLogic() {
     if(!game.fadeMgr.isFading()) {
-        forIdx(a, game.controls.actionQueue) {
+        game.controls.resetActionQueueIterator();
+        Inpution::Action action;
+        while(game.controls.getNextAction(&action)) {
             if(curMenu) {
-                curMenu->handlePlayerAction(game.controls.actionQueue[a]);
+                curMenu->handlePlayerAction(action);
             }
         }
     }
@@ -72,14 +74,23 @@ string AnnexScreen::getName() const {
 
 
 /**
- * @brief Handles Allegro events.
+ * @brief Handles an Allegro event related to user input.
  *
  * @param ev Event to handle.
  */
-void AnnexScreen::handleAllegroEvent(ALLEGRO_EVENT& ev) {
+void AnnexScreen::handleAllegroInputEvent(ALLEGRO_EVENT& ev) {
     if(game.fadeMgr.isFading()) return;
     
-    if(curMenu) curMenu->handleAllegroEvent(ev);
+    if(curMenu) curMenu->handleAllegroInputEvent(ev);
+}
+
+
+/**
+ * @brief Handles an Allegro event not related to user input.
+ *
+ * @param ev Event to handle.
+ */
+void AnnexScreen::handleAllegroOtherEvent(ALLEGRO_EVENT& ev) {
 }
 
 

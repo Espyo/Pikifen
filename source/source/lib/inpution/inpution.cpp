@@ -15,73 +15,126 @@
 namespace Inpution {
 
 
+//Used in Manager::actionIgnoringFrames to signify actions should be ignored
+//forever until changed manually.
+const size_t ACTION_IGNORING_FOREVER = UINT32_MAX;
+
+//Used when a player number filter is needed to signify that the function can
+//match with any player number.
+const int PLAYER_FILTER_ANY = -1;
+
+
 /**
- * @brief Returns whether two input sources are the same.
+ * @brief Returns whether the action queue contains an action of the given
+ * action type.
  *
- * @param s2 The other input source.
- * @return Whether they are the same.
+ * @param actionTypeId Action type to check.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ * @return Whether it contains.
  */
-bool InputSource::operator==(const InputSource& s2) const {
-    return
-        type == s2.type &&
-        deviceNr == s2.deviceNr &&
-        buttonNr == s2.buttonNr &&
-        stickNr == s2.stickNr &&
-        axisNr == s2.axisNr;
+bool Manager::actionQueueContains(
+    ActionTypeId actionTypeId, int playerNrFilter
+) const {
+    const bool mustFilterPlayer = playerNrFilter != PLAYER_FILTER_ANY;
+    for(size_t a = 0; a < actionQueue.size(); a++) {
+        const Action& action = actionQueue[a];
+        if(action.actionTypeId != actionTypeId) continue;
+        if(mustFilterPlayer && action.playerNr != playerNrFilter) continue;
+        return true;
+    }
+    return false;
 }
 
 
 /**
- * @brief Returns which input source should come first when sorting.
+ * @brief Returns the next action in this frame's action queue,
+ * given the current iterator. If your game uses
+ * Manager::removeInActionQueueSharingSource, you should iterate through
+ * the action queue this way.
+ * See also Manager::resetActionQueueIterator.
  *
- * @param s2 The other input source.
- * @return Whether the current should come before s2.
+ * @param outAction If there is any, the next action is returned here.
+ * @return Whether there is any next action.
  */
-bool InputSource::operator<(const InputSource& s2) const {
-    if(type != s2.type) {
-        return type < s2.type;
-    }
-    
-    if(deviceNr != s2.deviceNr) {
-        return deviceNr < s2.deviceNr;
-    }
-    
-    if(buttonNr != s2.buttonNr) {
-        return buttonNr < s2.buttonNr;
-    }
-    
-    if(stickNr != s2.stickNr) {
-        return stickNr < s2.stickNr;
-    }
-    
-    return axisNr < s2.axisNr;
-    
-}
-
-
-/**
- * @brief Returns whether a bind's requirement modifiers are being met.
- *
- * @param bind Bind to use.
- * @return Whether they are met.
- */
-bool Manager::areBindRequirementsMet(const Bind& bind) const {
-    if(!bind.requireModifiers) return true;
-    
-    for(const auto& m : modifiers) {
-        bool modIsDown =
-            getInputSourceValue(m.second) >= options.digitalThreshold;
-        bool needsDown =
-            std::find(
-                bind.modifiers.begin(),
-                bind.modifiers.end(),
-                m.first
-            ) != bind.modifiers.end();
-            
-        if(needsDown != modIsDown) return false;
-    }
-    
+bool Manager::getNextActionInQueue(Action* outAction) {
+    if(actionQueue.empty()) return false;
+    if(actionQueueIterator >= actionQueue.size()) return false;
+    *outAction = actionQueue[actionQueueIterator];
+    actionQueueIterator++;
     return true;
+}
+
+
+/**
+ * @brief Resets the action queue iterator used in
+ * Manager::getNextActionInQueue.
+ */
+void Manager::resetActionQueueIterator() {
+    actionQueueIterator = 0;
+}
+
+
+/**
+ * @brief Removes actions in the action queue that share an input source
+ * with the given action type ID. Useful, for instance, when you process a
+ * "menu ok" action and don't want the upcoming "jump" action to trigger when
+ * the game unpauses later in the frame, all because those two actions
+ * share an input.
+ * Careful when iterating through the action queue manually,
+ * since your iterator may be wrong after this operation.
+ * Consider using Manager::getNextActionInQueue instead.
+ *
+ * @param actionTypeId The action type ID.
+ * @return How many actions were removed.
+ */
+size_t Manager::removeInActionQueueSharingSource(ActionTypeId actionTypeId) {
+    size_t removals = 0;
+    
+    for(size_t a = 0; a < actionQueue.size();) {
+        vector<ActionTypeId> comparison =
+        { actionQueue[a].actionTypeId, actionTypeId };
+        
+        if(actionTypesShareInputSource(comparison)) {
+            actionQueue.erase(actionQueue.begin() + a);
+            if(actionQueueIterator <= a) actionQueueIterator--;
+            removals++;
+        } else {
+            a++;
+        }
+    }
+    
+    return removals;
+}
+
+
+/**
+ * @brief Returns whether the given action types have any binds where any of
+ * them end up sharing an input source with another one.
+ *
+ * @param actionTypes List of action types to check.
+ * @return Whether there's any sharing.
+ */
+bool Manager::actionTypesShareInputSource(
+    const vector<ActionTypeId> actionTypes
+) const {
+    set<InputSource> sourcesUsed;
+    const vector<Bind>& allBinds = translator.binds;
+    for(size_t b = 0; b < allBinds.size(); b++) {
+        if(
+            std::find(
+                actionTypes.begin(), actionTypes.end(),
+                allBinds[b].actionTypeId
+            ) != actionTypes.end()
+        ) {
+            continue;
+        }
+        if(sourcesUsed.find(allBinds[b].inputSource) != sourcesUsed.end()) {
+            return true;
+        }
+        sourcesUsed.insert(allBinds[b].inputSource);
+    }
+    return false;
 }
 
 
@@ -117,26 +170,6 @@ float Manager::convertActionValue(
 
 
 /**
- * @brief Returns a list of action types that get triggered by the given input.
- *
- * @param input The input.
- * @return The action types.
- */
-vector<ActionTypeId> Manager::getActionTypesFromInput(const Input& input) {
-    vector<ActionTypeId> actionTypes;
-    
-    for(size_t b = 0; b < binds.size(); b++) {
-        const Bind& bind = binds[b];
-        if(!(bind.inputSource == input.source)) continue;
-        if(!areBindRequirementsMet(bind)) continue;
-        actionTypes.push_back(bind.actionTypeId);
-    }
-    
-    return actionTypes;
-}
-
-
-/**
  * @brief Returns the current value of an input source.
  * Ignored input sources return 0.
  *
@@ -146,78 +179,68 @@ vector<ActionTypeId> Manager::getActionTypesFromInput(const Input& input) {
 float Manager::getInputSourceValue(
     const Inpution::InputSource& source
 ) const {
-    const auto it = inputSourceValues.find(source);
-    if(it == inputSourceValues.end()) return 0.0f;
     for(size_t i = 0; i < ignoredInputSources.size(); i++) {
         if(ignoredInputSources[i].source == source) {
             //It's currently ignored.
             return 0.0f;
         }
     }
-    return it->second;
+    return hardware.getInputSourceValue(source);
 }
 
 
 /**
- * @brief Returns the current value of a given action type.
+ * @brief Returns a list of all known player numbers, by checking the
+ * registered binds.
+ *
+ * @return The list.
+ */
+set<int> Manager::getKnownPlayerNumbers() const {
+    set<int> playerNumbers;
+    for(size_t b = 0; b < translator.binds.size(); b++) {
+        playerNumbers.insert(translator.binds[b].playerNr);
+    }
+    return playerNumbers;
+}
+
+
+/**
+ * @brief Returns which modifier action types are currently held down.
+ *
+ * @return The modifiers.
+ */
+vector<ActionTypeId> Manager::getModifiersHeld() const {
+    vector<ActionTypeId> result;
+    
+    for(const auto& m : translator.modifiers) {
+        if(getInputSourceValue(m.second) >= options.digitalThreshold) {
+            result.push_back(m.first);
+        }
+    }
+    
+    return result;
+}
+
+
+/**
+ * @brief Returns the current value of a given action type, for a given player.
  *
  * @param actionTypeId ID of the action type.
+ * @param playerNr The player number.
  * @return The value, or 0 on failure.
  */
-float Manager::getValue(ActionTypeId actionTypeId) const {
+float Manager::getValue(ActionTypeId actionTypeId, int playerNr) const {
     float highestValue = 0.0f;
-    for(const auto& bind : binds) {
+    for(const auto& bind : translator.binds) {
         if(bind.actionTypeId != actionTypeId) continue;
-        if(!areBindRequirementsMet(bind)) continue;
+        if(bind.playerNr != playerNr) continue;
+        if(!translator.areBindRequirementsMet(bind, getModifiersHeld())) {
+            continue;
+        }
         float value = getInputSourceValue(bind.inputSource);
         highestValue = std::max(highestValue, value);
     }
     return convertActionValue(actionTypeId, highestValue);
-}
-
-
-/**
- * @brief Handles a final clean input.
- *
- * @param input Input to process.
- * @param forceDirectEvent If true, the actions bound to this input will
- * forcefully be added to the queue of actions directly.
- * If false, use the action type's discretion.
- */
-void Manager::handleCleanInput(
-    const Input& input, bool forceDirectEvent
-) {
-    if(!forceDirectEvent) {
-        inputSourceValues[input.source] = input.value;
-        
-        if(processInputIgnoring(input)) {
-            //We have to ignore this one.
-            return;
-        }
-    }
-    
-    //Find what game action types are bound to this input.
-    vector<ActionTypeId> actionTypesIds = getActionTypesFromInput(input);
-    
-    for(size_t a = 0; a < actionTypesIds.size(); a++) {
-        const ActionType& actionType = actionTypes[actionTypesIds[a]];
-        bool mustAddDirectly =
-            forceDirectEvent ||
-            actionType.directEvents ||
-            actionType.valueType == ACTION_VALUE_TYPE_1_ONLY;
-            
-        if(mustAddDirectly) {
-            //Add it to the action queue directly.
-            Action newAction;
-            newAction.actionTypeId = actionTypesIds[a];
-            newAction.value =
-                convertActionValue(actionTypesIds[a], input.value);
-            newAction.flags |= ACTION_FLAG_DIRECT;
-            newAction.reinsertionLifetime =
-                actionTypes[actionTypesIds[a]].reinsertionTTL;
-            actionQueue.push_back(newAction);
-        }
-    }
 }
 
 
@@ -228,61 +251,52 @@ void Manager::handleCleanInput(
  * @return Whether it succeeded.
  */
 bool Manager::handleInput(const Input& input) {
-    if(
-        input.source.type == INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS ||
-        input.source.type == INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG
-    ) {
-        //We need to process imaginary tilts in the opposite direction.
-        //If a player goes from tilting left to tilting right very quickly
-        //in one frame, the "walking right" action will work fine but the
-        //"walking left" action may never receive a zero value.
-        //So we should inject the zero manually with an extra input.
-        handleCleanInput(input, false);
-        Input zeroInput = input;
-        zeroInput.source.type =
-            input.source.type ==
-            INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS ?
-            INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG :
-            INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS;
-        zeroInput.value = 0.0f;
-        handleCleanInput(zeroInput, false);
+    vector<Input> simpleInputs = hardware.handleInputAndSimplify(input);
+    
+    for(size_t i = 0; i < simpleInputs.size(); i++) {
+        Input& simpleInput = simpleInputs[i];
         
-    } else if(
-        input.source.type == INPUT_SOURCE_TYPE_CONTROLLER_ANALOG_BUTTON
-    ) {
-        //Game controller analog buttons have a value ranging from -1 to 1.
-        //Let's normalize it.
-        Input normalizedInput = input;
-        normalizedInput.value = (input.value + 1.0f) / 2.0f;
-        handleCleanInput(normalizedInput, false);
-        
-    } else if(
-        input.source.type == INPUT_SOURCE_TYPE_MOUSE_WHEEL_UP ||
-        input.source.type == INPUT_SOURCE_TYPE_MOUSE_WHEEL_DOWN
-    ) {
-        //Mouse wheel inputs can have values over 1 to indicate the wheel
-        //spun a lot. We should process each one as an individual input.
-        //Plus, because mouse wheels have no physical state, the player
-        //has no way of changing the value of a player action back to 0
-        //using the mouse wheel. So whatever player actions we decide here
-        //have to be added to this frame's action queue directly.
-        for(unsigned int i = 0; i < input.value; i++) {
-            Input singleInput = input;
-            singleInput.value = 1.0f;
-            handleCleanInput(singleInput, true);
+        bool forceDirectEvent =
+            HardwareManager::isInputSourceTypeStateless(
+                simpleInput.source.type
+            );
+            
+        if(!forceDirectEvent) {
+            if(processInputIgnoring(simpleInput)) {
+                //We have to ignore this one.
+                return true;
+            }
         }
         
-    } else if(
-        input.source.type == INPUT_SOURCE_TYPE_KEYBOARD_CHAR
-    ) {
-        //Written characters are stateless. For instance, the user can insert
-        //the a-with-a-tilde character, but can't "release" that character.
-        handleCleanInput(input, true);
-        
-    } else {
-        //Regular input.
-        handleCleanInput(input, false);
-        
+        //Find what game actions result from this input.
+        vector<BasicAction> actions =
+            translator.getActionsFromInput(simpleInput, getModifiersHeld());
+            
+        for(size_t a = 0; a < actions.size(); a++) {
+            const ActionType& actionType = actionTypes[actions[a].actionTypeId];
+            bool mustAddDirectly =
+                forceDirectEvent ||
+                actionType.directEvents ||
+                actionType.valueType == ACTION_VALUE_TYPE_1_ONLY;
+                
+            if(mustAddDirectly) {
+                //Add it to the action queue directly.
+                Action newAction;
+                newAction.actionTypeId = actions[a].actionTypeId;
+                newAction.value =
+                    convertActionValue(
+                        actions[a].actionTypeId, simpleInput.value
+                    );
+                newAction.playerNr = actions[a].playerNr;
+                newAction.flags |= ACTION_FLAG_DIRECT;
+                newAction.reinsertionLifetime =
+                    actionTypes[actions[a].actionTypeId].reinsertionTTL;
+                nextActionQueue.push_back(newAction);
+                newAction.gameStateName = curGameStateName;
+            } else {
+                //We'll read what happened later in Manager::newFrame.
+            }
+        }
     }
     
     return true;
@@ -290,63 +304,82 @@ bool Manager::handleInput(const Input& input) {
 
 
 /**
- * @brief Returns the actions that occurred during the last frame of
- * gameplay, and begins a new frame.
+ * @brief Begins a new frame, and stores the actions that need to be
+ * processed this frame into Manager::actionQueue.
  *
  * @param deltaT How much time has passed since the last frame.
- * @return The actions.
  */
-vector<Action> Manager::newFrame(float deltaT) {
+void Manager::newFrame(float deltaT) {
     lastDeltaT = deltaT;
     auto& curGameState = gameStates[curGameStateName];
+    set<int> playerNumbers = getKnownPlayerNumbers();
     
     //Get the current value of each action type.
     for(auto& a : actionTypes) {
         GameState& state = a.second.freezable ? curGameState : globalState;
-        state.actionTypeStatuses[a.first].value = getValue(a.first);
+        for(int p : playerNumbers) {
+            state.actionTypeStatuses[p][a.first].value =
+                getValue(a.first, p);
+        }
     }
     
     //Add actions to the queue as needed.
     for(auto& a : actionTypes) {
         if(actionTypes[a.first].directEvents) {
-            //Already added to the queue in handleCleanInput().
+            //Already added to the queue earlier.
             continue;
         }
         GameState& state = a.second.freezable ? curGameState : globalState;
-        if(
-            state.actionTypeStatuses[a.first].oldValue !=
-            state.actionTypeStatuses[a.first].value
-        ) {
-            Action newAction;
-            newAction.actionTypeId = a.first;
-            newAction.value = state.actionTypeStatuses[a.first].value;
-            newAction.reinsertionLifetime = actionTypes[a.first].reinsertionTTL;
-            actionQueue.push_back(newAction);
+        for(int p : playerNumbers) {
+            if(
+                state.actionTypeStatuses[p][a.first].oldValue !=
+                state.actionTypeStatuses[p][a.first].value
+            ) {
+                Action newAction;
+                newAction.actionTypeId = a.first;
+                newAction.value =
+                    state.actionTypeStatuses[p][a.first].value;
+                newAction.reinsertionLifetime =
+                    actionTypes[a.first].reinsertionTTL;
+                newAction.playerNr = p;
+                newAction.gameStateName = curGameStateName;
+                nextActionQueue.push_back(newAction);
+            }
         }
     }
     
     //Process timers and auto-repeats.
     for(auto& a : actionTypes) {
         GameState& state = a.second.freezable ? curGameState : globalState;
-        processTimers(
-            state.actionTypeStatuses[a.first], a.second, deltaT
-        );
-        processAutoRepeats(
-            state.actionTypeStatuses[a.first], a.first, a.second, deltaT
-        );
+        for(int p : playerNumbers) {
+            processTimers(
+                state.actionTypeStatuses[p][a.first],
+                a.second, deltaT
+            );
+            processAutoRepeats(
+                state.actionTypeStatuses[p][a.first],
+                a.first, a.second, deltaT
+            );
+        }
     }
     
-    vector<Action> result;
-    if(!ignoringActions) {
-        result = actionQueue;
+    actionQueue.clear();
+    if(actionIgnoringFrames == 0) {
+        actionQueue = nextActionQueue;
+    } else {
+        if(actionIgnoringFrames != ACTION_IGNORING_FOREVER) {
+            actionIgnoringFrames--;
+        }
     }
+    nextActionQueue.clear();
+    resetActionQueueIterator();
     
     //Clear any ignore rules that were meant to apply now only, but their
     //input isn't > 0, so they are no longer valid.
     for(size_t i = 0; i < ignoredInputSources.size();) {
         if(
             ignoredInputSources[i].nowOnly &&
-            inputSourceValues[ignoredInputSources[i].source] == 0.0f
+            hardware.getInputSourceValue(ignoredInputSources[i].source) == 0.0f
         ) {
             ignoredInputSources.erase(ignoredInputSources.begin() + i);
         } else {
@@ -357,13 +390,25 @@ vector<Action> Manager::newFrame(float deltaT) {
     //Prepare things for the next frame.
     for(auto& a : actionTypes) {
         GameState& state = a.second.freezable ? curGameState : globalState;
-        state.actionTypeStatuses[a.first].oldValue =
-            state.actionTypeStatuses[a.first].value;
+        for(int p : playerNumbers) {
+            state.actionTypeStatuses[p][a.first].oldValue =
+                state.actionTypeStatuses[p][a.first].value;
+        }
     }
-    actionQueue.clear();
-    
-    //Return the final list of actions.
-    return result;
+}
+
+
+/**
+ * @brief Prevents an "action leak" from happening. This happens in the same
+ * scenario as the example in the documentation of
+ * Manager::removeInActionQueueSharingSource.
+ *
+ * @param actionTypeId The action type ID.
+ * @return How many actions got prevented.
+ */
+size_t Manager::preventActionLeak(ActionTypeId actionTypeId) {
+    startIgnoringActionInputSources(actionTypeId, true, PLAYER_FILTER_ANY);
+    return removeInActionQueueSharingSource(actionTypeId);
 }
 
 
@@ -400,7 +445,8 @@ void Manager::processAutoRepeats(
         newAction.value = status.value;
         newAction.flags |= ACTION_FLAG_REPEAT;
         newAction.reinsertionLifetime = actionType.reinsertionTTL;
-        actionQueue.push_back(newAction);
+        newAction.gameStateName = curGameStateName;
+        nextActionQueue.push_back(newAction);
         
         //Set the next activation.
         float currentFrequency =
@@ -481,7 +527,7 @@ bool Manager::reinsertAction(const Action& action) {
     Action newAction = action;
     newAction.reinsertionLifetime -= lastDeltaT;
     newAction.flags |= ACTION_FLAG_REINSERTED;
-    actionQueue.push_back(newAction);
+    nextActionQueue.push_back(newAction);
     return true;
 }
 
@@ -492,7 +538,59 @@ bool Manager::reinsertAction(const Action& action) {
  * @return Whether it succeeded.
  */
 bool Manager::releaseEverything() {
-    inputSourceValues.clear();
+    return hardware.releaseEverything();
+}
+
+
+/**
+ * @brief Acts as if the given input source has been released by the player.
+ *
+ * @param inputSource The input source.
+ * @return Whether it succeeded.
+ */
+bool Manager::releaseInput(const InputSource& inputSource) {
+    return hardware.releaseInput(inputSource);
+}
+
+
+/**
+ * @brief Acts as if all input sources bound to the given action
+ * have been released by the player.
+ *
+ * @param actionType The action.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ * @return Whether it succeeded.
+ */
+bool Manager::releaseInputs(ActionTypeId actionTypeId, int playerNrFilter) {
+    const bool mustFilterPlayer = playerNrFilter != PLAYER_FILTER_ANY;
+    bool result = false;
+    for(size_t b = 0; b < translator.binds.size(); b++) {
+        Bind* bPtr = &translator.binds[b];
+        if(bPtr->actionTypeId != actionTypeId) continue;
+        if(mustFilterPlayer && bPtr->playerNr != playerNrFilter) continue;
+        result |= releaseInput(bPtr->inputSource);
+    }
+    return result;
+}
+
+
+/**
+ * @brief Resets all things related to the manager's state. i.e. this does
+ * not reset settings, binds, etc.
+ *
+ * @return Whether it succeeded.
+ */
+bool Manager::resetStates() {
+    hardware.releaseEverything();
+    actionIgnoringFrames = 0;
+    actionQueue.clear();
+    nextActionQueue.clear();
+    ignoredInputSources.clear();
+    curGameStateName.clear();
+    gameStates.clear();
+    globalState.actionTypeStatuses.clear();
+    lastDeltaT = 0.0f;
     return true;
 }
 
@@ -527,18 +625,22 @@ bool Manager::setGameState(const string& name) {
  * all input sources of a given action.
  *
  * @param actionTypeId Action type whose input sources to ignore.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
  * @param nowOnly If true, only apply to inputs that are currently already
  * held down (> 0) this frame.
- * If false, keep the ignore rule up to the next time it's pressed down.
+ * If false, keep the ignore rule up to the next time it's held down.
  * @return Whether it succeeded.
  */
 bool Manager::startIgnoringActionInputSources(
-    ActionTypeId actionTypeId, bool nowOnly
+    ActionTypeId actionTypeId, int playerNrFilter, bool nowOnly
 ) {
+    const bool mustFilterPlayer = playerNrFilter != PLAYER_FILTER_ANY;
     bool result = false;
-    for(size_t b = 0; b < binds.size(); b++) {
-        Bind* bPtr = &binds[b];
+    for(size_t b = 0; b < translator.binds.size(); b++) {
+        Bind* bPtr = &translator.binds[b];
         if(bPtr->actionTypeId != actionTypeId) continue;
+        if(mustFilterPlayer && bPtr->playerNr != playerNrFilter) continue;
         result |= startIgnoringInputSource(bPtr->inputSource, nowOnly);
     }
     return result;
@@ -560,7 +662,7 @@ bool Manager::startIgnoringActionInputSources(
  * @param inputSource Input source to ignore.
  * @param nowOnly If true, only apply to inputs that are currently already
  * held down (> 0) this frame.
- * If false, keep the ignore rule up to the next time it's pressed down.
+ * If false, keep the ignore rule up to the next time it's held down.
  * @return Whether it succeeded.
  */
 bool Manager::startIgnoringInputSource(

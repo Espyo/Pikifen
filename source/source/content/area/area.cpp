@@ -183,6 +183,9 @@ void Area::clear() {
     forIdx(s, pathStops) {
         delete pathStops[s];
     }
+    forIdx(d, decals) {
+        delete decals[d];
+    }
     forIdx(s, treeShadows) {
         delete treeShadows[s];
     }
@@ -196,6 +199,7 @@ void Area::clear() {
     mobGenerators.clear();
     pathStops.clear();
     editorPathLinks.clear();
+    decals.clear();
     treeShadows.clear();
     regions.clear();
     bmap.clear();
@@ -275,6 +279,10 @@ void Area::clone(Area& other) {
     other.pathStops.reserve(pathStops.size());
     forIdx(s, pathStops) {
         other.pathStops.push_back(new PathStop());
+    }
+    other.decals.reserve(decals.size());
+    forIdx(d, decals) {
+        other.decals.push_back(new Decal());
     }
     other.treeShadows.reserve(treeShadows.size());
     forIdx(t, treeShadows) {
@@ -382,6 +390,16 @@ void Area::clone(Area& other) {
             newLink->distance = sPtr->links[l]->distance;
             osPtr->links.push_back(newLink);
         }
+    }
+    
+    forIdx(d, decals) {
+        Decal* dPtr = decals[d];
+        Decal* otPtr = other.decals[d];
+        otPtr->tint = dPtr->tint;
+        otPtr->pose = dPtr->pose;
+        otPtr->bmpName = dPtr->bmpName;
+        otPtr->bitmap =
+            game.content.bitmaps.list.get(dPtr->bmpName, nullptr, false);
     }
     
     forIdx(t, treeShadows) {
@@ -552,7 +570,7 @@ void Area::deleteEdge(size_t eIdx) {
         Vertex* vPtr = vertexes[v];
         forIdx(e, vPtr->edges) {
             if(vPtr->edgeIdxs[e] == INVALID) continue;
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 vPtr->edgeIdxs[e], eIdx, false
             );
         }
@@ -562,7 +580,7 @@ void Area::deleteEdge(size_t eIdx) {
         Sector* sPtr = sectors[s];
         forIdx(e, sPtr->edges) {
             if(sPtr->edgeIdxs[e] == INVALID) continue;
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 sPtr->edgeIdxs[e], eIdx, false
             );
         }
@@ -598,7 +616,7 @@ void Area::deleteSector(size_t sIdx) {
         Edge* ePtr = edges[e];
         for(size_t s = 0; s < 2; s++) {
             if(ePtr->sectorIdxs[s] == INVALID) continue;
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 ePtr->sectorIdxs[s], sIdx, false
             );
         }
@@ -634,7 +652,7 @@ void Area::deleteVertex(size_t vIdx) {
         Edge* ePtr = edges[e];
         for(size_t v = 0; v < 2; v++) {
             if(ePtr->vertexIdxs[v] == INVALID) continue;
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 ePtr->vertexIdxs[v], vIdx, false
             );
         }
@@ -657,6 +675,21 @@ void Area::deleteVertex(const Vertex* vPtr) {
             return;
         }
     }
+}
+
+
+/**
+ * @brief Scans the list of decals and retrieves the index of
+ * the specified decal.
+ *
+ * @param dPtr Decal to find.
+ * @return The index, or INVALID if not found.
+ */
+size_t Area::findDecalIdx(const Decal* dPtr) const {
+    forIdx(d, decals) {
+        if(decals[d] == dPtr) return d;
+    }
+    return INVALID;
 }
 
 
@@ -1316,7 +1349,7 @@ void Area::loadGeometryFromDataNode(
         
         if(!hazardStr.empty()) {
             if(!isInMap(game.content.hazards.list, hazardStr)) {
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "Unknown hazard \"" + hazardStr + "\"!", hazardNode
                 );
@@ -1386,7 +1419,7 @@ void Area::loadGeometryFromDataNode(
         if(!valid) {
             //Error.
             if(level >= CONTENT_LOAD_LEVEL_FULL) {
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "Unknown mob type \"" + typeStr + "\" of category \"" +
                     mobNode->name + "\"!",
@@ -1452,6 +1485,44 @@ void Area::loadGeometryFromDataNode(
         game.perfMon->finishMeasurement();
     }
     
+    //Decals.
+    if(game.perfMon) {
+        game.perfMon->startMeasurement("Area -- Decals");
+    }
+    
+    DataNode* decalsNode = node->getChildByName("decals");
+    size_t nDecals = decalsNode->getNrOfChildren();
+    for(size_t d = 0; d < nDecals; d++) {
+        DataNode* decalNode = decalsNode->getChild(d);
+        ReaderSetter dRS(decalNode);
+        Decal* newDecal = new Decal();
+        
+        dRS.set("pos", newDecal->pose.pos);
+        dRS.set("size", newDecal->pose.size);
+        dRS.set("angle", newDecal->pose.angle);
+        dRS.set("tint", newDecal->tint);
+        dRS.set("file", newDecal->bmpName);
+        
+        newDecal->bitmap =
+            game.content.bitmaps.list.get(newDecal->bmpName, nullptr);
+        if(
+            newDecal->bitmap == game.bmpError &&
+            level >= CONTENT_LOAD_LEVEL_FULL
+        ) {
+            game.log.write(
+                LOG_LEVEL_ERROR,
+                "Unknown decal texture \"" + newDecal->bmpName + "\"!",
+                decalNode
+            );
+        }
+        
+        decals.push_back(newDecal);
+    }
+    
+    if(game.perfMon) {
+        game.perfMon->finishMeasurement();
+    }
+    
     //Tree shadows.
     if(game.perfMon) {
         game.perfMon->startMeasurement("Area -- Tree shadows");
@@ -1487,7 +1558,7 @@ void Area::loadGeometryFromDataNode(
             newShadow->bitmap == game.bmpError &&
             level >= CONTENT_LOAD_LEVEL_FULL
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown tree shadow texture \"" + newShadow->bmpName + "\"!",
                 shadowNode
@@ -1647,7 +1718,7 @@ void Area::loadMainDataFromDataNode(
             weatherCondition = Weather();
             
         } else if(!isInMap(game.content.weatherConditions.list, weatherName)) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown weather condition \"" + weatherName + "\"!",
                 weatherNode
@@ -1665,7 +1736,7 @@ void Area::loadMainDataFromDataNode(
             !songName.empty() &&
             !isInMap(game.content.songs.list, songName)
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown song \"" + songName + "\"!",
                 songNode
@@ -1675,7 +1746,7 @@ void Area::loadMainDataFromDataNode(
             !bossSongOverrideName.empty() &&
             !isInMap(game.content.songs.list, bossSongOverrideName)
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown boss song \"" + bossSongOverrideName + "\"!",
                 bossSongOverrideNode
@@ -1685,7 +1756,7 @@ void Area::loadMainDataFromDataNode(
             !bossVictoryOverrideSongName.empty() &&
             !isInMap(game.content.songs.list, bossVictoryOverrideSongName)
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown boss victory song \"" +
                 bossVictoryOverrideSongName + "\"!",
@@ -1715,7 +1786,7 @@ void Area::loadMissionDataFromDataNode(DataNode* node) {
     
     //DEPRECATED in 1.2.0 by the new mission system.
     if(node->getNrOfChildrenByName("mission_goal") > 0) {
-        game.log.report(
+        game.log.write(
             LOG_LEVEL_WARNING,
             "The mission system used before Pikifen 1.2.0 "
             "is deprecated and may be removed in the future! "
@@ -2783,6 +2854,22 @@ void Area::saveGeometryToDataNode(DataNode* node) {
         
     }
     
+    //Decals.
+    DataNode* decalsNode = node->addNew("decals");
+    forIdx(d, decals) {
+        //Decal.
+        Decal* dPtr = decals[d];
+        DataNode* decalNode = decalsNode->addNew("decal");
+        GetterWriter dGW(decalNode);
+        
+        dGW.write("pos", dPtr->pose.pos);
+        dGW.write("size", dPtr->pose.size);
+        dGW.write("angle", dPtr->pose.angle);
+        dGW.write("tint", dPtr->tint);
+        dGW.write("file", dPtr->bmpName);
+        
+    }
+    
     //Tree shadows.
     DataNode* shadowsNode = node->addNew("tree_shadows");
     forIdx(s, treeShadows) {
@@ -3155,6 +3242,34 @@ size_t Blockmap::getRow(float y) const {
 
 
 /**
+ * @brief Destroys the decal object.
+ */
+Decal::~Decal() {
+    game.content.bitmaps.list.free(bmpName);
+}
+
+
+/**
+ * @brief Compiles some caches in preparations for gameplay.
+ */
+void Decal::compile() {
+    bbox = getRotatedRectangleBBox(Rect(pose.pos, pose.size), pose.angle);
+    floorSector = getSector(pose.pos, nullptr, true);
+}
+
+
+/**
+ * @brief Draws it on-screen.
+ */
+void Decal::draw(float alphaMultiplier) const {
+    drawBitmap(
+        bitmap, pose.pos, pose.size,
+        pose.angle, multAlpha(tint, alphaMultiplier)
+    );
+}
+
+
+/**
  * @brief Constructs a new mob generator object.
  *
  * @param center Coordinates.
@@ -3163,7 +3278,7 @@ size_t Blockmap::getRow(float y) const {
  * @param vars String representation of the script vars.
  */
 MobGen::MobGen(
-    const Point& center, MobType* type, float angle, const string& vars
+    const Point& center, MobType* type, Angle angle, const string& vars
 ) :
     type(type),
     center(center),
@@ -3202,7 +3317,7 @@ void MobGen::clone(MobGen* destination, bool includePosition) const {
  * vertically.
  */
 TreeShadow::TreeShadow(
-    const Point& center, const Point& size, float angle,
+    const Point& center, const Point& size, Angle angle,
     const ALLEGRO_COLOR& tint, const string& bmpName, const Point& sway
 ) :
     bmpName(bmpName),
