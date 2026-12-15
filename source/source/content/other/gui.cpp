@@ -1393,25 +1393,30 @@ void GuiManager::handleSpatialNavigationAction(const Inpution::Action& action) {
     }
     }
     
-    forIdx(i, items) {
-        GuiItem* iPtr = items[i];
-        if(!iPtr->isResponsive()) continue;
-        
-        bool navigable = iPtr->focusable && iPtr->focusableFromSN;
-        bool hasChildren = !iPtr->children.empty();
-        if(!navigable && !hasChildren) continue;
-        
+    const std::function<void(GuiItem*)> registerItem =
+    [this, &registerItem] (GuiItem * iPtr) {
         Point center = iPtr->getReferenceCenter();
         Point size = iPtr->getReferenceSize();
-        
         esnInterface.addNewItem(
             (EasySpatNav::ItemId) iPtr, center.x, center.y, size.x, size.y
         );
         if(iPtr->parent) {
+            if(!esnInterface.hasItem(iPtr->parent)) {
+                registerItem((GuiItem*) iPtr->parent);
+            }
             esnInterface.setParentItem(
                 (EasySpatNav::ItemId) iPtr, (EasySpatNav::ItemId) iPtr->parent
             );
         }
+    };
+    
+    forIdx(i, items) {
+        GuiItem* iPtr = (GuiItem*) items[i];
+        if(!iPtr->isResponsive()) continue;
+        if(!iPtr->focusable) continue;
+        if(!iPtr->focusableFromSN) continue;
+        
+        registerItem(iPtr);
         
         hasItems = true;
     }

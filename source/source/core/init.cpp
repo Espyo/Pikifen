@@ -1042,6 +1042,10 @@ void initEventThings(
         );
     }
     game.display = al_create_display(game.winW, game.winH);
+    //Refetch the display dimensions, since ALLEGRO_FULLSCREEN_WINDOW makes
+    //screen-sized windows that could be different from our target resolution.
+    game.winW = al_get_display_width(game.display);
+    game.winH = al_get_display_height(game.display);
     
     //It's possible that this resolution is not valid for fullscreen.
     //Detect this and try again in windowed.
@@ -1429,6 +1433,15 @@ void initMakerToolTypes() {
         MakerToolRunners::setAutoStart,
         "Sets Pikifen to auto-start on the state and content you're "
         "currently on."
+    );
+    
+    //Set song position near loop.
+    commitTool(
+        MAKER_TOOL_TYPE_SET_SONG_POS_NEAR_LOOP,
+        "set_song_pos_near_loop", true,
+        MakerToolRunners::setSongPosNearLoop,
+        "Changes the current position of all songs to be just a few seconds "
+        "before their loop point."
     );
     
     

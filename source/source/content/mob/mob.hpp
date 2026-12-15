@@ -414,7 +414,6 @@ public:
     bool isGenerallyAvailable() const;
     bool isGenerallyVisible() const;
     bool isMobOrParentStoredInside() const;
-    bool isOffCamera(const Viewport& viewport) const;
     bool isPointOn(const Point& p) const;
     bool isViableLeader(Mob* whom) const;
     void leaveGroup();
@@ -506,6 +505,7 @@ public:
     virtual int getMissionPoints(bool* applicableInThisMission) const;
     virtual void handleStatusActivation(StatusType* staType);
     virtual void handleStatusDeactivation(StatusType* staType);
+    virtual bool isOffCamera(const Viewport& viewport) const;
     virtual void readScriptVars(const ScriptVarManager& varsMgr);
     virtual void startDyingClassSpecifics();
     virtual void finishDyingClassSpecifics();
@@ -546,6 +546,8 @@ protected:
     HORIZ_MOVE_RESULT getPhysicsHorizontalMovement(
         float deltaT, float moveSpeedMult, Point* moveSpeed
     );
+    float getCollisionReach() const;
+    float getSpriteVisibilityReach() const;
     HORIZ_MOVE_RESULT getWallSlideAngle(
         const Edge* ePtr, unsigned char wallSector, float moveAngle,
         float* slideAngle

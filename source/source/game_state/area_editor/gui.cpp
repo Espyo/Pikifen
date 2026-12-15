@@ -3731,7 +3731,7 @@ void AreaEditor::processGuiPanelMissionEssentials() {
                     &AreaEditor::processGuiDialogMissionPreset, this
                 )
             );
-            dialogs.back()->customSize = Point(500, 0);
+            dialogs.back()->customSize = Point(500, 300);
         }
         setTooltip(
             "Change the mission's preset.\n"
@@ -3739,18 +3739,26 @@ void AreaEditor::processGuiPanelMissionEssentials() {
             "whereas by picking \"custom\" you can control all the details."
         );
         
-        //Time limit checkbox.
         bool useTimeLimit = game.curArea->mission.timeLimit > 0;
-        if(ImGui::Checkbox("Time limit", &useTimeLimit)) {
-            registerChange("mission time limit change");
-            if(useTimeLimit) {
-                game.curArea->mission.timeLimit = MISSION::DEF_TIME_LIMIT;
-            } else {
-                game.curArea->mission.timeLimit = 0;
+        if(game.curArea->mission.preset == MISSION_PRESET_CUSTOM) {
+            //Time limit checkbox.
+            if(ImGui::Checkbox("Time limit", &useTimeLimit)) {
+                registerChange("mission time limit change");
+                if(useTimeLimit) {
+                    game.curArea->mission.timeLimit = MISSION::DEF_TIME_LIMIT;
+                } else {
+                    game.curArea->mission.timeLimit = 0;
+                }
+                dayDurationNeedsUpdate = true;
             }
-            dayDurationNeedsUpdate = true;
+            setTooltip("Whether to use a time limit for the mission.");
+            
+        } else {
+            //Time limit label.
+            useTimeLimit = true;
+            ImGui::Text("Time limit: ");
+            
         }
-        setTooltip("Whether to use a time limit for the mission.");
         
         //Time limit values.
         if(useTimeLimit) {
@@ -3758,13 +3766,15 @@ void AreaEditor::processGuiPanelMissionEssentials() {
             ImGui::SameLine();
             if(ImGui::DragTime2("##timeLimitValues", &seconds)) {
                 registerChange("mission time limit change");
-                game.curArea->mission.timeLimit = std::max(seconds, 1);
+                game.curArea->mission.timeLimit = seconds;
                 dayDurationNeedsUpdate = true;
             }
             setTooltip(
                 "Time limit for the mission.",
                 "", WIDGET_EXPLANATION_DRAG
             );
+            game.curArea->mission.timeLimit =
+                std::max(game.curArea->mission.timeLimit, (size_t) 1);
         }
         
         ImGui::TreePop();

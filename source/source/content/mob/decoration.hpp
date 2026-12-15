@@ -45,5 +45,6 @@ public:
     Decoration(const Point& pos, DecorationType* type, float angle);
     void drawMob() override;
     void readScriptVars(const ScriptVarManager& varsMgr) override;
+    bool isOffCamera(const Viewport& viewport) const override;
     
 };
