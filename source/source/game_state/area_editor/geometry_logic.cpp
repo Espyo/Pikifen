@@ -809,7 +809,7 @@ void AreaEditor::findProblems() {
     findProblemsLoneEdge();
     if(problemType != EPT_NONE_YET) return;
     
-    findProblemsMissingLeader();
+    findProblemsNoLeader();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsTypelessMob();
@@ -842,7 +842,7 @@ void AreaEditor::findProblems() {
     findProblemsPathStopOnLink();
     if(problemType != EPT_NONE_YET) return;
     
-    findProblemsMissingTexture();
+    findProblemsNoTexture();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsUnknownTexture();
@@ -888,6 +888,9 @@ void AreaEditor::findProblems() {
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsNoMissionScoreCri();
+    if(problemType != EPT_NONE_YET) return;
+    
+    findProblemsNoAreaInfo();
     if(problemType != EPT_NONE_YET) return;
     
     //All good!
@@ -1176,10 +1179,49 @@ void AreaEditor::findProblemsLonePathStop() {
 
 
 /**
+ * @brief Checks for any missing info in the area, and fills the problem
+ * info if so.
+ */
+void AreaEditor::findProblemsNoAreaInfo() {
+    if(game.curArea->name.empty()) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area name!";
+        problemDescription =
+            "The area has no name. You should give it a proper name.";
+        return;
+    }
+    if(game.curArea->description.empty()) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area description!";
+        problemDescription =
+            "The area has no description. "
+            "You should give it an interesting description.";
+        return;
+    }
+    if(game.curArea->tags.empty()) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area tags!";
+        problemDescription =
+            "The area has no tags. "
+            "You should give it some so it's easier to find and categorize.";
+        return;
+    }
+    if(game.curArea->thumbnail.use_count() == 0) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area thumbnail!";
+        problemDescription =
+            "The area has no thumbnail. "
+            "You should create an image that represents it.";
+        return;
+    }
+}
+
+
+/**
  * @brief Checks for any missing leaders in the area, and fills the problem
  * info if so.
  */
-void AreaEditor::findProblemsMissingLeader() {
+void AreaEditor::findProblemsNoLeader() {
     bool hasLeader = false;
     forIdx(m, game.curArea->mobGenerators) {
         if(
@@ -1192,7 +1234,7 @@ void AreaEditor::findProblemsMissingLeader() {
         }
     }
     if(!hasLeader) {
-        problemType = EPT_MISSING_LEADER;
+        problemType = EPT_NO_LEADER;
         problemTitle = "No leader!";
         problemDescription =
             "You need at least one leader to actually play.";
@@ -1204,7 +1246,7 @@ void AreaEditor::findProblemsMissingLeader() {
  * @brief Checks for any missing texture in the area, and fills the problem
  * info if so.
  */
-void AreaEditor::findProblemsMissingTexture() {
+void AreaEditor::findProblemsNoTexture() {
     forIdx(s, game.curArea->sectors) {
         Sector* sPtr = game.curArea->sectors[s];
         if(sPtr->edges.empty()) continue;
@@ -1215,7 +1257,7 @@ void AreaEditor::findProblemsMissingTexture() {
         ) {
             problemSectorPtr = sPtr;
             problemType = EPT_UNKNOWN_TEXTURE;
-            problemTitle = "Sector with missing texture!";
+            problemTitle = "Sector with no texture!";
             problemDescription =
                 "Give it a valid texture.";
             return;

@@ -329,7 +329,7 @@ private:
         EPT_BAD_SECTOR,
         
         //No leader mob found.
-        EPT_MISSING_LEADER,
+        EPT_NO_LEADER,
         
         //A texture is not found in the game content.
         EPT_UNKNOWN_TEXTURE,
@@ -351,9 +351,6 @@ private:
         
         //Pikmin amount goes over the limit.
         EPT_PIKMIN_OVER_LIMIT,
-        
-        //Bridge mob missing a bridge sector.
-        EPT_SECTORLESS_BRIDGE,
         
         //A path stop is all by itself.
         EPT_LONE_PATH_STOP,
@@ -408,6 +405,9 @@ private:
         
         //No mission score criteria, but there should be some.
         EPT_NO_MISSION_SCORE_CRI,
+        
+        //No information for a certain area information field.
+        EPT_NO_AREA_INFO,
         
     };
     
@@ -1007,14 +1007,15 @@ private:
     void findProblemsInvalidIdxParamMissionScoreCri();
     void findProblemsLoneEdge();
     void findProblemsLonePathStop();
-    void findProblemsMissingLeader();
-    void findProblemsMissingTexture();
     void findProblemsMissionMultiplePauseEnds();
     void findProblemsMissionNoEnd();
     void findProblemsMobInsideWalls();
     void findProblemsMobLinksToSelf();
     void findProblemsMobStoredInLoop();
+    void findProblemsNoAreaInfo();
+    void findProblemsNoLeader();
     void findProblemsNoMissionScoreCri();
+    void findProblemsNoTexture();
     void findProblemsNoTimeLimitMissionEndCond();
     void findProblemsNoTimeLimitMissionHudItem();
     void findProblemsNoTimeLimitMissionScoreCri();
