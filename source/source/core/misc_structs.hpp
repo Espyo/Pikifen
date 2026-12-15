@@ -1023,6 +1023,9 @@ struct SystemContentList {
     //A hard bubble.
     ALLEGRO_BITMAP* bmpHardBubble = nullptr;
     
+    //Health wheel glow.
+    ALLEGRO_BITMAP* bmpHealthGlow = nullptr;
+    
     //Pikifen or game icon.
     ALLEGRO_BITMAP* bmpIcon = nullptr;
     
@@ -1066,7 +1069,9 @@ struct SystemContentList {
     ALLEGRO_BITMAP* bmpMedalSilver = nullptr;
     
     //Icons for menu buttons.
-    ALLEGRO_BITMAP* bmpMenuIcons = nullptr;
+    ALLEGRO_BITMAP* bmpMenuIconsParent = nullptr;
+
+    vector<ALLEGRO_BITMAP*> bmpMenuIcons;
     
     //Mission mob marker.
     ALLEGRO_BITMAP* bmpMissionMob = nullptr;
@@ -1335,6 +1340,9 @@ struct SystemContentNames {
     //A hard bubble.
     string bmpHardBubble = "gui/hard_bubble";
     
+    //Health wheel glow.
+    string bmpHealthGlow = "gui/health_glow";
+
     //Pikifen or game icon.
     string bmpIcon = "gui/icon";
     

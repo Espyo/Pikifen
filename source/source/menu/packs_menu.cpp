@@ -209,18 +209,11 @@ void PacksMenu::initGuiMain() {
         //Move up button.
         if(p > 0) {
             ButtonGuiItem* upButton =
-                new ButtonGuiItem("", game.sysContent.fntStandard);
+                new IconButtonGuiItem("", game.sysContent.fntStandard, 
+                    COLOR_WHITE, game.sysContent.bmpArrowUp, ALLEGRO_ALIGN_CENTER);
             upButton->forceSquare = true;
             upButton->ratioRect.center = Point(0.87f, rowCenterY);
             upButton->ratioRect.size = Point(0.08f, ITEM_HEIGHT) * 0.80f;
-            upButton->onDraw =
-            [upButton] (const DrawInfo & draw) {
-                upButton->defDrawCode(draw);
-                drawBitmapInBox(
-                    game.sysContent.bmpArrowUp, draw.center,
-                    draw.size * 0.80f, true, true, 0.0f, draw.tint
-                );
-            };
             upButton->onActivate =
             [p, this] (const Point&) {
                 std::iter_swap(
@@ -235,7 +228,10 @@ void PacksMenu::initGuiMain() {
                 triggerRestartWarning();
                 populatePacksList();
             };
-            upButton->onFocused = [p, this] () { changeInfo((int) p); };
+            upButton->onFocused = [p, this, upButton] () { 
+                upButton->lastFocusTime = game.timePassed;
+                changeInfo((int) p); 
+            };
             upButton->onGetTooltip =
             [] () {
                 return "Move up on the list (make it be loaded earlier).";
@@ -247,18 +243,11 @@ void PacksMenu::initGuiMain() {
         //Move down button.
         if(p < packOrder.size() - 1) {
             ButtonGuiItem* downButton =
-                new ButtonGuiItem("", game.sysContent.fntStandard);
+                new IconButtonGuiItem("", game.sysContent.fntStandard, 
+                    COLOR_WHITE, game.sysContent.bmpArrowDown, ALLEGRO_ALIGN_CENTER);
             downButton->forceSquare = true;
             downButton->ratioRect.center = Point(0.95f, rowCenterY);
             downButton->ratioRect.size = Point(0.08f, ITEM_HEIGHT) * 0.80f;
-            downButton->onDraw =
-            [downButton] (const DrawInfo & draw) {
-                downButton->defDrawCode(draw);
-                drawBitmapInBox(
-                    game.sysContent.bmpArrowDown, draw.center,
-                    draw.size * 0.80f, true, true, 0.0f, draw.tint
-                );
-            };
             downButton->onActivate =
             [p, this] (const Point&) {
                 std::iter_swap(
@@ -273,7 +262,10 @@ void PacksMenu::initGuiMain() {
                 triggerRestartWarning();
                 populatePacksList();
             };
-            downButton->onFocused = [p, this] () { changeInfo((int) p); };
+            downButton->onFocused = [p, this, downButton] () { 
+                downButton->lastFocusTime = game.timePassed;
+                changeInfo((int) p); 
+            };
             downButton->onGetTooltip =
             [] () {
                 return "Move down on the list (make it be loaded later).";

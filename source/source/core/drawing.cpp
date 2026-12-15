@@ -306,43 +306,6 @@ void drawBitmapWithEffects(
 
 
 /**
- * @brief Draws a button.
- *
- * @param center Center coordinates.
- * @param size Width and height.
- * @param text Text inside the button.
- * @param font What font to write the text in.
- * @param textColor Color to draw the text with.
- * @param focused Is the button currently focused?
- * @param juicyGrowAmount If it's in the middle of a juicy grow animation,
- * specify the amount here.
- * @param tint General tint color.
- */
-void drawButton(
-    const Point& center, const Point& size, const string& text,
-    const ALLEGRO_FONT* font, const ALLEGRO_COLOR& textColor,
-    bool focused, float juicyGrowAmount, const ALLEGRO_COLOR& tint
-) {
-    drawText(
-        text, font, center, size * GUI::STANDARD_CONTENT_SIZE,
-        tintColor(textColor, tint),
-        ALLEGRO_ALIGN_CENTER, V_ALIGN_MODE_CENTER,
-        TEXT_SETTING_FLAG_CANT_GROW,
-        Point(1.0 + juicyGrowAmount)
-    );
-    
-    ALLEGRO_COLOR boxTint =
-        focused ?
-        tintColor(game.config.guiColors.focusedItem, tint) :
-        tint;
-        
-    drawTexturedBox(
-        center, size, game.sysContent.bmpBubbleBox, boxTint
-    );
-}
-
-
-/**
  * @brief Draws a fraction, so one number above another, divided by a bar.
  * The top number usually represents the current value of some attribute,
  * and the bottom number usually represents the required value for some goal.
@@ -386,7 +349,7 @@ void drawFraction(
 
 
 /**
- * @brief Draws a health wheel, with a pie-slice that's fuller the more
+ * @brief Draws a pie-slice that's fuller the more
  * HP is full.
  *
  * @param center Center of the wheel.
@@ -396,10 +359,9 @@ void drawFraction(
  * @param justChart If true, only draw the actual pie-slice (pie-chart).
  * Used for leader HP on the HUD.
  */
-void drawHealth(
-    const Point& center, float ratio, float alpha, float radius, bool justChart
+void drawHealthFill(
+    const Point& center, float ratio, float alpha, float radius
 ) {
-    const ALLEGRO_COLOR BG_COLOR = COLOR_BLACK;
     const ALLEGRO_COLOR GOOD_COLOR = al_map_rgb(0, 255, 0);
     const ALLEGRO_COLOR MID_COLOR = al_map_rgb(255, 255, 0);
     const ALLEGRO_COLOR BAD_COLOR = al_map_rgb(255, 0, 0);
@@ -416,21 +378,10 @@ void drawHealth(
                 ratio, 0.0f, 0.5f, BAD_COLOR, MID_COLOR
             );
     }
-    
-    if(!justChart) {
-        al_draw_filled_circle(
-            center.x, center.y, radius, multAlpha(BG_COLOR, 0.5f * alpha)
-        );
-    }
     al_draw_filled_pieslice(
         center.x, center.y, radius, -TAU / 4, -ratio * TAU,
         multAlpha(color, alpha)
     );
-    if(!justChart) {
-        al_draw_circle(
-            center.x, center.y, radius + 1, multAlpha(BG_COLOR, alpha), 2
-        );
-    }
 }
 
 
@@ -1077,42 +1028,28 @@ void drawLoadingScreen(
     
 }
 
-
 /**
- * @brief Draws the icon for a menu button.
+ * @brief Draws a menu's background
  *
- * @param icon Icon ID.
- * @param buttonCenter Center coordinates of the button.
- * @param buttonSize Dimensions of the button.
- * @param leftSide If true, place the icon to the left side of the button.
- * If false, place it to the right.
- * @param tint Color to tint with.
+ * @param alpha Alpha of the background.
  */
-void drawMenuButtonIcon(
-    MENU_ICON icon, const Point& buttonCenter, const Point& buttonSize,
-    bool leftSide, const ALLEGRO_COLOR& tint
-) {
-    //All icons are square, and in a row, so the spritesheet height works.
-    int iconSize =
-        al_get_bitmap_height(game.sysContent.bmpMenuIcons);
-    ALLEGRO_BITMAP* bmp =
-        al_create_sub_bitmap(
-            game.sysContent.bmpMenuIcons,
-            (iconSize + 1) * (int) icon, 0,
-            iconSize, iconSize
-        );
-    Point iconCenter(
-        leftSide ?
-        buttonCenter.x - buttonSize.x * 0.5 + buttonSize.y * 0.5 :
-        buttonCenter.x + buttonSize.x * 0.5 - buttonSize.y * 0.5,
-        buttonCenter.y
+void drawMenuBackground(const float alpha) {
+    ALLEGRO_SHADER* oldShader = al_get_current_shader();
+
+    drawPrimRect(
+        Point(0,0), Point(game.winW, game.winH),
+        multAlpha(game.config.guiColors.pauseBg, alpha)
     );
-    drawBitmapInBox(
-        bmp, iconCenter,
-        Point(buttonSize.y),
-        true, true, 0.0f, tint
+
+    al_use_shader(nullptr);
+
+    drawBitmap(
+        game.sysContent.bmpVignette,
+        Point(game.winW, game.winH) / 2.0f, Point(game.winW, game.winH), 0.0f,
+        multAlpha(game.config.guiColors.pauseVignette, alpha)
     );
-    al_destroy_bitmap(bmp);
+
+    al_use_shader(oldShader);
 }
 
 
@@ -1711,4 +1648,8 @@ float getInputSourceIconWidth(
             al_get_text_width(font, text.c_str()) +
             BIND_INPUT_ICON::PADDING * 2;
     }
+}
+
+ALLEGRO_BITMAP* getMenuButtonIcon(MENU_ICON icon) {
+    return game.sysContent.bmpMenuIcons[icon];
 }

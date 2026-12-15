@@ -216,12 +216,7 @@ void OptionsMenu::addNewBindEntryItems(
                     false, game.sysContent.fntSlim, draw.tint
                 );
                 
-                drawButton(
-                    draw.center, draw.size,
-                    "", game.sysContent.fntStandard, COLOR_WHITE,
-                    bindButton->focused,
-                    bindButton->getJuiceValue(), draw.tint
-                );
+                bindButton->defDrawCode(draw);
             };
             bindButton->ratioRect.center =
                 Point(0.63f, curY);
@@ -238,20 +233,11 @@ void OptionsMenu::addNewBindEntryItems(
             if(showingBindsMore && actionType.id == curActionType) {
                 //Delete bind button.
                 ButtonGuiItem* deleteBindButton =
-                    new ButtonGuiItem("", game.sysContent.fntStandard);
+                    new ButtonGuiItem("X", game.sysContent.fntStandard, 
+                        game.config.guiColors.bad);
                 deleteBindButton->onActivate =
                 [this, actionType, b] (const Point&) {
                     deleteBind(actionType.id, b);
-                };
-                deleteBindButton->onDraw =
-                    [this, deleteBindButton]
-                (const DrawInfo & draw) {
-                    drawButton(
-                        draw.center, draw.size, "X",
-                        game.sysContent.fntStandard, COLOR_WHITE,
-                        deleteBindButton->focused,
-                        deleteBindButton->getJuiceValue(), draw.tint
-                    );
                 };
                 deleteBindButton->ratioRect.center =
                     Point(0.85f, curY);
@@ -285,16 +271,6 @@ void OptionsMenu::addNewBindEntryItems(
             bindButton->onActivate =
             [this, actionType] (const Point&) {
                 chooseInput(actionType.id, 0);
-            };
-            bindButton->onDraw =
-                [this, bindButton]
-            (const DrawInfo & draw) {
-                drawButton(
-                    draw.center, draw.size, "",
-                    game.sysContent.fntStandard, COLOR_WHITE,
-                    bindButton->focused,
-                    bindButton->getJuiceValue(), draw.tint
-                );
             };
             bindButton->ratioRect.center =
                 Point(0.63f, curY);
@@ -888,16 +864,9 @@ void OptionsMenu::initGuiControlBindsPage() {
     bindsGui.addItem(listScroll, "list_scroll");
     
     //Controls warning button.
-    bindsWarningButton = new ButtonGuiItem("", game.sysContent.fntStandard);
+    bindsWarningButton = new IconButtonGuiItem("", game.sysContent.fntStandard, 
+        COLOR_WHITE, game.sysContent.bmpWarning, ALLEGRO_ALIGN_CENTER);
     bindsWarningButton->forceSquare = true;
-    bindsWarningButton->onDraw =
-    [this] (const DrawInfo & draw) {
-        bindsWarningButton->defDrawCode(draw);
-        drawBitmapInBox(
-            game.sysContent.bmpWarning, draw.center, draw.size * 0.8f,
-            true, true, 0.0f, draw.tint
-        );
-    };
     bindsWarningButton->onActivate =
     [this] (const Point&) {
         game.modal.reset();
@@ -1525,15 +1494,16 @@ void OptionsMenu::initGuiTopPage() {
     //Button icon positions.
     DataNode* iconsNode = guiFile->getChildByName("icons_to_the_left");
     
-    auto getIconLeft = [&iconsNode] (const string& name, const string& def) {
-        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def));
+    auto getIconAlignment = [&iconsNode] (const string& name, const string& def) {
+        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def)) 
+        ? ALLEGRO_ALIGN_LEFT : ALLEGRO_ALIGN_RIGHT;
     };
     
-    bool controlsIconLeft = getIconLeft("controls", "true");
-    bool graphicsIconLeft = getIconLeft("graphics", "true");
-    bool audioIconLeft = getIconLeft("audio", "true");
-    bool packsIconLeft = getIconLeft("packs", "true");
-    bool miscIconLeft = getIconLeft("misc", "true");
+    bool controlsIconAlignment = getIconAlignment("controls", "true");
+    bool graphicsIconAlignment = getIconAlignment("graphics", "true");
+    bool audioIconAlignment = getIconAlignment("audio", "true");
+    bool packsIconAlignment = getIconAlignment("packs", "true");
+    bool miscIconAlignment = getIconAlignment("misc", "true");
     
     //Menu items.
     topGui.registerCoords("back",       12,  5, 20,  6);
@@ -1566,21 +1536,8 @@ void OptionsMenu::initGuiTopPage() {
     
     //Controls options button.
     ButtonGuiItem* controlsButton =
-        new ButtonGuiItem("Controls", game.sysContent.fntStandard);
-    controlsButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_CONTROLS, draw.center, draw.size, controlsIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            controlsButton->text, controlsButton->font,
-            controlsButton->color,
-            controlsButton->focused,
-            controlsButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Controls", game.sysContent.fntStandard, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_CONTROLS], controlsIconAlignment);
     controlsButton->onActivate =
     [this] (const Point&) {
         transitionGuis(
@@ -1594,21 +1551,8 @@ void OptionsMenu::initGuiTopPage() {
     
     //Graphics options button.
     ButtonGuiItem* graphicsButton =
-        new ButtonGuiItem("Graphics", game.sysContent.fntStandard);
-    graphicsButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_GRAPHICS, draw.center, draw.size, graphicsIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            graphicsButton->text, graphicsButton->font,
-            graphicsButton->color,
-            graphicsButton->focused,
-            graphicsButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Graphics", game.sysContent.fntStandard, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_GRAPHICS], graphicsIconAlignment);
     graphicsButton->onActivate =
     [this] (const Point&) {
         transitionGuis(
@@ -1622,19 +1566,8 @@ void OptionsMenu::initGuiTopPage() {
     
     //Audio options button.
     ButtonGuiItem* audioButton =
-        new ButtonGuiItem("Audio", game.sysContent.fntStandard);
-    audioButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_AUDIO, draw.center, draw.size, audioIconLeft, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            audioButton->text, audioButton->font,
-            audioButton->color, audioButton->focused,
-            audioButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Audio", game.sysContent.fntStandard, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_AUDIO], audioIconAlignment);
     audioButton->onActivate =
     [this] (const Point&) {
         transitionGuis(
@@ -1648,19 +1581,8 @@ void OptionsMenu::initGuiTopPage() {
     
     //Packs options button.
     ButtonGuiItem* packsButton =
-        new ButtonGuiItem("Packs", game.sysContent.fntStandard);
-    packsButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_PACKS, draw.center, draw.size, packsIconLeft, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            packsButton->text, packsButton->font,
-            packsButton->color, packsButton->focused,
-            packsButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Packs", game.sysContent.fntStandard, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_PACKS], packsIconAlignment);
     packsButton->onActivate =
     [this] (const Point&) {
         packsMenu = new PacksMenu();
@@ -1684,20 +1606,8 @@ void OptionsMenu::initGuiTopPage() {
     
     //Misc. options button.
     ButtonGuiItem* miscButton =
-        new ButtonGuiItem("Misc.", game.sysContent.fntStandard);
-    miscButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_OPTIONS_MISC, draw.center, draw.size, miscIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            miscButton->text, miscButton->font,
-            miscButton->color, miscButton->focused,
-            miscButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Misc.", game.sysContent.fntStandard, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_OPTIONS_MISC], miscIconAlignment);
     miscButton->onActivate =
     [this] (const Point&) {
         transitionGuis(

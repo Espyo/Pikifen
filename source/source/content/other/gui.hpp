@@ -41,6 +41,7 @@ extern const float AUTO_REPEAT_MIN_INTERVAL;
 extern const float AUTO_REPEAT_RAMP_TIME;
 extern const float BULLET_PADDING;
 extern const float BULLET_RADIUS;
+extern const float BUTTON_FOCUS_ANIM_DURATION;
 extern const unsigned char DRAWING_LAYER_CUSTOM_AFTER;
 extern const unsigned char DRAWING_LAYER_CUSTOM_BEFORE;
 extern const unsigned char DRAWING_LAYER_NORMAL;
@@ -465,8 +466,10 @@ public:
     
     //Color to tint the text with.
     ALLEGRO_COLOR color = COLOR_WHITE;
-    
-    
+
+    //The last time this button was focused. Used for animations
+    float lastFocusTime = 0;
+
     //--- Public function declarations ---
     
     ButtonGuiItem(
@@ -475,7 +478,46 @@ public:
     );
     
     void defDrawCode(const DrawInfo& draw);
+
+protected:
+
+    float getFocusAnimTime();
+
+};
+
+
+/**
+ * @brief A GUI item with fields ready to make it behave like a button.
+ */
+class IconButtonGuiItem : public ButtonGuiItem {
+
+public:
+    //--- Public members ---
+
+    //Icon to display on the button
+    ALLEGRO_BITMAP* iconBmp = nullptr;
+
+    //Where the icon is positioned. When centered,
+    //The icon will be slightly smaller.
+    int iconAlignment = ALLEGRO_ALIGN_LEFT;
+
+    //--- Public function declarations ---
     
+    IconButtonGuiItem(
+        const string& text, ALLEGRO_FONT* font,
+        const ALLEGRO_COLOR& color = COLOR_WHITE,
+        ALLEGRO_BITMAP* iconBmp = nullptr, 
+        const int alignment = ALLEGRO_ALIGN_LEFT
+    );
+    
+    void defDrawCode(const DrawInfo& draw);
+    
+private:
+
+    //--- Private function declarations ---
+
+    Point getIconCenter(Point btnCenter, Point btnSize);
+
 };
 
 

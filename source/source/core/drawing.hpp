@@ -102,6 +102,9 @@ enum MENU_ICON {
     
     //Options menu misc. button.
     MENU_ICON_OPTIONS_MISC,
+
+    //Total Number of menu icons
+    N_MENU_ICONS
 };
 
 
@@ -116,20 +119,14 @@ void drawBackgroundLogos(
 void drawBitmapWithEffects(
     ALLEGRO_BITMAP* bmp, const BitmapEffect& effects
 );
-void drawButton(
-    const Point& center, const Point& size, const string& text,
-    const ALLEGRO_FONT* font, const ALLEGRO_COLOR& textColor, bool focused,
-    float juicyGrowAmount = 0.0f, const ALLEGRO_COLOR& tint = COLOR_WHITE
-);
 void drawFraction(
     const Point& bottom, size_t valueNr,
     size_t requirementNr, const ALLEGRO_COLOR& color, float scale
 );
-void drawHealth(
+void drawHealthFill(
     const Point& center, float ratio,
     float alpha = 1.0f,
-    float radius = DRAWING::DEF_HEALTH_WHEEL_RADIUS,
-    bool justChart = false
+    float radius = DRAWING::DEF_HEALTH_WHEEL_RADIUS
 );
 void drawLiquid(
     Sector* sPtr, LiquidType* lPtr, const Point& where, float scale,
@@ -139,6 +136,7 @@ void drawLoadingScreen(
     const string& areaName, const string& subtitle, const string& maker,
     float alpha
 );
+void drawMenuBackground(const float alpha);
 void drawMenuButtonIcon(
     MENU_ICON icon, const Point& buttonCenter, const Point& buttonSize,
     bool leftSide, const ALLEGRO_COLOR& tint
@@ -184,3 +182,4 @@ float getInputSourceIconWidth(
     const Inpution::InputSource& s, const ALLEGRO_FONT* font,
     bool condensed, float maxBitmapHeight = 0
 );
+

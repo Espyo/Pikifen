@@ -161,7 +161,8 @@ OnionMenu::OnionMenu(
     gui.addItem(fieldAmountText, "field");
     
     //Change ten at a time button.
-    changeTenButton = new ButtonGuiItem("", game.sysContent.fntStandard);
+    changeTenButton = new IconButtonGuiItem("", game.sysContent.fntStandard, 
+        COLOR_WHITE, nullptr, ALLEGRO_ALIGN_CENTER);
     changeTenButton->forceSquare = true;
     changeTenButton->onActivate =
     [this] (const Point&) {
@@ -169,14 +170,9 @@ OnionMenu::OnionMenu(
     };
     changeTenButton->onDraw =
     [this] (const DrawInfo & draw) {
-        float juicyGrowAmount = changeTenButton->getJuiceValue();
-        drawBitmapInBox(
-            changeTen ?
+        changeTenButton->iconBmp = changeTen ?
             game.sysContent.bmpOnionMenu10 :
-            game.sysContent.bmpOnionMenu1,
-            draw.center, (draw.size * (0.8f + juicyGrowAmount)), true, true,
-            0.0f, draw.tint
-        );
+            game.sysContent.bmpOnionMenu1;
         changeTenButton->defDrawCode(draw);
     };
     changeTenButton->onGetTooltip =
@@ -206,7 +202,8 @@ OnionMenu::OnionMenu(
     gui.addItem(changeTenInput, "change_ten_input");
     
     //Select all button.
-    selectAllButton = new ButtonGuiItem("", game.sysContent.fntStandard);
+    selectAllButton = new IconButtonGuiItem("", game.sysContent.fntStandard, 
+        COLOR_WHITE, nullptr, ALLEGRO_ALIGN_CENTER);
     selectAllButton->forceSquare = true;
     selectAllButton->onActivate =
     [this] (const Point&) {
@@ -214,14 +211,9 @@ OnionMenu::OnionMenu(
     };
     selectAllButton->onDraw =
     [this] (const DrawInfo & draw) {
-        float juicyGrowAmount = selectAllButton->getJuiceValue();
-        drawBitmapInBox(
-            selectAll ?
+        selectAllButton->iconBmp = selectAll ?
             game.sysContent.bmpOnionMenuAll :
-            game.sysContent.bmpOnionMenuSingle,
-            draw.center, (draw.size * (0.8f + juicyGrowAmount)), true, true,
-            0.0f, draw.tint
-        );
+            game.sysContent.bmpOnionMenuSingle;
         selectAllButton->defDrawCode(draw);
     };
     selectAllButton->visible = types.size() > 1;
@@ -288,16 +280,6 @@ OnionMenu::OnionMenu(
         ButtonGuiItem* onionButton =
             new ButtonGuiItem("", game.sysContent.fntStandard);
         onionButton->forceSquare = true;
-        onionButton->onDraw =
-        [this, onionButton] (const DrawInfo & draw) {
-            float juicyGrowAmount = onionButton->getJuiceValue();
-            drawButton(
-                draw.center,
-                draw.size + juicyGrowAmount,
-                "", game.sysContent.fntStandard, COLOR_WHITE,
-                onionButton->focused, 0.0f, draw.tint
-            );
-        };
         onionButton->onActivate =
         [this, t, onionButton] (const Point&) {
             doButtonLogic(false, t, false);
@@ -385,16 +367,6 @@ OnionMenu::OnionMenu(
         ButtonGuiItem* groupButton =
             new ButtonGuiItem("", game.sysContent.fntStandard);
         groupButton->forceSquare = true;
-        groupButton->onDraw =
-        [this, groupButton] (const DrawInfo & draw) {
-            float juicyGrowAmount = groupButton->getJuiceValue();
-            drawButton(
-                draw.center,
-                draw.size + juicyGrowAmount,
-                "", game.sysContent.fntStandard, COLOR_WHITE,
-                groupButton->focused, 0.0f, draw.tint
-            );
-        };
         groupButton->onActivate =
         [this, t, groupButton] (const Point&) {
             doButtonLogic(true, t, false);
@@ -481,16 +453,6 @@ OnionMenu::OnionMenu(
     //Onion's all button.
     onionAllButton =
         new ButtonGuiItem("", game.sysContent.fntStandard);
-    onionAllButton->onDraw =
-    [this] (const DrawInfo & draw) {
-        float juicyGrowAmount = onionAllButton->getJuiceValue();
-        drawButton(
-            draw.center,
-            draw.size + juicyGrowAmount,
-            "", game.sysContent.fntStandard, COLOR_WHITE,
-            onionAllButton->focused, 0.0f, draw.tint
-        );
-    };
     onionAllButton->onActivate =
     [this] (const Point&) {
         doButtonLogic(false, 0, false);
@@ -513,16 +475,6 @@ OnionMenu::OnionMenu(
     //Group's all button.
     groupAllButton =
         new ButtonGuiItem("", game.sysContent.fntStandard);
-    groupAllButton->onDraw =
-    [this] (const DrawInfo & draw) {
-        float juicyGrowAmount = groupAllButton->getJuiceValue();
-        drawButton(
-            draw.center,
-            draw.size + juicyGrowAmount,
-            "", game.sysContent.fntStandard, COLOR_WHITE,
-            groupAllButton->focused, 0.0f, draw.tint
-        );
-    };
     groupAllButton->onActivate =
     [this] (const Point&) {
         doButtonLogic(true, 0, false);

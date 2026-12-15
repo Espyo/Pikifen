@@ -554,7 +554,10 @@ void AreaMenu::initGuiMain() {
                 });
             };
             areaButton->onFocused =
-            [this, a] () { changeInfo(a); };
+            [this, a, areaButton] () { 
+                areaButton->lastFocusTime = game.timePassed;
+                changeInfo(a); 
+            };
             areaButton->onGetTooltip =
             [areaPtr] () { return "Play " + areaPtr->name + "."; };
             listBox->addChild(areaButton);
@@ -632,20 +635,9 @@ void AreaMenu::initGuiMain() {
         
         //Random button.
         ButtonGuiItem* randomButton =
-            new ButtonGuiItem("", game.sysContent.fntStandard);
+            new IconButtonGuiItem("", game.sysContent.fntStandard, 
+                COLOR_WHITE, game.sysContent.bmpRandom, ALLEGRO_ALIGN_CENTER);
         randomButton->forceSquare = true;
-        randomButton->onDraw =
-        [randomButton] (const DrawInfo & draw) {
-            drawButton(
-                draw.center, draw.size, "",
-                game.sysContent.fntStandard, COLOR_WHITE,
-                randomButton->focused, 0.0f, draw.tint
-            );
-            drawBitmapInBox(
-                game.sysContent.bmpRandom,
-                draw.center, draw.size - 8, true, true, 0.0f, draw.tint
-            );
-        };
         randomButton->onActivate =
         [this] (const Point&) {
             size_t areaIdx = game.rng.i(0, (int) (areaButtons.size() - 1));

@@ -71,16 +71,16 @@ void MainMenu::initGuiMainPage() {
     //Button icon positions.
     DataNode* iconsNode = guiFile->getChildByName("icons_to_the_left");
     
-    auto getIconLeft = [&iconsNode] (const string& name, const string& def) {
-        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def));
+    auto getIconAlignment = [&iconsNode] (const string& name, const string& def) {
+        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def)) ? ALLEGRO_ALIGN_LEFT : ALLEGRO_ALIGN_RIGHT;
     };
     
-    bool playIconLeft = getIconLeft("play", "true");
-    bool makeIconLeft = getIconLeft("make", "false");
-    bool helpIconLeft = getIconLeft("help", "true");
-    bool optionsIconLeft = getIconLeft("options", "true");
-    bool statsIconLeft = getIconLeft("statistics", "true");
-    bool quitIconLeft = getIconLeft("quit", "false");
+    int playIconAlignment = getIconAlignment("play", "true");
+    int makeIconAlignment = getIconAlignment("make", "false");
+    int helpIconAlignment = getIconAlignment("help", "true");
+    int optionsIconAlignment = getIconAlignment("options", "true");
+    int statsIconAlignment = getIconAlignment("statistics", "true");
+    int quitIconAlignment = getIconAlignment("quit", "false"); 
     
     //Menu items.
     mainGui.registerCoords("play",       42, 58, 44, 12);
@@ -97,19 +97,8 @@ void MainMenu::initGuiMainPage() {
     
     //Play button.
     ButtonGuiItem* playButton =
-        new ButtonGuiItem("Play", game.sysContent.fntAreaName);
-    playButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_PLAY, draw.center, draw.size, playIconLeft, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            playButton->text, playButton->font,
-            playButton->color, playButton->focused,
-            playButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Play", game.sysContent.fntAreaName,
+        COLOR_WHITE, game.sysContent.bmpMenuIcons[MENU_ICON_PLAY], playIconAlignment);
     playButton->onActivate =
     [this] (const Point&) {
         if(game.statistics.areaEntries == 0) {
@@ -169,19 +158,8 @@ void MainMenu::initGuiMainPage() {
     
     //Make button.
     ButtonGuiItem* makeButton =
-        new ButtonGuiItem("Make", game.sysContent.fntAreaName);
-    makeButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_MAKE, draw.center, draw.size, makeIconLeft, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            makeButton->text, makeButton->font,
-            makeButton->color, makeButton->focused,
-            makeButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Make", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_MAKE], makeIconAlignment);
     makeButton->onActivate =
     [this] (const Point&) {
         transitionGuis(
@@ -195,19 +173,8 @@ void MainMenu::initGuiMainPage() {
     
     //Help button.
     ButtonGuiItem* helpButton =
-        new ButtonGuiItem("Help", game.sysContent.fntAreaName);
-    helpButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_HELP, draw.center, draw.size, helpIconLeft, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            helpButton->text, helpButton->font,
-            helpButton->color, helpButton->focused,
-            helpButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Help", game.sysContent.fntAreaName, 
+            COLOR_WHITE, game.sysContent.bmpMenuIcons[MENU_ICON_HELP], helpIconAlignment);
     helpButton->onActivate =
     [this] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -224,20 +191,8 @@ void MainMenu::initGuiMainPage() {
     
     //Options button.
     ButtonGuiItem* optionsButton =
-        new ButtonGuiItem("Options", game.sysContent.fntAreaName);
-    optionsButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_OPTIONS, draw.center, draw.size, optionsIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            optionsButton->text, optionsButton->font,
-            optionsButton->color, optionsButton->focused,
-            optionsButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Options", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_OPTIONS], optionsIconAlignment);
     optionsButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -256,20 +211,8 @@ void MainMenu::initGuiMainPage() {
     
     //Statistics button.
     ButtonGuiItem* statsButton =
-        new ButtonGuiItem("Statistics", game.sysContent.fntAreaName);
-    statsButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_STATISTICS, draw.center, draw.size, statsIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            statsButton->text, statsButton->font,
-            statsButton->color, statsButton->focused,
-            statsButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Statistics", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_STATISTICS], statsIconAlignment);
     statsButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -288,21 +231,9 @@ void MainMenu::initGuiMainPage() {
     
     //Discord server button.
     ButtonGuiItem* discordButton =
-        new ButtonGuiItem("", game.sysContent.fntAreaName);
+        new IconButtonGuiItem("", game.sysContent.fntAreaName, 
+            COLOR_WHITE, game.sysContent.bmpDiscordIcon, ALLEGRO_ALIGN_CENTER);
     discordButton->forceSquare = true;
-    discordButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawBitmapInBox(
-            game.sysContent.bmpDiscordIcon, draw.center, draw.size * 0.8f,
-            true, true, 0.0f, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            discordButton->text, discordButton->font,
-            discordButton->color, discordButton->focused,
-            discordButton->getJuiceValue(), draw.tint
-        );
-    };
     discordButton->onActivate =
     [] (const Point&) {
         openWebBrowser(DISCORD_SERVER_URL);
@@ -317,21 +248,9 @@ void MainMenu::initGuiMainPage() {
     
     //GitHub page button.
     ButtonGuiItem* githubButton =
-        new ButtonGuiItem("", game.sysContent.fntAreaName);
+        new IconButtonGuiItem("", game.sysContent.fntAreaName, 
+            COLOR_WHITE, game.sysContent.bmpGithubIcon, ALLEGRO_ALIGN_CENTER);
     githubButton->forceSquare = true;
-    githubButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawBitmapInBox(
-            game.sysContent.bmpGithubIcon, draw.center, draw.size * 0.8f,
-            true, true, 0.0f, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            githubButton->text, githubButton->font,
-            githubButton->color, githubButton->focused,
-            githubButton->getJuiceValue(), draw.tint
-        );
-    };
     githubButton->onActivate =
     [] (const Point&) {
         openWebBrowser(GITHUB_PAGE_URL);
@@ -342,24 +261,10 @@ void MainMenu::initGuiMainPage() {
     
     //Exit button.
     mainGui.backItem =
-        new ButtonGuiItem(
-        "Exit", game.sysContent.fntAreaName, game.config.guiColors.bad
+        new IconButtonGuiItem(
+        "Exit", game.sysContent.fntAreaName, game.config.guiColors.bad, 
+        game.sysContent.bmpMenuIcons[MENU_ICON_QUIT], quitIconAlignment
     );
-    mainGui.backItem->onDraw =
-    [this, quitIconLeft] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_QUIT, draw.center, draw.size, quitIconLeft, draw.tint
-        );
-        ButtonGuiItem* backButtonPtr = (ButtonGuiItem*) mainGui.backItem;
-        drawButton(
-            draw.center, draw.size,
-            backButtonPtr->text,
-            backButtonPtr->font,
-            backButtonPtr->color,
-            mainGui.backItem->focused,
-            mainGui.backItem->getJuiceValue(), draw.tint
-        );
-    };
     mainGui.backItem->onActivate =
     [] (const Point&) {
         saveStatistics();
@@ -399,14 +304,14 @@ void MainMenu::initGuiMakePage() {
     //Button icon positions.
     DataNode* iconsNode = guiFile->getChildByName("icons_to_the_left");
     
-    auto getIconLeft = [&iconsNode] (const string& name, const string& def) {
-        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def));
+    auto getIconAlignment = [&iconsNode] (const string& name, const string& def) {
+        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def)) ? ALLEGRO_ALIGN_LEFT : ALLEGRO_ALIGN_RIGHT;
     };
     
-    bool animEditorIconLeft = getIconLeft("animation_editor", "true");
-    bool areaEditorIconLeft = getIconLeft("area_editor", "false");
-    bool particleEditorIconLeft = getIconLeft("particle_editor", "true");
-    bool guiEditorIconLeft = getIconLeft("gui_editor", "false");
+    int animEditorIconAlignment = getIconAlignment("animation_editor", "true");
+    int areaEditorIconAlignment = getIconAlignment("area_editor", "false");
+    int particleEditorIconAlignment = getIconAlignment("particle_editor", "true");
+    int guiEditorIconAlignment = getIconAlignment("gui_editor", "false");
     
     //Menu items.
     makeGui.registerCoords("animation_editor", 27.5, 63, 43, 12);
@@ -421,20 +326,8 @@ void MainMenu::initGuiMakePage() {
     
     //Animation editor button.
     ButtonGuiItem* animEdButton =
-        new ButtonGuiItem("Animations", game.sysContent.fntAreaName);
-    animEdButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_ANIM_EDITOR, draw.center, draw.size, animEditorIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            animEdButton->text, animEdButton->font,
-            animEdButton->color, animEdButton->focused,
-            animEdButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Animations", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_ANIM_EDITOR], animEditorIconAlignment);
     animEdButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -447,20 +340,8 @@ void MainMenu::initGuiMakePage() {
     
     //Area editor button.
     ButtonGuiItem* areaEdButton =
-        new ButtonGuiItem("Areas", game.sysContent.fntAreaName);
-    areaEdButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_AREA_EDITOR, draw.center, draw.size, areaEditorIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            areaEdButton->text, areaEdButton->font,
-            areaEdButton->color, areaEdButton->focused,
-            areaEdButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Areas", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_AREA_EDITOR], areaEditorIconAlignment);
     areaEdButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -473,20 +354,8 @@ void MainMenu::initGuiMakePage() {
     
     //Particle editor button.
     ButtonGuiItem* partEdButton =
-        new ButtonGuiItem("Particles", game.sysContent.fntAreaName);
-    partEdButton->onDraw =
-    [ = ](const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_PARTICLE_EDITOR, draw.center, draw.size,
-            particleEditorIconLeft, draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            partEdButton->text, partEdButton->font,
-            partEdButton->color, partEdButton->focused,
-            partEdButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Particles", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_PARTICLE_EDITOR], particleEditorIconAlignment);
     partEdButton->onActivate =
     [](const Point&) {
         game.fadeMgr.startFade(false, []() {
@@ -499,20 +368,8 @@ void MainMenu::initGuiMakePage() {
     
     //GUI editor button.
     ButtonGuiItem* guiEdButton =
-        new ButtonGuiItem("GUI", game.sysContent.fntAreaName);
-    guiEdButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_GUI_EDITOR, draw.center, draw.size, guiEditorIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            guiEdButton->text, guiEdButton->font,
-            guiEdButton->color, guiEdButton->focused,
-            guiEdButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("GUI", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_GUI_EDITOR], guiEditorIconAlignment);
     guiEdButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -606,12 +463,12 @@ void MainMenu::initGuiPlayPage() {
     //Button icon positions.
     DataNode* iconsNode = guiFile->getChildByName("icons_to_the_left");
     
-    auto getIconLeft = [&iconsNode] (const string& name, const string& def) {
-        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def));
+    auto getIconAlignment = [&iconsNode] (const string& name, const string& def) {
+        return s2b(iconsNode->getChildByName(name)->getValueOrDefault(def)) ? ALLEGRO_ALIGN_LEFT : ALLEGRO_ALIGN_RIGHT;
     };
     
-    bool simpleAreasIconLeft = getIconLeft("simple_areas", "true");
-    bool missionsIconLeft = getIconLeft("missions", "true");
+    int simpleAreasIconAlignment = getIconAlignment("simple_areas", "true");
+    bool missionsIconAlignment = getIconAlignment("missions", "true");
     
     //Menu items.
     playGui.registerCoords("simple",     42, 60, 60, 12.5);
@@ -623,20 +480,8 @@ void MainMenu::initGuiPlayPage() {
     
     //Play a simple area button.
     ButtonGuiItem* simpleButton =
-        new ButtonGuiItem("Simple areas", game.sysContent.fntAreaName);
-    simpleButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_SIMPLE_AREAS, draw.center, draw.size, simpleAreasIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            simpleButton->text, simpleButton->font,
-            simpleButton->color, simpleButton->focused,
-            simpleButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Simple areas", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_SIMPLE_AREAS], simpleAreasIconAlignment);
     simpleButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
@@ -653,20 +498,8 @@ void MainMenu::initGuiPlayPage() {
     
     //Play a mission area button.
     ButtonGuiItem* missionButton =
-        new ButtonGuiItem("Missions", game.sysContent.fntAreaName);
-    missionButton->onDraw =
-    [ = ] (const DrawInfo & draw) {
-        drawMenuButtonIcon(
-            MENU_ICON_MISSIONS, draw.center, draw.size, missionsIconLeft,
-            draw.tint
-        );
-        drawButton(
-            draw.center, draw.size,
-            missionButton->text, missionButton->font,
-            missionButton->color, missionButton->focused,
-            missionButton->getJuiceValue(), draw.tint
-        );
-    };
+        new IconButtonGuiItem("Missions", game.sysContent.fntAreaName, COLOR_WHITE, 
+            game.sysContent.bmpMenuIcons[MENU_ICON_MISSIONS], missionsIconAlignment);
     missionButton->onActivate =
     [] (const Point&) {
         game.fadeMgr.startFade(false, [] () {
