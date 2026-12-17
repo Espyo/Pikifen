@@ -1590,9 +1590,9 @@ void initMakerToolTypes() {
         "Padding around the actual area, in area pixels. "
         "e.g. 32 means 16 area pixels above, 16 below, 16 to the left, "
         "and 16 to the right.";
-    queueParam("shadows", ptBool, pfOpt, "true");
+    queueParam("draw_lighting", ptBool, pfOpt, "true");
     params.back().description =
-        "Whether to draw sector lighting effects.";
+        "Whether to draw the area's lightmap.";
         
     commitTool(
         MAKER_TOOL_TYPE_SAVE_AREA_IMAGE,
@@ -2892,6 +2892,7 @@ void initScriptActionTypes() {
         ScriptActionRunners::setLightColor
     );
 
+    //Set light radius.
     queueParam("radius", ptFloat);
     commitAction(
         SCRIPT_ACTION_SET_LIGHT_RADIUS,

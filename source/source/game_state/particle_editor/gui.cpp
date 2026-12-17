@@ -1157,10 +1157,13 @@ void ParticleEditor::processGuiPanelGeneratorAppearance() {
             saveableTreeNode("light", "Lighting");
         if(lightNode) {
             if(ImGui::Checkbox(
-                "Use light", &loadedGen.baseParticle.emitsLight
+                "Emits light", &loadedGen.baseParticle.emitsLight
             )){
                 changesMgr.markAsChanged();
             }
+            setTooltip(
+                "Have particles light up the terrain and mobs. around them."
+            );
 
             if(loadedGen.baseParticle.emitsLight) {
                 //Light color keyframe editor.
@@ -1186,7 +1189,6 @@ void ParticleEditor::processGuiPanelGeneratorAppearance() {
             ImGui::TreePop();
         }
         
-        //Blend mode text.
         ImGui::Spacer();
 
         ImGui::TreePop();

@@ -46,7 +46,7 @@
  *
  * @param bmpOutput If not nullptr, draw the area onto this.
  * @param bmpView Viewport to use when drawing to a bitmap.
- * @param drawLighting Whether to draw lighting.
+ * @param drawLighting Whether to draw the areas's lightmap.
  */
 void GameplayState::doGameDrawing(
     ALLEGRO_BITMAP* bmpOutput, const Viewport* bmpView,
@@ -1890,7 +1890,7 @@ void GameplayState::drawThrowPreview(Player* player) {
  * @param size Maximum image width or height, in pixels.
  * @param padding Padding around the actual area, in area pixels. Each side
  * of the area receives these many pixels divided by two.
- * @param drawLighting Whether to draw lighting.
+ * @param drawLighting Whether to draw the areas's lightmap.
  * @return The bitmap.
  */
 ALLEGRO_BITMAP* GameplayState::drawToBitmap(

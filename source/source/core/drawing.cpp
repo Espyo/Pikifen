@@ -1124,6 +1124,8 @@ void drawMobShadow(const Mob* m, float deltaZ, float shadowStretch) {
         shadowSize = m->rectangularDim * 1.1f;
     }
     float sunStrength = game.curArea->weatherCondition.getSunStrength();
+    //The sun strength impacts the visibility of shadows. 
+    //If there is no sun (or so little its essentially imperceptible), skip shadow rendering entirely.
     if(sunStrength < 0.001f) return;
     if(shadowStretch <= 0) return;
     
