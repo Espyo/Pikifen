@@ -820,10 +820,7 @@ void drawLiquid(
             av[v].z = 0;
             av[v].color =
                 multAlpha(
-                    tintColor(
-                        textureSector[t]->textureInfo.tint,
-                        mapGray(tsBrightnessMult * 255)
-                    ),
+                    textureSector[t]->textureInfo.tint,
                     alphaMult
                 );
         }
