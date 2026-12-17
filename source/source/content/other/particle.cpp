@@ -38,8 +38,8 @@
 Particle::Particle(
     const Point& center, const float z,
     const float initialSize, const float duration,
-    const PARTICLE_PRIORITY priority, const ALLEGRO_COLOR initialColor,
-    const ALLEGRO_COLOR initialLightColor
+    const PARTICLE_PRIORITY priority, const ALLEGRO_COLOR& initialColor,
+    const ALLEGRO_COLOR& initialLightColor
 ) :
     duration(duration),
     time(duration),

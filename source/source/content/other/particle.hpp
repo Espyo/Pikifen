@@ -262,8 +262,8 @@ public:
         const float initialSize = 0.0f,
         const float duration = 0.0f, const PARTICLE_PRIORITY priority =
             PARTICLE_PRIORITY_MEDIUM,
-        const ALLEGRO_COLOR initialColor = COLOR_WHITE,
-        const ALLEGRO_COLOR initialLightColor = COLOR_BLACK
+        const ALLEGRO_COLOR& initialColor = COLOR_WHITE,
+        const ALLEGRO_COLOR& initialLightColor = COLOR_BLACK
     );
     void draw();
     void setBitmap(
