@@ -787,7 +787,6 @@ void drawLiquid(
             float vy = vPtr->y;
             
             float alphaMult = 1;
-            float tsBrightnessMult = textureSector[t]->brightness / 255.0f;
             
             if(t == 1) {
                 if(!drawSector0) {
@@ -1588,6 +1587,7 @@ void drawSectorLighting(
         );
         if(!sourceSector[0] && !sourceSector[1]) {
             //Can't draw this sector's lighting.
+            prevState.load();
             return;
         }
     } else {
@@ -1596,9 +1596,6 @@ void drawSectorLighting(
     
     bool drawSector0 = true;
     if(!sourceSector[0]) drawSector0 = false;
-    else if(sourceSector[0]->isBottomlessPit) {
-        drawSector0 = false;
-    }
 
     size_t nVertexes = sPtr->triangles.size() * 3;
     ALLEGRO_VERTEX* av = new ALLEGRO_VERTEX[nVertexes];
