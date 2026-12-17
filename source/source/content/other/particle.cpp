@@ -565,7 +565,7 @@ void ParticleGenerator::saveToDataNode(DataNode* node) {
     pGW.write("emits_light", baseParticle.emitsLight);
 
     if(baseParticle.emitsLight) {
-        DataNode* lightSizeNode = baseParticleNode->addNew("light_size");
+        DataNode* lightSizeNode = baseParticleNode->addNew("light_radius");
         GetterWriter plrGW(lightSizeNode);
         
         for(size_t c = 0; c < baseParticle.lightSize.getKeyframeCount(); c++) {

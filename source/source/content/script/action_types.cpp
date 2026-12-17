@@ -2586,7 +2586,7 @@ void ScriptActionRunners::setLightColor(ScriptActionInstRunData& data) {
 
 
 /**
- * @brief Code for the light setting script action type.
+ * @brief Code for the light radius setting script action type.
  *
  * @param data Data about the action call.
  */

@@ -80,9 +80,9 @@ script {
             calculate radius $ratio * 64
             calculate radius $radius + 28
             set_light_radius $radius
-            calculate colorR 255 * $ratio
-            calculate colorG $colorR / 2
-            set_light_color $colorR $colorG 0
+            calculate color_r 255 * $ratio
+            calculate color_g $color_r / 2
+            set_light_color $color_r $color_g 0
         }
         on_land {
             stop

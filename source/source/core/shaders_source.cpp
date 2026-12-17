@@ -250,9 +250,6 @@ uniform vec2 tex_scale;
 //Rotation of the floor texture underneath the water.
 uniform float tex_rotation;
 
-//Brightness of the sector.
-uniform float sector_brightness;
-
 //How far the sector has scrolled by.
 uniform vec2 sector_scroll;
 
@@ -454,7 +451,7 @@ void main() {
     final_pixel.a *= varying_color.a;
 
     //Liquid tint.
-    float liq_alpha = surface_color.a * sector_brightness;
+    float liq_alpha = surface_color.a;
     liq_alpha *= alpha;
 
     //And add it to the final output!
@@ -495,7 +492,6 @@ void main() {
     shine_scale = max(shine_scale, 0.0);
 
     //Multiply by alpha and brightness after, since we want these to apply no matter what.
-    shine_scale *= sector_brightness;
     shine_scale *= shine_color.a;
     shine_scale *= alpha;
 
