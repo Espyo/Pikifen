@@ -360,14 +360,7 @@ void Liquid::tick(float deltaT) {
         Mob* mPtr = freezeCaughtMobs[m];
         
         bool mustRemove = false;
-        const auto it =
-            std::find(
-                game.states.gameplay->mobs.all.begin(),
-                game.states.gameplay->mobs.all.end(),
-                mPtr
-            );
-            
-        if(it == game.states.gameplay->mobs.all.end()) {
+        if(!isInContainer(game.states.gameplay->mobs.all, mPtr)) {
             mustRemove = true;
         }
         if(mPtr->health <= 0.0f) {
@@ -536,7 +529,7 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
         if(s != game.content.statusTypes.list.end()) {
             freezeMobStatus = s->second;
         } else {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown status type \"" + freezeMobStatusStr + "\"!",
                 freezeMobStatusNode

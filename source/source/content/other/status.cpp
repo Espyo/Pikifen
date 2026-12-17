@@ -105,8 +105,8 @@ Status* StatusManager::activate(StatusType* statusType) {
 bool StatusManager::applyBuildup(StatusType* statusType, float overrideAmount) {
     //Add it to the buildup list if it's not already there.
     auto buildupIt =
-        std::find_if(
-            buildups.begin(), buildups.end(),
+        findInContainerIf(
+            buildups,
     [statusType] (const StatusBuildup & s) {
         return s.type == statusType;
     }
@@ -619,7 +619,7 @@ void StatusType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
     [this] (DataNode * node, const string& str, ParticleGenerator** pg) {
         if(node) {
             if(!isInMap(game.content.particleGens.list, str)) {
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "Unknown particle generator \"" +
                     str + "\"!", node

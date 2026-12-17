@@ -405,45 +405,6 @@ void GuiEditor::processGuiDialogOptionsControls() {
         "Default: " +
         b2s(OPTIONS::EDITORS_D::MMB_PAN) + "."
     );
-    
-    //Grid interval text.
-    ImGui::Text(
-        "Grid interval: %f", game.options.guiEd.gridInterval
-    );
-    
-    //Increase grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "+",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalIncreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Increase the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Plus"
-    );
-    
-    //Decrease grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "-",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalDecreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Decrease the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Minus"
-    );
 }
 
 
@@ -486,6 +447,14 @@ void GuiEditor::processGuiMenuBar() {
         if(ImGui::BeginMenu("Editor")) {
         
             processGuiMenuBarEditor();
+            ImGui::EndMenu();
+            
+        }
+        
+        //Edit menu.
+        if(ImGui::BeginMenu("Edit")) {
+        
+            processGuiMenuBarEdit();
             ImGui::EndMenu();
             
         }
@@ -548,6 +517,33 @@ void GuiEditor::processGuiMenuBar() {
         
         ImGui::EndMenuBar();
     }
+}
+
+
+/**
+ * @brief Processes the edit widgets in the
+ * Dear ImGui menu bar for this frame.
+ */
+void GuiEditor::processGuiMenuBarEdit() {
+    //Increase grid interval button.
+    if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
+        gridIntervalIncreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Increase the spacing on the grid.\n"
+        "Default grid spacing: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Plus"
+    );
+    
+    //Decrease grid interval button.
+    if(ImGui::MenuItem("Decrease grid interval", "Shift+Minus")) {
+        gridIntervalDecreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Decrease the spacing on the grid.\n"
+        "Default grid spacing: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Minus"
+    );
 }
 
 
@@ -768,6 +764,28 @@ void GuiEditor::processGuiPanelCustomItem() {
         "before or after this one depends on the order in the list above."
     );
     
+    //Parent combobox.
+    int selectedParentIdx = -1;
+    vector<string> possibleParentINames = { "" };
+    vector<string> possibleParentLabels = { NONE_OPTION };
+    forIdx(i, allItems) {
+        if(allItems[i] == curItemPtr) continue;
+        possibleParentINames.push_back(allItems[i]->name);
+        possibleParentLabels.push_back(allItems[i]->name);
+        if(curItemPtr->parent == allItems[i]->name) {
+            selectedParentIdx = (int) possibleParentLabels.size() - 1;
+        }
+    }
+    if(selectedParentIdx == -1) selectedParentIdx = 0;
+    if(ImGui::Combo("Parent", &selectedParentIdx, possibleParentLabels)) {
+        curItemPtr->parent = possibleParentINames[selectedParentIdx];
+        changesMgr.markAsChanged();
+    }
+    setTooltip(
+        "If you want this item to go inside of another one, specify\n"
+        "the parent item here."
+    );
+    
     //Description input.
     if(ImGui::InputText("Description", &curItemPtr->description)) {
         changesMgr.markAsChanged();
@@ -783,6 +801,7 @@ void GuiEditor::processGuiPanelCustomItem() {
         curItemPtr->type == CUSTOM_GUI_ITEM_TYPE_9_SLICE
     ) {
         //Choose the image button.
+        ImGui::Spacer();
         if(ImGui::Button("Choose image...")) {
             openBitmapDialog(
             [this, curItemPtr] (const string& bmp) {
@@ -815,6 +834,7 @@ void GuiEditor::processGuiPanelCustomItem() {
         
     } else if(curItemPtr->type == CUSTOM_GUI_ITEM_TYPE_TEXT) {
         //Text input.
+        ImGui::Spacer();
         if(ImGui::InputText("Text", &curItemPtr->text)) {
             changesMgr.markAsChanged();
         }
@@ -849,7 +869,7 @@ void GuiEditor::processGuiPanelCustomItem() {
             curItemPtr->textAlignment = alignmentInt;
             changesMgr.markAsChanged();
         }
-        setTooltip("Text alignment.");
+        setTooltip("Text horizontal alignment.");
         
     } else {
         if(
@@ -859,6 +879,7 @@ void GuiEditor::processGuiPanelCustomItem() {
             curItemPtr->type == CUSTOM_GUI_ITEM_TYPE_CIRCLE
         ) {
             //Thickness value.
+            ImGui::Spacer();
             if(
                 ImGui::DragFloat(
                     "Thickness", &curItemPtr->thickness, 0.05f, 0.001f, FLT_MAX
@@ -1089,6 +1110,15 @@ void GuiEditor::processGuiPanelItem() {
         }
         changesMgr.markAsChanged();
     }
+    
+    //Clip children checkbox.
+    ImGui::Spacer();
+    if(ImGui::Checkbox("Clip children", &curItemPtr->clipChildren)) {
+        changesMgr.markAsChanged();
+    }
+    setTooltip(
+        "Whether children items get visually cut off at the edges of this item."
+    );
 }
 
 

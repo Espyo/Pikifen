@@ -116,6 +116,8 @@ private:
     TransformationWidget curTransformationWidget;
     
     struct {
+
+    public:
     
         //Selected pack.
         string pack;
@@ -189,6 +191,7 @@ private:
     void processGuiDialogOptionsControls();
     void processGuiDialogOptionsMisc();
     void processGuiMenuBar();
+    void processGuiMenuBarEdit();
     void processGuiMenuBarEditor();
     void processGuiMenuBarView();
     void processGuiPanelCustom();

@@ -24,6 +24,8 @@ class PikminType;
 
 namespace ONION_MENU {
 extern const string GUI_FILE_PATH;
+extern const float INPUT_ANIMATION_TIME_SCALE;
+extern const float INPUT_ANIMATION_VALUE;
 extern const size_t NR_TYPES_VISIBLE;
 extern const float RED_TEXT_DURATION;
 extern const string TYPE_GUI_FILE_PATH;
@@ -51,7 +53,9 @@ enum ONION_TRANSFER_RESULT {
 /**
  * @brief Info about a given Pikmin type in an Onion menu.
  */
-struct OnionMenuPikminType {
+class OnionMenuPikminType {
+
+public:
 
     //--- Public members ---
     
@@ -76,11 +80,13 @@ struct OnionMenuPikminType {
  * @brief Info about the Onion menu currently being presented to
  * the player.
  */
-struct OnionMenu {
+class OnionMenu {
+
+public:
 
     //--- Public members ---
     
-    //Pointer to the struct with nest information.
+    //Pointer to the nest information.
     PikminNest* nestPtr = nullptr;
     
     //Pointer to the leader responsible.
@@ -101,6 +107,10 @@ struct OnionMenu {
     //Which GUI items are in red right now, if any, and how much time left.
     map<GuiItem*, float> redItems;
     
+    //Are the items being displayed and controlled in a
+    //"spatial navigation only" mode, or a "mouse only" mode?
+    bool spatNavMode = false;
+    
     //Ok button GUI item. Cache for convenience.
     ButtonGuiItem* okButton = nullptr;
     
@@ -112,6 +122,12 @@ struct OnionMenu {
     
     //List of GUI items for the Onion amounts. Cache for convenience.
     vector<GuiItem*> onionAmountItems;
+    
+    //List of GUI items for the Onion button input icons. Cache for convenience.
+    vector<GuiItem*> onionButtonInputItems;
+    
+    //List of GUI items for the group button input icons. Cache for convenience.
+    vector<GuiItem*> groupButtonInputItems;
     
     //List of GUI items for the group icons. Cache for convenience.
     vector<GuiItem*> groupIconItems;
@@ -155,7 +171,7 @@ struct OnionMenu {
     //Time left until the menu finishes closing.
     float closingTimer = 0.0f;
     
-    //Is the struct meant to be deleted?
+    //Is the object meant to be deleted?
     bool toDelete = false;
     
     
@@ -168,15 +184,15 @@ struct OnionMenu {
     ONION_TRANSFER_RESULT canAddToOnion(size_t typeIdx);
     void confirm();
     void growButtons();
-    void handleAllegroEvent(const ALLEGRO_EVENT& ev);
+    void handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
     void handlePlayerAction(const Inpution::Action& action);
     void startClosing();
     void tick(float deltaT);
     bool toggleChangeTen();
     bool toggleSelectAll();
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //Is it currently closing?
@@ -190,5 +206,6 @@ struct OnionMenu {
     string getTransferAmountStr();
     void makeGuiItemRed(GuiItem* item);
     void update();
+    void updateSpatNavMode();
     
 };

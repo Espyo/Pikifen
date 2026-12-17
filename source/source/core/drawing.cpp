@@ -446,7 +446,7 @@ void drawHealth(
  * @param timeSpent Total time spent. Used for animating.
  */
 void drawHighlightedRectRegion(
-    const Point& center, const Point& size, float angle,
+    const Point& center, const Point& size, Angle angle,
     const ALLEGRO_COLOR& color, float timeSpent
 ) {
     const float CORNER_RADIUS = 2.0f;
@@ -1313,12 +1313,16 @@ void drawMouseCursor(const ALLEGRO_COLOR& color) {
  * is needed, the default one will be used.
  * @param tint Color to tint the icon with.
  * @param skipIfNone Skips drawing if there are no binds for that action.
+ * @param mandatory If true, the item appears even if the "show GUI input icons"
+ * option is disabled.
  */
 void drawPlayerActionInputSourceIcon(
     PLAYER_ACTION_TYPE actionTypeId, const Point& where, const Point& maxSize,
     bool condensed, const ALLEGRO_FONT* font, const ALLEGRO_COLOR& tint,
-    bool skipIfNone
+    bool skipIfNone, bool mandatory
 ) {
+    if(!game.options.misc.showGuiInputIcons && !mandatory) return;
+    
     vector<Inpution::Bind> binds =
         game.controls.findBinds(actionTypeId);
         
@@ -1342,7 +1346,9 @@ void drawPlayerActionInputSourceIcon(
             bindSourceType == Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS ||
             bindSourceType ==
             Inpution::INPUT_SOURCE_TYPE_CONTROLLER_ANALOG_BUTTON;
-        if(game.hardware.lastInputWasController != bindIsController) continue;
+        bool lastInputWasController =
+            game.hardware.lastInputDevice == DEVICE_CONTROLLER;
+        if(lastInputWasController != bindIsController) continue;
         bindIdx = b;
         break;
     }

@@ -489,6 +489,33 @@ void AreaEditor::deleteEdge(Edge* ePtr) {
 
 
 /**
+ * @brief Removes and deletes the selected decals.
+ */
+void AreaEditor::deleteSelectedDecals() {
+    const set<size_t>& selectedDecals = decalSelection.getItemIdxs();
+    vector<size_t> decalIdxsToDelete(
+        selectedDecals.begin(), selectedDecals.end()
+    );
+    
+    while(!decalIdxsToDelete.empty()) {
+        size_t decalIdxToDelete = decalIdxsToDelete[0];
+        
+        //Delete it.
+        delete game.curArea->decals[decalIdxToDelete];
+        eraseInVector(game.curArea->decals, decalIdxToDelete);
+        
+        //Adjust the indexes of the next ones to process.
+        decalIdxsToDelete.erase(decalIdxsToDelete.begin());
+        forIdx(d, decalIdxsToDelete) {
+            adjustMisalignedIdx(
+                decalIdxsToDelete[d], decalIdxToDelete, false
+            );
+        }
+    }
+}
+
+
+/**
  * @brief Removes and deletes the selected edges. The sectors on each side
  * of the edge are merged, so the smallest sector will be deleted. In addition,
  * this operation will remove and delete any sectors that would
@@ -544,7 +571,7 @@ void AreaEditor::deleteSelectedMobs() {
                     eraseInVector(m2Ptr->links, l);
                     eraseInVector(m2Ptr->linkIdxs, l);
                 } else {
-                    adjustMisalignedIndex(
+                    adjustMisalignedIdx(
                         m2Ptr->linkIdxs[l], mobIdxToDelete, false
                     );
                     l++;
@@ -555,7 +582,7 @@ void AreaEditor::deleteSelectedMobs() {
                 if(m2Ptr->storedInside == mobIdxToDelete) {
                     m2Ptr->storedInside = INVALID;
                 } else {
-                    adjustMisalignedIndex(
+                    adjustMisalignedIdx(
                         m2Ptr->storedInside, mobIdxToDelete, false
                     );
                 }
@@ -569,7 +596,7 @@ void AreaEditor::deleteSelectedMobs() {
                 if(cPtr->mobIdxs[m] == mobIdxToDelete) {
                     eraseInVector(cPtr->mobIdxs, m);
                 } else {
-                    adjustMisalignedIndex(
+                    adjustMisalignedIdx(
                         cPtr->mobIdxs[m], mobIdxToDelete, false
                     );
                     m++;
@@ -584,7 +611,7 @@ void AreaEditor::deleteSelectedMobs() {
         //Adjust the indexes of the next ones to process.
         mobIdxsToDelete.erase(mobIdxsToDelete.begin());
         forIdx(m, mobIdxsToDelete) {
-            adjustMisalignedIndex(mobIdxsToDelete[m], mobIdxToDelete, false);
+            adjustMisalignedIdx(mobIdxsToDelete[m], mobIdxToDelete, false);
         }
     }
 }
@@ -615,7 +642,7 @@ void AreaEditor::deleteSelectedPathLinks() {
         //Adjust the indexes of the next ones to process.
         linksIdxsToDelete.erase(linksIdxsToDelete.begin());
         forIdx(l, linksIdxsToDelete) {
-            adjustMisalignedIndex(linksIdxsToDelete[l], linkIdxToDelete, false);
+            adjustMisalignedIdx(linksIdxsToDelete[l], linkIdxToDelete, false);
         }
     }
 }
@@ -646,7 +673,7 @@ void AreaEditor::deleteSelectedPathStops() {
         //Adjust the indexes of the next ones to process.
         stopIdxsToDelete.erase(stopIdxsToDelete.begin());
         forIdx(s, stopIdxsToDelete) {
-            adjustMisalignedIndex(stopIdxsToDelete[s], stopIdxToDelete, false);
+            adjustMisalignedIdx(stopIdxsToDelete[s], stopIdxToDelete, false);
         }
     }
 }
@@ -672,7 +699,7 @@ void AreaEditor::deleteSelectedRegions() {
                 continue;
             }
             if(ePtr->idxParam == 0) continue;
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 ePtr->idxParam, regionIdxToDelete, false
             );
         }
@@ -684,7 +711,7 @@ void AreaEditor::deleteSelectedRegions() {
         //Adjust the indexes of the next ones to process.
         regionIdxsToDelete.erase(regionIdxsToDelete.begin());
         forIdx(r, regionIdxsToDelete) {
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 regionIdxsToDelete[r], regionIdxToDelete, false
             );
         }
@@ -711,7 +738,7 @@ void AreaEditor::deleteSelectedTreeShadows() {
         //Adjust the indexes of the next ones to process.
         shadowIdxsToDelete.erase(shadowIdxsToDelete.begin());
         forIdx(s, shadowIdxsToDelete) {
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 shadowIdxsToDelete[s], shadowIdxToDelete, false
             );
         }
@@ -782,7 +809,7 @@ void AreaEditor::findProblems() {
     findProblemsLoneEdge();
     if(problemType != EPT_NONE_YET) return;
     
-    findProblemsMissingLeader();
+    findProblemsNoLeader();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsTypelessMob();
@@ -815,13 +842,16 @@ void AreaEditor::findProblems() {
     findProblemsPathStopOnLink();
     if(problemType != EPT_NONE_YET) return;
     
-    findProblemsMissingTexture();
+    findProblemsNoTexture();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsUnknownTexture();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsPathStopsIntersecting();
+    if(problemType != EPT_NONE_YET) return;
+    
+    findProblemsUnknownDecal();
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsUnknownTreeShadow();
@@ -858,6 +888,9 @@ void AreaEditor::findProblems() {
     if(problemType != EPT_NONE_YET) return;
     
     findProblemsNoMissionScoreCri();
+    if(problemType != EPT_NONE_YET) return;
+    
+    findProblemsNoAreaInfo();
     if(problemType != EPT_NONE_YET) return;
     
     //All good!
@@ -1146,10 +1179,49 @@ void AreaEditor::findProblemsLonePathStop() {
 
 
 /**
+ * @brief Checks for any missing info in the area, and fills the problem
+ * info if so.
+ */
+void AreaEditor::findProblemsNoAreaInfo() {
+    if(game.curArea->name.empty()) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area name!";
+        problemDescription =
+            "The area has no name. You should give it a proper name.";
+        return;
+    }
+    if(game.curArea->description.empty()) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area description!";
+        problemDescription =
+            "The area has no description. "
+            "You should give it an interesting description.";
+        return;
+    }
+    if(game.curArea->tags.empty()) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area tags!";
+        problemDescription =
+            "The area has no tags. "
+            "You should give it some so it's easier to find and categorize.";
+        return;
+    }
+    if(game.curArea->thumbnail.use_count() == 0) {
+        problemType = EPT_NO_AREA_INFO;
+        problemTitle = "No area thumbnail!";
+        problemDescription =
+            "The area has no thumbnail. "
+            "You should create an image that represents it.";
+        return;
+    }
+}
+
+
+/**
  * @brief Checks for any missing leaders in the area, and fills the problem
  * info if so.
  */
-void AreaEditor::findProblemsMissingLeader() {
+void AreaEditor::findProblemsNoLeader() {
     bool hasLeader = false;
     forIdx(m, game.curArea->mobGenerators) {
         if(
@@ -1162,7 +1234,7 @@ void AreaEditor::findProblemsMissingLeader() {
         }
     }
     if(!hasLeader) {
-        problemType = EPT_MISSING_LEADER;
+        problemType = EPT_NO_LEADER;
         problemTitle = "No leader!";
         problemDescription =
             "You need at least one leader to actually play.";
@@ -1174,7 +1246,7 @@ void AreaEditor::findProblemsMissingLeader() {
  * @brief Checks for any missing texture in the area, and fills the problem
  * info if so.
  */
-void AreaEditor::findProblemsMissingTexture() {
+void AreaEditor::findProblemsNoTexture() {
     forIdx(s, game.curArea->sectors) {
         Sector* sPtr = game.curArea->sectors[s];
         if(sPtr->edges.empty()) continue;
@@ -1185,7 +1257,7 @@ void AreaEditor::findProblemsMissingTexture() {
         ) {
             problemSectorPtr = sPtr;
             problemType = EPT_UNKNOWN_TEXTURE;
-            problemTitle = "Sector with missing texture!";
+            problemTitle = "Sector with no texture!";
             problemDescription =
                 "Give it a valid texture.";
             return;
@@ -1692,6 +1764,25 @@ void AreaEditor::findProblemsTypelessMob() {
 
 
 /**
+ * @brief Checks for any unknown decal texture in the area, and fills the
+ * problem info if so.
+ */
+void AreaEditor::findProblemsUnknownDecal() {
+    forIdx(d, game.curArea->decals) {
+        if(game.curArea->decals[d]->bitmap == game.bmpError) {
+            problemDecalPtr = game.curArea->decals[d];
+            problemType = EPT_UNKNOWN_DECAL;
+            problemTitle = "Decal with invalid texture!";
+            problemDescription =
+                "Texture name: \"" +
+                game.curArea->decals[d]->bmpName + "\".";
+            return;
+        }
+    }
+}
+
+
+/**
  * @brief Checks for any unknown texture in the area, and fills the problem
  * info if so.
  */
@@ -1824,12 +1915,12 @@ void AreaEditor::getAffectedSectors(
  * @return The closest edge.
  */
 Edge* AreaEditor::getClosestEdgeToAngle(
-    Vertex* vPtr, float angle, bool clockwise,
-    float* outClosestEdgeAngle
+    Vertex* vPtr, Angle angle, bool clockwise,
+    Angle* outClosestEdgeAngle
 ) const {
     Edge* bestEdge = nullptr;
-    float bestAngleDiff = 0;
-    float bestEdgeAngle = 0;
+    Angle bestAngleDiff = 0;
+    Angle bestEdgeAngle = 0;
     
     forIdx(e, vPtr->edges) {
         Edge* ePtr = vPtr->edges[e];
@@ -2776,6 +2867,14 @@ void AreaEditor::resizeEverything(float mults[2]) {
     }
     forIdx(s, game.curArea->pathStops) {
         game.curArea->pathStops[s]->calculateDists();
+    }
+    
+    forIdx(d, game.curArea->decals) {
+        Decal* dPtr = game.curArea->decals[d];
+        dPtr->pose.pos.x *= mults[0];
+        dPtr->pose.pos.y *= mults[1];
+        dPtr->pose.size.x *= mults[0];
+        dPtr->pose.size.y *= mults[1];
     }
     
     forIdx(s, game.curArea->treeShadows) {

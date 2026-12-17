@@ -649,55 +649,6 @@ void AreaEditor::processGuiDialogOptionsMisc() {
     ImGui::Unindent();
     game.options.areaEd.advancedMode = (bool) interfaceModeI;
     
-    //Selection transformation checkbox.
-    ImGui::Checkbox(
-        "Selection transformation", &game.options.areaEd.selTrans
-    );
-    setTooltip(
-        "If true, when you select two or more things, some handles\n"
-        "will appear, allowing you to scale or rotate them together.\n"
-        "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
-    );
-    
-    //Grid interval text.
-    ImGui::Text(
-        "Grid interval: %i", (int) game.options.areaEd.gridInterval
-    );
-    
-    //Increase grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "+",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalIncreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Increase the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Plus"
-    );
-    
-    //Decrease grid interval button.
-    ImGui::SameLine();
-    if(
-        ImGui::Button(
-            "-",
-            ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-        )
-    ) {
-        gridIntervalDecreaseCmd(1.0f);
-    }
-    setTooltip(
-        "Decrease the spacing on the grid.\n"
-        "Default: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) +
-        ".",
-        "Shift + Minus"
-    );
-    
     //Auto-backup interval value.
     int backupInterval = game.options.areaEd.backupInterval;
     ImGui::SetNextItemWidth(64.0f);
@@ -1022,6 +973,56 @@ void AreaEditor::processGuiMenuBarEdit() {
     setTooltip(
         "Deletes the selected things, if applicable.",
         "Delete"
+    );
+    
+    //Separator.
+    ImGui::Separator();
+    
+    //Selection transformation checkbox.
+    ImGui::MenuItem(
+        "Selection transformation", "", &game.options.areaEd.selTrans
+    );
+    setTooltip(
+        "If true, when you select two or more things, some handles\n"
+        "will appear, allowing you to scale or rotate them together.\n"
+        "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
+    );
+
+    //Separator.
+    ImGui::Separator();
+
+    //Increase grid interval button.
+    if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
+        gridIntervalIncreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Double the spacing on the grid, from " +
+        i2s(game.options.areaEd.gridInterval) + " to " +
+        i2s(
+            std::min(
+                game.options.areaEd.gridInterval * 2.0f,
+                AREA_EDITOR::MAX_GRID_INTERVAL
+            )
+        ) + ".\n"
+        "Default grid spacing: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Plus"
+    );
+    
+    //Decrease grid interval button.
+    if(ImGui::MenuItem("Decrease grid interval", "Shift+Minus")) {
+        gridIntervalDecreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Half the spacing on the grid, from " +
+        i2s(game.options.areaEd.gridInterval) + " to " +
+        i2s(
+            std::max(
+                AREA_EDITOR::MIN_GRID_INTERVAL,
+                game.options.areaEd.gridInterval / 2.0f
+            )
+        ) + ".\n"
+        "Default grid spacing: " + i2s(OPTIONS::AREA_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Minus"
     );
 }
 
@@ -1527,7 +1528,25 @@ void AreaEditor::processGuiMobScriptVars(MobGen* mPtr) {
 void AreaEditor::processGuiPanelDetails() {
     ImGui::BeginChild("details");
     
-    if(subState == EDITOR_SUB_STATE_NEW_SHADOW) {
+    if(subState == EDITOR_SUB_STATE_NEW_DECAL) {
+    
+        //Creation explanation text.
+        ImGui::TextWrapped(
+            "Use the canvas to place a decal. It'll appear where "
+            "you click."
+        );
+        
+        //Creation cancel button.
+        if(ImGui::Button("Cancel", ImVec2(-1.0f, 32.0f))) {
+            setStatus();
+            subState = EDITOR_SUB_STATE_NONE;
+        }
+        setTooltip(
+            "Cancel the creation.",
+            "Escape"
+        );
+        
+    } else if(subState == EDITOR_SUB_STATE_NEW_SHADOW) {
     
         //Creation explanation text.
         ImGui::TextWrapped(
@@ -1555,30 +1574,83 @@ void AreaEditor::processGuiPanelDetails() {
         //Panel title text.
         panelTitle("DETAILS");
         
-        //Tree shadows node.
-        if(saveableTreeNode("details", "Tree shadows")) {
+        //Tabs.
+        ImGui::Spacer();
+        if(ImGui::BeginTabBar("tabTabs")) {
         
-            processGuiPanelDetailsShadows();
-            ImGui::TreePop();
+            //Data tab.
+            if(ImGui::BeginTabItem("Data")) {
             
+                if(detailsMode != DETAILS_MODE_DATA) {
+                    clearSelections();
+                    decalsSelCtrl.disable(true);
+                    shadowsSelCtrl.disable(true);
+                }
+                detailsMode = DETAILS_MODE_DATA;
+                
+                //Ambiance node.
+                if(saveableTreeNode("details", "Ambiance")) {
+                
+                    processGuiPanelDetailsAmbiance();
+                    ImGui::TreePop();
+                }
+                
+                //Background node.
+                ImGui::Spacer();
+                if(saveableTreeNode("details", "Background")) {
+                
+                    processGuiPanelDetailsBackground();
+                    ImGui::TreePop();
+                }
+                
+                ImGui::EndTabItem();
+                
+            }
+            
+            //Decals tab.
+            if(ImGui::BeginTabItem("Decals")) {
+            
+                if(detailsMode != DETAILS_MODE_DECALS) {
+                    clearSelections();
+                    decalsSelCtrl.enable(true);
+                    shadowsSelCtrl.disable(true);
+                }
+                detailsMode = DETAILS_MODE_DECALS;
+                
+                //Decals node.
+                if(saveableTreeNode("details", "Decals")) {
+                
+                    processGuiPanelDetailsDecals();
+                    ImGui::TreePop();
+                }
+                
+                ImGui::EndTabItem();
+                
+            }
+            
+            //Tree shadows tab.
+            if(ImGui::BeginTabItem("Shadows")) {
+            
+                if(detailsMode != DETAILS_MODE_SHADOWS) {
+                    clearSelections();
+                    decalsSelCtrl.disable(true);
+                    shadowsSelCtrl.enable(true);
+                }
+                detailsMode = DETAILS_MODE_SHADOWS;
+                
+                //Shadows node.
+                if(saveableTreeNode("details", "Tree shadows")) {
+                
+                    processGuiPanelDetailsShadows();
+                    ImGui::TreePop();
+                }
+                
+                ImGui::EndTabItem();
+                
+            }
+            
+            ImGui::EndTabBar();
         }
-        
-        //Ambiance node.
-        ImGui::Spacer();
-        if(saveableTreeNode("details", "Ambiance")) {
-        
-            processGuiPanelDetailsAmbiance();
-            ImGui::TreePop();
-        }
-        
-        //Background node.
-        ImGui::Spacer();
-        if(saveableTreeNode("details", "Background")) {
-        
-            processGuiPanelDetailsBackground();
-            ImGui::TreePop();
-        }
-        
     }
     
     ImGui::EndChild();
@@ -1830,7 +1902,7 @@ void AreaEditor::processGuiPanelDetailsBackground() {
         );
         
         //Background texture angle value.
-        float bgBmpAngle =
+        Angle bgBmpAngle =
             normalizeAngle(game.curArea->bgBmpTrans.rot);
         if(
             ImGui::SliderAngleWithContext(
@@ -1875,6 +1947,178 @@ void AreaEditor::processGuiPanelDetailsBackground() {
         );
         
         ImGui::TreePop();
+        
+    }
+}
+
+
+/**
+ * @brief Processes the Dear ImGui decals widgets in the
+ * area details control panel for this frame.
+ */
+void AreaEditor::processGuiPanelDetailsDecals() {
+    //Nav box start.
+    size_t curDecalIdx = decalSelection.getSingleItemIdx();
+    processGuiNavBoxStart(
+        "decal", "Decal", "", &curDecalIdx,
+    [this] () { return game.curArea->decals.size(); },
+    [this] () { return decalSelection.getCount(); }
+    );
+    
+    //Previous decal button.
+    if(processGuiNavBoxPrev()) {
+        decalSelection.setSingle(curDecalIdx);
+    }
+    
+    //Current Decal text.
+    processGuiNavBoxCur();
+    
+    //Next Decal button.
+    if(processGuiNavBoxNext()) {
+        decalSelection.setSingle(curDecalIdx);
+    }
+    
+    //Nav box second line setup.
+    processGuiNavBoxSecondLine(2);
+    
+    //New Decal button.
+    if(
+        processGuiNavWidgetNew(
+            &curDecalIdx, game.curArea->decals.size()
+        )
+    ) {
+        addNewDecalCmd(1.0f);
+    }
+    setTooltip(
+        "Start creating a new decal.\n"
+        "Click on the canvas where you want the decal to be.",
+        "N"
+    );
+    
+    //Delete decal button.
+    ImGui::SameLine();
+    if(decalSelection.getCount() > 0) {
+        if(
+            processGuiNavWidgetDel(
+                &curDecalIdx, game.curArea->decals.size()
+            )
+        ) {
+            deleteDecalCmd(1.0f);
+        }
+        setTooltip(
+            "Delete the selected decal.",
+            "Delete"
+        );
+    } else {
+        processGuiNavBoxPlaceholder();
+    }
+    
+    //End the nav box.
+    processGuiNavBoxEnd();
+    
+    if(decalSelection.hasOne()) {
+        Decal* curDecal =
+            game.curArea->decals[
+                decalSelection.getSingleItemIdx()
+            ];
+            
+        //Choose the decal image button.
+        if(ImGui::Button("Choose image...")) {
+            openBitmapDialog(
+            [this, curDecal] (const string& bmp) {
+                if(bmp != curDecal->bmpName) {
+                    //New image, delete the old one.
+                    registerChange("decal image change");
+                    if(curDecal->bitmap != game.bmpError) {
+                        game.content.bitmaps.list.free(
+                            curDecal->bmpName
+                        );
+                    }
+                    curDecal->bmpName = bmp;
+                    curDecal->bitmap =
+                        game.content.bitmaps.list.get(
+                            curDecal->bmpName, nullptr, false
+                        );
+                }
+                setStatus("Picked a decal image successfully.");
+            },
+            FOLDER_NAMES::TEXTURES
+            );
+        }
+        setTooltip(
+            "Choose which texture to use from the game's content."
+        );
+        
+        //Decal image name text.
+        ImGui::SameLine();
+        monoText("%s", curDecal->bmpName.c_str());
+        setTooltip("Internal name:\n" + curDecal->bmpName);
+        
+        //Decal center value.
+        Point decalCenter = curDecal->pose.pos;
+        if(
+            ImGui::DragFloat2("Center", (float*) &decalCenter)
+        ) {
+            registerChange("decal center change");
+            curDecal->pose.pos = decalCenter;
+        }
+        setTooltip(
+            "Center coordinates of the decal.",
+            "", WIDGET_EXPLANATION_DRAG
+        );
+        
+        //Decal size value.
+        Point decalSize = curDecal->pose.size;
+        if(
+            processGuiWidgetsSize(
+                "Size", decalSize,
+                1.0f, selectedDecalKeepAspectRatio, false,
+                -FLT_MAX
+            )
+        ) {
+            registerChange("decal size change");
+            curDecal->pose.size = decalSize;
+        };
+        setTooltip(
+            "Width and height of the decal.",
+            "", WIDGET_EXPLANATION_DRAG
+        );
+        
+        //Decal aspect ratio checkbox.
+        ImGui::Indent();
+        ImGui::Checkbox(
+            "Keep aspect ratio",
+            &selectedDecalKeepAspectRatio
+        );
+        ImGui::Unindent();
+        setTooltip("Keep the aspect ratio when resizing the image.");
+        
+        //Decal angle value.
+        Angle decalAngle =
+            normalizeAngle(curDecal->pose.angle);
+        if(
+            ImGui::SliderAngleWithContext(
+                "Angle", &decalAngle, 0, 360, "%.2f"
+            )
+        ) {
+            registerChange("decal angle change");
+            curDecal->pose.angle = decalAngle;
+        }
+        setTooltip(
+            "Angle of the decal.",
+            "", WIDGET_EXPLANATION_SLIDER
+        );
+        
+        //Decal tint color.
+        ALLEGRO_COLOR decalTint = curDecal->tint;
+        if(ImGui::ColorEdit4("Tint", (float*) &decalTint)) {
+            registerChange("decal tint change");
+            curDecal->tint = decalTint;
+        }
+        setTooltip(
+            "Tint color. You can use this to control how "
+            "opaque the decal is."
+        );
         
     }
 }
@@ -2022,7 +2266,7 @@ void AreaEditor::processGuiPanelDetailsShadows() {
         setTooltip("Keep the aspect ratio when resizing the image.");
         
         //Tree shadow angle value.
-        float shadowAngle =
+        Angle shadowAngle =
             normalizeAngle(curShadow->pose.angle);
         if(
             ImGui::SliderAngleWithContext(
@@ -2124,7 +2368,7 @@ void AreaEditor::processGuiPanelEdge() {
                 );
                 
                 //Angle arrow widget.
-                float angle =
+                Angle angle =
                     getAngle(v2p(ePtr->vertexes[0]), v2p(ePtr->vertexes[1]));
                 angle +=
                     s == 0 ? -(TAU / 4.0f) : (TAU / 4.0f);
@@ -2495,7 +2739,7 @@ void AreaEditor::processGuiPanelGameplayRegions() {
         );
         
         //Region angle value.
-        float regionAngle = curRegion->pose.angle;
+        Angle regionAngle = curRegion->pose.angle;
         if(
             ImGui::SliderAngleWithContext(
                 "Angle", &regionAngle, 0, 360, "%.2f"
@@ -4135,7 +4379,7 @@ void AreaEditor::processGuiPanelMissionMobGroups() {
                     continue;
                 }
                 if(ePtr->idxParam == 0) continue;
-                adjustMisalignedIndex(
+                adjustMisalignedIdx(
                     ePtr->idxParam, prevCurMobGroupIdx, true
                 );
             }
@@ -4170,7 +4414,7 @@ void AreaEditor::processGuiPanelMissionMobGroups() {
                         continue;
                     }
                     if(ePtr->idxParam == 0) continue;
-                    adjustMisalignedIndex(
+                    adjustMisalignedIdx(
                         ePtr->idxParam, prevCurMobGroupIdx, false
                     );
                 }
@@ -4506,7 +4750,7 @@ void AreaEditor::processGuiPanelMob() {
     }
     
     //Object angle value.
-    float mobAngle = normalizeAngle(mPtr->angle);
+    Angle mobAngle = normalizeAngle(mPtr->angle);
     ImGui::Spacer();
     if(ImGui::SliderAngleWithContext("Angle", &mobAngle, 0, 360, "%.2f")) {
         registerChange("object angle change");
@@ -5480,7 +5724,7 @@ void AreaEditor::processGuiPanelReview() {
         }
         setTooltip(
             "Create a new reminder for yourself.\n"
-            "Reminders are saved in your user data, not in the area."
+            "Reminders are saved in your user data, not in the area's data."
         );
         
         //Delete reminder button.

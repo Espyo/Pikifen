@@ -131,7 +131,7 @@ void GameplayState::doGameDrawing(
         if(game.perfMon) {
             game.perfMon->startMeasurement("Drawing -- In-game text");
         }
-        if(game.makerTools.hud) {
+        if(game.makerTools.showingHud) {
             drawInGameText(&player);
         }
         if(game.perfMon) {
@@ -145,7 +145,7 @@ void GameplayState::doGameDrawing(
                 player.closestGroupMember[BUBBLE_RELATION_CURRENT]->
                 type->mainColor;
         }
-        if(player.leaderPtr && game.makerTools.hud) {
+        if(player.leaderPtr && game.makerTools.showingHud) {
             cursorColor =
                 changeColorLighting(
                     cursorColor, player.leaderCursorHeightDiffLight
@@ -160,7 +160,7 @@ void GameplayState::doGameDrawing(
             game.perfMon->startMeasurement("Drawing -- HUD");
         }
         
-        if(game.makerTools.hud) {
+        if(game.makerTools.showingHud) {
             player.hud->gui.draw();
             player.inventory->gui.draw();
             
@@ -188,7 +188,7 @@ void GameplayState::doGameDrawing(
     }
     
     //Layer 9 -- System stuff.
-    if(game.makerTools.hud) {
+    if(game.makerTools.showingHud) {
         if(areaTitleFadeTimer.timeLeft > 0) {
             drawLoadingScreen(
                 game.curArea->name, game.curArea->subtitle,
@@ -436,7 +436,7 @@ void GameplayState::drawCutsceneMessageBox() {
         ),
         Point(32.0f),
         true, game.sysContent.fntSlim,
-        mapAlpha(cutsceneMsgBox->advanceButtonAlpha * 255)
+        mapAlpha(cutsceneMsgBox->advanceButtonAlpha * 255), true, true
     );
     
     //Draw the message's text.
@@ -538,7 +538,7 @@ void GameplayState::drawCutsceneMessageBox() {
                         y + lineHeight / 2.0f
                     ),
                     Point(tokenFinalWidth, lineHeight),
-                    true, game.sysContent.fntSlim, COLOR_WHITE, false
+                    true, game.sysContent.fntSlim, COLOR_WHITE, false, true
                 );
                 break;
             }
@@ -586,7 +586,7 @@ void GameplayState::drawDebugTools(Player* player) {
     //rawStickCoords.y = game.controls.mgr.rawSticks[0][0][1];
     rawStickCoords.x = inputAnalogStick[0];
     rawStickCoords.y = inputAnalogStick[1];
-    float rawStickAngle, rawStickMag;
+    Angle rawStickAngle, rawStickMag;
     coordinatesToAngle(
         rawStickCoords, &rawStickAngle, &rawStickMag
     );
@@ -696,7 +696,7 @@ void GameplayState::drawDebugTools(Player* player) {
     //cleanStickCoords.y =
     //    game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_DOWN) -
     //    game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_UP);
-    float cleanStickAngle;
+    Angle cleanStickAngle;
     float cleanStickMag;
     coordinatesToAngle(
         cleanStickCoords, &cleanStickAngle, &cleanStickMag
@@ -860,7 +860,7 @@ void GameplayState::drawInGameText(Player* player) {
         }
         
         //Maker tool -- draw hitboxes.
-        if(game.makerTools.hitboxes) {
+        if(game.makerTools.showingHitboxes) {
             Sprite* s;
             mobPtr->getSpriteData(&s, nullptr, nullptr);
             if(s) {
@@ -890,7 +890,7 @@ void GameplayState::drawInGameText(Player* player) {
         }
         
         //Maker tool -- draw collision.
-        if(game.makerTools.collision) {
+        if(game.makerTools.showingCollision) {
             if(mobPtr->type->pushesWithHitboxes) {
                 Sprite* s;
                 mobPtr->getSpriteData(&s, nullptr, nullptr);
@@ -947,7 +947,7 @@ void GameplayState::drawInGameText(Player* player) {
     //Maker tool -- draw path info.
     if(
         game.makerTools.inspectedMob &&
-        game.makerTools.pathInfo &&
+        game.makerTools.showingPathInfo &&
         game.makerTools.inspectedMob->pathInfo
     ) {
         const ALLEGRO_COLOR BLOCKED_LINE_COLOR = al_map_rgba(255, 0, 0, 200);
@@ -1064,7 +1064,7 @@ void GameplayState::drawInGameText(Player* player) {
     }
     
     //Maker tool -- draw reaches.
-    if(game.makerTools.inspectedMob && game.makerTools.reaches) {
+    if(game.makerTools.inspectedMob && game.makerTools.showingReaches) {
         const ALLEGRO_COLOR FAR_REACH_COLOR = al_map_rgba(192, 64, 64, 192);
         const ALLEGRO_COLOR NEAR_REACH_COLOR = al_map_rgba(64, 192, 64, 192);
         
@@ -1167,7 +1167,7 @@ void GameplayState::drawLeaderCursor(
     
     //Whistle rings.
     size_t nRings = player->whistle.rings.size();
-    float leaderCursorAngle =
+    Angle leaderCursorAngle =
         getAngle(player->leaderPtr->center, player->leaderCursorWorld);
     float leaderCursorDist =
         Distance(
@@ -1223,7 +1223,7 @@ void GameplayState::drawLeaderCursor(
         for(unsigned char d = 0; d < WHISTLE::N_DOT_COLORS; d++) {
             for(unsigned char d2 = 0; d2 < 16; d2++) {
                 unsigned char currentDot = d2 * WHISTLE::N_DOT_COLORS + d;
-                float angle =
+                Angle angle =
                     TAU / nDots *
                     currentDot -
                     WHISTLE::DOT_SPIN_SPEED * areaTimePassed;
@@ -1277,7 +1277,7 @@ void GameplayState::drawLeaderCursor(
     if(
         game.options.misc.showLeaderCursorCounter &&
         player->leaderPtr->group->curStandbyType &&
-        !(game.makerTools.freeCamMode && !game.makerTools.freeCamFrozen)
+        !(game.makerTools.inControlCam && !game.makerTools.controlCamFrozen)
     ) {
         forIdx(m, player->leaderPtr->group->members) {
             Mob* mPtr = player->leaderPtr->group->members[m];
@@ -1594,16 +1594,16 @@ void GameplayState::drawPrecipitation() {
  * @param color Color to draw with.
  */
 void GameplayState::drawReach(
-    const Point& center, float angle, float radius,
-    float reachAngle, float reachRadius,
+    const Point& center, Angle angle, float radius,
+    Angle reachAngle, float reachRadius,
     const ALLEGRO_COLOR& color
 ) {
     const float THICKNESS = 3.0f;
     
     if(reachAngle <= 0.0f || reachRadius <= 0.0f) return;
     
-    float angle1 = angle - reachAngle / 2.0f;
-    float angle2 = angle + reachAngle / 2.0f;
+    Angle angle1 = angle - reachAngle / 2.0f;
+    Angle angle2 = angle + reachAngle / 2.0f;
     al_draw_arc(
         center.x, center.y, radius + reachRadius, angle1, angle2 - angle1,
         color, THICKNESS
@@ -1678,8 +1678,8 @@ void GameplayState::drawThrowPreview(Player* player) {
     Distance leaderToDestDist(
         player->leaderPtr->center, player->throwDest
     );
-    float throwHAngle = 0.0f;
-    float throwVAngle = 0.0f;
+    Angle throwHAngle = 0.0f;
+    Angle throwVAngle = 0.0f;
     float throwSpeed = 0.0f;
     float throwHSpeed = 0.0f;
     coordinatesToAngle(
@@ -2037,6 +2037,7 @@ void GameplayState::drawWorldComponents(
     //but this is a nice estimate.
     components.reserve(
         game.curArea->sectors.size() + //Sectors.
+        game.curArea->decals.size() + //Decals.
         mobs.all.size() + //Mob shadows.
         mobs.all.size() + //Mobs.
         particles.getCount() //Particles.
@@ -2057,6 +2058,24 @@ void GameplayState::drawWorldComponents(
         WorldComponent c;
         c.sectorPtr = sPtr;
         c.z = sPtr->floorZ;
+        components.push_back(c);
+    }
+    
+    //Decals.
+    forIdx(d, game.curArea->decals) {
+        Decal* dPtr = game.curArea->decals[d];
+        
+        if(
+            !bmpOutput &&
+            !rectanglesIntersect(dPtr->bbox, view.worldCorners)
+        ) {
+            //Off-camera.
+            continue;
+        }
+        
+        WorldComponent c;
+        c.decalPtr = dPtr;
+        if(dPtr->floorSector) c.z = dPtr->floorSector->floorZ + 0.001f;
         components.push_back(c);
     }
     
@@ -2234,6 +2253,9 @@ void GameplayState::drawWorldComponents(
                 game.wallOffsetEffectBuffer,
                 1.0f, view
             );
+            
+        } else if(cPtr->decalPtr) {
+            cPtr->decalPtr->draw();
             
         } else if(cPtr->mobShadowPtr) {
             float deltaZ = 0;
