@@ -1372,7 +1372,7 @@ void AreaEditor::processGuiMobScriptVars(MobGen* mPtr) {
         registerChange("script vars change");
     }
     setTooltip(
-        "Whether this object is lit.\n"
+        "Apply a bright white light around the mob.\n"
         "This has no effect if the mob already emits a light.\n"
         "(Variable name: \"lit\".)",
         "",

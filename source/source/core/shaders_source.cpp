@@ -120,6 +120,8 @@ readonly layout(std430, binding = 3) buffer mobLayout
     readonly float light_entries[];
 };
 
+//Quantity of lights to render. 
+//Should be equal to (size(light_entries) / lightBufferSize)
 uniform int light_count;
 
 //Fragment shader input for texture coordinates.
@@ -128,6 +130,7 @@ in vec2 varying_texcoord;
 //Fragment shader input for the tint.
 in vec4 varying_color;
 
+//Fragment shader output for final tint.
 out vec4 fragColor;
 
 //Alpha of the blackout effect [0 - 1].
@@ -136,6 +139,8 @@ uniform float alpha;
 //Dimensions of the lightmap texture.
 uniform ivec2 lightmap_size;
 
+//Returns the combined lighting effect for a specified UV value.
+//Starts with the base lightmap, and additively blends all the lights.
 vec4 getColor(vec2 xy) {
     //Standard vertex tinting.
     vec4 fadeVal;

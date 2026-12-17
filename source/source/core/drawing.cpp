@@ -1568,7 +1568,7 @@ void drawSectorTexture(
 
 
 /**
- * @brief Draws the lighting of a sector.
+ * @brief Draws the base lighting of a sector from its brightness.
  *
  * @param sPtr Pointer to the sector.
  * @param where X and Y offset.
@@ -1579,7 +1579,6 @@ void drawSectorLighting(
     Sector* sPtr, const Point& where, float scale, float alpha
 ) {
     if(!sPtr) return;
-    if(sPtr->isBottomlessPit) return;
 
     AllegroBlenderState prevState;
     prevState.save();
@@ -1649,7 +1648,9 @@ void drawSectorLighting(
         av[v].u = vx;
         av[v].v = vy;
         av[v].z = 0;
-        //Incrementing the rgb 
+        //Incrementing the RGB.
+        //Since we are going to multiply this lightmap onto the sector, brightness corresponds to transparency.
+        //In addition, only using the RGB channels makes applying colored lights simpler.
         av[v].color = mapGray(brightness + (255 - brightness) * (1 - alpha));
     }
     
