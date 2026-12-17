@@ -2568,7 +2568,7 @@ void ScriptActionRunners::setHuntable(ScriptActionInstRunData& data) {
 
 
 /**
- * @brief Code for the light setting script action type.
+ * @brief Code for the light color setting script action type.
  *
  * @param data Data about the action call.
  */

@@ -215,7 +215,7 @@ void drawFilledRoundedRectangle(
  * @param size Width and height.
  * @param color Color of the rectangle.
  * @param texture Texture, if any.
- * @param uv UV mapping to give the rectangle
+ * @param uv UV mapping to give the rectangle.
  */
 void drawPrimRect(
     const Point& tl, const Point& size, const ALLEGRO_COLOR color,

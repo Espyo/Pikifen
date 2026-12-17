@@ -1163,7 +1163,7 @@ void ParticleEditor::processGuiPanelGeneratorAppearance() {
             }
 
             if(loadedGen.baseParticle.emitsLight) {
-                //Light Color keyframe editor.
+                //Light color keyframe editor.
                 if(
                     keyframeEditor(
                         "Light Color", loadedGen.baseParticle.lightColor,
@@ -1173,7 +1173,7 @@ void ParticleEditor::processGuiPanelGeneratorAppearance() {
                     changesMgr.markAsChanged();
                 }
 
-                //Light Size keyframe editor.
+                //Light size keyframe editor.
                 if(
                     keyframeEditor(
                         "Light Size", loadedGen.baseParticle.lightSize,

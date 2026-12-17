@@ -116,7 +116,7 @@ const int lightBufferSize = 6;
 
 readonly layout(std430, binding = 3) buffer mobLayout
 {
-    //Formatted in (x, y, radius, r, g, b)
+    //Formatted as (x, y, radius, r, g, b).
     readonly float light_entries[];
 };
 
@@ -165,12 +165,12 @@ vec4 getColor(vec2 xy) {
 
 void main() {
 
-    //Get the base color
+    //Get the base color.
     vec4 finalColor = getColor(varying_texcoord);
 
     //Brighten the image by the alpha.
     //Since this shader should use multiplicative blending,
-    //This has the same effect as setting alpha.
+    //this has the same effect as setting the alpha.
     finalColor.r += 1 - alpha;
     finalColor.g += 1 - alpha;
     finalColor.b += 1 - alpha;

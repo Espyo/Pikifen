@@ -10,13 +10,13 @@
 
 #include <algorithm>
 
-//For openGL functions
+//For OpenGL functions.
 #define ALLEGRO_UNSTABLE
 
 #if defined(_WINDOWS)
-    //We need to define windows.h so gl.h can compile on windows
+    //We need to define windows.h so gl.h can compile on Windows.
     //Of course, for whatever reason, windows.h defines Polygon, which
-    //we use all over in geometry_utils.h
+    //we use all over in geometry_utils.h.
     //Thankfully, defining NOGDI removes it
     //https://stackoverflow.com/questions/14846072/include-windows-h-defines-many-symbols-in-the-global-namespace-like-polygon
     #define NOGDI
@@ -1383,7 +1383,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
         al_create_bitmap(view.windowRect.size.x, view.windowRect.size.y);
     al_set_target_bitmap(lightingBuffer);
     
-    //Clear to daylight Color
+    //Clear to daylight color.
     ALLEGRO_COLOR baseColor = game.curArea->weatherCondition.getDaylightColor();
     baseColor.r += (1 - baseColor.a);
     baseColor.g += (1 - baseColor.a);
@@ -1393,7 +1393,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
     
 
     al_use_transform(&view.worldToWindowTransform);
-    //Draw Tree shadows
+    //Draw tree shadows.
     drawTreeShadows();
 
     //Draw sector lighting.
@@ -1421,19 +1421,19 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
     };
     al_set_shader_int_vector("lightmap_size", 2, &bmp_size[0], 1);
 
-    //Bind the lights 
+    //Bind the lights.
     vector<float> lightData;
     int lightCount = 0;
     
-    //Mob lights
+    //Mob lights.
     for(size_t m = 0; m < mobs.all.size(); m++) {
         Mob* mPtr = mobs.all[m];
 
         ALLEGRO_COLOR lightColor = mPtr->lightColor;
-        //Use mob's radius if <= 0
+        //Use mob's radius if <= 0.
         float finalRadius = mPtr->lightRadius < 0.0f ? 
             mPtr->radius * 4.0f : mPtr->lightRadius;
-        //Only draw mobs that have a light that'll render
+        //Only draw mobs that have a light that'll render.
         if(
             hasFlag(mPtr->flags, MOB_FLAG_HIDDEN) ||
             lightColor == COLOR_BLACK ||
@@ -1450,7 +1450,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
             lightData.push_back(y);
             lightData.push_back(finalRadius * view.cam.zoom);
 
-            //Light color
+            //Light color.
             lightData.push_back(lightColor.r * lightColor.a);
             lightData.push_back(lightColor.g * lightColor.a);
             lightData.push_back(lightColor.b * lightColor.a);
@@ -1458,7 +1458,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
         }
     }
     
-    //Particle Lights
+    //Particle lights.
     vector<WorldComponent> allParts;
     particles.fillComponentList(allParts, view.worldCorners);
     for(size_t p = 0; p < allParts.size(); p++) {
@@ -1474,7 +1474,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
         lightData.push_back(y);
         lightData.push_back(pPtr->lightSize.get(t) * view.cam.zoom);
 
-        //Light color
+        //Light color.
         lightData.push_back(finalColor.r * finalColor.a);
         lightData.push_back(finalColor.g * finalColor.a);
         lightData.push_back(finalColor.b * finalColor.a);
@@ -1495,7 +1495,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
     }
     al_set_shader_int("light_count", lightCount);
 
-    //Set the multiply blender
+    //Set the multiply blender.
     AllegroBlenderState prevState;
     prevState.save();
     al_set_blender(ALLEGRO_ADD, ALLEGRO_DEST_COLOR, ALLEGRO_ZERO);
@@ -1504,7 +1504,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
     //Draw the buffer onto the main output.
     drawBitmap(lightingBuffer, view.windowRect.center, view.windowRect.size);
 
-    //Cleanup
+    //Cleanup.
     al_destroy_bitmap(lightingBuffer);
     prevState.load();
     al_use_shader(nullptr);
