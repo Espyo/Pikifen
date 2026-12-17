@@ -1472,7 +1472,7 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
         al_transform_coordinates(&view.worldToWindowTransform, &x, &y);
         lightData.push_back(x);
         lightData.push_back(y);
-        lightData.push_back(pPtr->lightSize.get(t) * view.cam.zoom);
+        lightData.push_back(pPtr->lightRadius.get(t) * view.cam.zoom);
 
         //Light color.
         lightData.push_back(finalColor.r * finalColor.a);

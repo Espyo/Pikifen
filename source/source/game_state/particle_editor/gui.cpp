@@ -1179,7 +1179,7 @@ void ParticleEditor::processGuiPanelGeneratorAppearance() {
                 //Light size keyframe editor.
                 if(
                     keyframeEditor(
-                        "Light Size", loadedGen.baseParticle.lightSize,
+                        "Light Size", loadedGen.baseParticle.lightRadius,
                         selectedLightSizeKeyframe
                     )
                 ) {

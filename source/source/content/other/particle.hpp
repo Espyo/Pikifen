@@ -237,7 +237,7 @@ public:
     bool emitsLight = false;
 
     //Current light size, in diameter.
-    KeyframeInterpolator<float> lightSize;
+    KeyframeInterpolator<float> lightRadius;
 
     //Current light color. COLOR_BLACK for no light
     KeyframeInterpolator<ALLEGRO_COLOR> lightColor;

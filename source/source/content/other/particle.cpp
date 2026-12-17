@@ -437,8 +437,8 @@ void ParticleGenerator::loadFromDataNode(
     pRS.set("blend_type", blendInt);
     pRS.set("emits_light", baseParticle.emitsLight);
     if(baseParticle.emitsLight) {
-        baseParticle.lightSize.loadFromDataNode(
-            baseParticleNode->getChildByName("light_size")
+        baseParticle.lightRadius.loadFromDataNode(
+            baseParticleNode->getChildByName("light_radius")
         );
         baseParticle.lightColor.loadFromDataNode(
             baseParticleNode->getChildByName("light_color")
@@ -568,8 +568,8 @@ void ParticleGenerator::saveToDataNode(DataNode* node) {
         DataNode* lightSizeNode = baseParticleNode->addNew("light_radius");
         GetterWriter plrGW(lightSizeNode);
         
-        for(size_t c = 0; c < baseParticle.lightSize.getKeyframeCount(); c++) {
-            auto keyframe = baseParticle.lightSize.getKeyframe(c);
+        for(size_t c = 0; c < baseParticle.lightRadius.getKeyframeCount(); c++) {
+            auto keyframe = baseParticle.lightRadius.getKeyframe(c);
             plrGW.write(f2s(keyframe.first), keyframe.second);
         }
 

@@ -22,15 +22,7 @@ base{
 	duration=0.2000
 	friction=0.0000
 	blend_type=0
-	emits_light=true
-	light_size{
-		0.0000=16.0000
-		1.0000=1000.0000
-	}
-	light_color{
-		0.0000=255 255 255
-		1.0000=255 255 255 0
-	}
+	emits_light=false
 	color{
 		0.0000=255 255 255
 		1.0000=255 255 255 0
