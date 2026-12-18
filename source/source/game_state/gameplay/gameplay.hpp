@@ -524,7 +524,7 @@ private:
     //Is input enabled, for reasons outside the readyForInput variable?
     bool isInputAllowed = false;
     
-    //Bitmap that lights up the area when in blackout mode.
+    //Pre-allocated bitmap for drawing lighting effects onto.
     ALLEGRO_BITMAP* lightmapBmp = nullptr;
     
     //Information about the current Onion menu, if any.
@@ -576,7 +576,7 @@ private:
     void drawLeaderCursor(Player* player, const ALLEGRO_COLOR& color);
     void drawInGameText(Player* player);
     void drawBigMsg();
-    void drawLightingFilter(const Viewport& view);
+    void drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lightingBuffer);
     void drawCutsceneMessageBox();
     void drawOnionMenu();
     void drawPauseMenu();

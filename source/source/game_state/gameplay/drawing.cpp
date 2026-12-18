@@ -60,10 +60,13 @@ void GameplayState::doGameDrawing(
     
     Viewport prevViewport;
     AllegroBlenderState prevBlender;
+    ALLEGRO_BITMAP* prevLightmap;
     
     if(bmpOutput) {
+        prevLightmap = lightmapBmp;
         prevViewport = players[0].view;
         players[0].view = *bmpView;
+        lightmapBmp = al_create_bitmap(bmpView->windowRect.size.x, bmpView->windowRect.size.y);
         al_set_target_bitmap(bmpOutput);
         prevBlender.save();
         al_set_separate_blender(
@@ -112,7 +115,7 @@ void GameplayState::doGameDrawing(
             game.perfMon->startMeasurement("Drawing -- Lighting");
         }
         if(drawLighting) {
-            drawLightingFilter(player.view);
+            drawLightingFilter(player.view, lightmapBmp);
         }
         if(game.perfMon) {
             game.perfMon->finishMeasurement();
@@ -120,6 +123,7 @@ void GameplayState::doGameDrawing(
 
         //Finish dumping to a bitmap image here.
         if(bmpOutput) {
+            lightmapBmp = prevLightmap;
             prevBlender.load();
             players[0].view = prevViewport;
             al_set_target_backbuffer(game.display);
@@ -1331,9 +1335,10 @@ void GameplayState::drawLeaderCursor(
 /**
  * @brief Draws the full-window effects that will represent lighting.
  *
- * @param view Viewport to draw to.
+ * @param view Viewport to draw.
+ * @param lightingBuffer Pre-allocated bitmap to draw lighting effects onto.
  */
-void GameplayState::drawLightingFilter(const Viewport& view) {
+void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lightingBuffer) {
     al_use_transform(&game.identityTransform);
     
     //Draw the fog effect.
@@ -1379,8 +1384,6 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
     
     ALLEGRO_BITMAP* oldBitmap = al_get_target_bitmap();
 
-    ALLEGRO_BITMAP* lightingBuffer = 
-        al_create_bitmap(view.windowRect.size.x, view.windowRect.size.y);
     al_set_target_bitmap(lightingBuffer);
     
     //Clear to daylight color.
@@ -1505,7 +1508,6 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
     drawBitmap(lightingBuffer, view.windowRect.center, view.windowRect.size);
 
     //Cleanup.
-    al_destroy_bitmap(lightingBuffer);
     prevState.load();
     al_use_shader(nullptr);
     
