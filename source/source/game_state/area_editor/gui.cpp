@@ -1365,27 +1365,6 @@ void AreaEditor::processGuiMobScriptVars(MobGen* mPtr) {
     }
     varsInWidgets["max_health"] = true;
 
-    //Lighting checkbox.
-    bool lit = false;
-    vars.getValue("lit", lit);
-    if(ImGui::Checkbox("Lit ", &lit)) {
-        registerChange("script vars change");
-    }
-    setTooltip(
-        "Apply a bright white light around the mob.\n"
-        "This has no effect if the mob already emits a light.\n"
-        "(Variable name: \"lit\".)",
-        "",
-        WIDGET_EXPLANATION_DRAG
-    );
-    
-    if(!lit) {
-        vars.erase("lit");
-    } else {
-        vars.setValue("lit", lit);
-    }
-    varsInWidgets["lit"] = true;
-
     
     //Now, dynamically create widgets for all properties this mob type has.
     
