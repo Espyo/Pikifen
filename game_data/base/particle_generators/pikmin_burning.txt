@@ -1,4 +1,4 @@
-name=Pikmin Burning
+name=Pikmin burning
 description=A small constant flame. Used, for instance, when a Pikmin is burning up.
 maker=Espyo
 version=1.0.0

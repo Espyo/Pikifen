@@ -121,7 +121,7 @@ readonly layout(std430, binding = 3) buffer mobLayout
 };
 
 //Quantity of lights to render. 
-//Should be equal to (size(light_entries) / lightBufferSize)
+//Should be equal to (size(light_entries) / lightBufferSize).
 uniform int light_count;
 
 //Fragment shader input for texture coordinates.

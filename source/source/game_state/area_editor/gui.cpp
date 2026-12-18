@@ -1365,7 +1365,7 @@ void AreaEditor::processGuiMobScriptVars(MobGen* mPtr) {
     }
     varsInWidgets["max_health"] = true;
 
-    //Lighting properties.
+    //Lighting checkbox.
     bool lit = false;
     vars.getValue("lit", lit);
     if(ImGui::Checkbox("Lit ", &lit)) {
