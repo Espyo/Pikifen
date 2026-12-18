@@ -976,9 +976,6 @@ public:
     //Sparkle effect.
     ALLEGRO_BITMAP* bmpSparkle = nullptr;
     
-    //Spotlight for blackout.
-    ALLEGRO_BITMAP* bmpSpotlight = nullptr;
-    
     //Swarm arrow.
     ALLEGRO_BITMAP* bmpSwarmArrow = nullptr;
     
