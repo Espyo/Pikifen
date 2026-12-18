@@ -60,7 +60,7 @@ void GameplayState::doGameDrawing(
     
     Viewport prevViewport;
     AllegroBlenderState prevBlender;
-    ALLEGRO_BITMAP* prevLightmap;
+    ALLEGRO_BITMAP* prevLightmap = nullptr;
     
     if(bmpOutput) {
         prevLightmap = lightmapBmp;
@@ -123,6 +123,7 @@ void GameplayState::doGameDrawing(
 
         //Finish dumping to a bitmap image here.
         if(bmpOutput) {
+            al_destroy_bitmap(lightmapBmp);
             lightmapBmp = prevLightmap;
             prevBlender.load();
             players[0].view = prevViewport;

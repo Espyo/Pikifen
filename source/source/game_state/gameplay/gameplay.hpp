@@ -524,7 +524,7 @@ private:
     //Is input enabled, for reasons outside the readyForInput variable?
     bool isInputAllowed = false;
     
-    //Pre-allocated bitmap for drawing lighting effects onto.
+    //Bitmap for drawing lighting effects onto.
     ALLEGRO_BITMAP* lightmapBmp = nullptr;
     
     //Information about the current Onion menu, if any.
