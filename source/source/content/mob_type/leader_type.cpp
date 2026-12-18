@@ -108,11 +108,6 @@ void LeaderType::loadCatProperties(DataNode* file) {
         lRS, "light", "use \"antenna_light\"",
         lightStr, &lightNode
     );
-    //DEPRECATED in 1.3.0 by "antenna_light_color".
-    deprecatedReaderSetter(
-        lRS, "light_color", "use \"antenna_light_color\"",
-        antennaLightBmpTint
-    );
     //DEPRECATED in 1.3.0 by "antenna_light_particle_color".
     deprecatedReaderSetter(
         lRS, "light_particle_color", "use \"antenna_light_particle_color\"",
