@@ -3,7 +3,6 @@ description = Tricknolls don't do much, but are a convenient spot for Glow Pikmi
 
 area_editor_recommend_links_from = true
 area_editor_tips = Link this to a Lumiknoll so the delivered Glow Pellets can grow Glow Pikmin out of it.
-blackout_radius = 80
 delivery_animation = toss
 delivery_area_radius = 75
 has_nest_menu = false
