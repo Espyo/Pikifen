@@ -1314,9 +1314,7 @@ void GameplayState::load() {
         return;
     }
     
-    if(!game.curArea->weatherCondition.blackoutStrength.empty()) {
-        lightmapBmp = al_create_bitmap(game.winW, game.winH);
-    }
+    lightmapBmp = al_create_bitmap(game.winW, game.winH);
     if(!game.curArea->weatherCondition.fogColor.empty()) {
         bmpFog =
             generateFogBitmap(

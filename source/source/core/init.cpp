@@ -1590,9 +1590,9 @@ void initMakerToolTypes() {
         "Padding around the actual area, in area pixels. "
         "e.g. 32 means 16 area pixels above, 16 below, 16 to the left, "
         "and 16 to the right.";
-    queueParam("shadows", ptBool, pfOpt, "true");
+    queueParam("draw_lighting", ptBool, pfOpt, "true");
     params.back().description =
-        "Whether to draw tree shadows.";
+        "Whether to draw the area's lightmap.";
         
     commitTool(
         MAKER_TOOL_TYPE_SAVE_AREA_IMAGE,
@@ -2880,6 +2880,24 @@ void initScriptActionTypes() {
         SCRIPT_ACTION_SET_HOLDABLE,
         "set_holdable",
         ScriptActionRunners::setHoldable
+    );
+
+    //Set light color.
+    queueParam("red", ptInt);
+    queueParam("green", ptInt);
+    queueParam("blue", ptInt);
+    commitAction(
+        SCRIPT_ACTION_SET_LIGHT_COLOR,
+        "set_light_color",
+        ScriptActionRunners::setLightColor
+    );
+
+    //Set light radius.
+    queueParam("radius", ptFloat);
+    commitAction(
+        SCRIPT_ACTION_SET_LIGHT_RADIUS,
+        "set_light_radius",
+        ScriptActionRunners::setLightRadius
     );
     
     //Set limb animation.

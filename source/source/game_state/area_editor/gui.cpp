@@ -1364,6 +1364,7 @@ void AreaEditor::processGuiMobScriptVars(MobGen* mPtr) {
         vars.setValue("max_health", maxHealth);
     }
     varsInWidgets["max_health"] = true;
+
     
     //Now, dynamically create widgets for all properties this mob type has.
     

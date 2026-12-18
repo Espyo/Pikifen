@@ -898,6 +898,8 @@ Misc. things (to be implemented whenever)
         And mission sequences, where you have to beat a mission before playing the next in the sequence? Or have unlock criteria, like a mission only unlocking if another one is cleared, or if another one has a platinum medal, or if the player beat that other one with no Pikmin deaths (thanks Helodity)
     Code cleanup
         Switch angles to vectors?
+        Rename particle's "size" to radius?
+            Size might not exactly correlate to the radius like it does for lights
     Change some things to an entity component system
         Bouncers, interactables, scales, and more could just be normal mobs but with the corresponding components
         A defeated enemy becoming a carriable corpse, as well as any mob becoming carriable, could also be a component

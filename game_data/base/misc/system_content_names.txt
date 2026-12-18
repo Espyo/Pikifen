@@ -49,7 +49,6 @@ graphics {
     smack = effects/smack
     smoke = effects/smoke
     sparkle = effects/sparkle
-    spotlight = effects/spotlight
     swarm_arrow = gui/swarm_arrow
     throw_invalid = gui/throw_invalid
     throw_preview = gui/throw_preview

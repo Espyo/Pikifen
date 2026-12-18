@@ -2,7 +2,6 @@ name = Lumiknoll
 description = Lumiknolls are used to create new Glow Pikmin. Watch out, since enemies can destroy them!
 
 auto_eject = true
-blackout_radius = 150
 delivery_animation = toss
 delivery_area_radius = 130
 eject_grown_pikmin = true
@@ -10,6 +9,8 @@ has_nest_menu = false
 height = 200
 inactive_logic = all_logic
 leg_body_parts = hole; hole_2
+light_color = 96 128 96
+light_radius = 256
 max_health = 1000
 nutrient_families = glow_pellet
 nutrients_per_seed = 3

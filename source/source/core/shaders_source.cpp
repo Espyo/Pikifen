@@ -100,6 +100,93 @@ bool alpha_test_func(float x, int op, float compare)
 
 
 #pragma endregion
+#pragma region Lighting fragment shader
+
+
+const char* LIGHTING_FRAG_SHADER = R"(
+
+#version 330
+#extension GL_ARB_shader_storage_buffer_object: enable
+
+uniform sampler2D al_tex;
+uniform bool al_use_tex;
+
+//Length of a single entry. Used for indexing.
+const int lightBufferSize = 6;
+
+readonly layout(std430, binding = 3) buffer mobLayout
+{
+    //Formatted as (x, y, radius, r, g, b).
+    readonly float light_entries[];
+};
+
+//Quantity of lights to render. 
+//Should be equal to (size(light_entries) / lightBufferSize).
+uniform int light_count;
+
+//Fragment shader input for texture coordinates.
+in vec2 varying_texcoord;
+
+//Fragment shader input for the tint.
+in vec4 varying_color;
+
+//Fragment shader output for final tint.
+out vec4 fragColor;
+
+//Alpha of the blackout effect [0 - 1].
+uniform float alpha;
+
+//Dimensions of the lightmap texture.
+uniform ivec2 lightmap_size;
+
+//Returns the combined lighting effect for a specified UV value.
+//Starts with the base lightmap, and additively blends all the lights.
+vec4 getColor(vec2 xy) {
+    //Standard vertex tinting.
+    vec4 fadeVal;
+    if(al_use_tex) {
+        fadeVal = varying_color * texture2D(al_tex, varying_texcoord);
+        xy.x *= lightmap_size.x;
+        xy.y = (1 - xy.y) * lightmap_size.y;
+    } else {
+        fadeVal = varying_color;
+    }
+    for(int i = 0; i < light_count; i++) {
+        vec2 light_pos = vec2(light_entries[lightBufferSize * i], light_entries[(lightBufferSize * i) + 1]);
+
+        float dist = sqrt(pow(light_pos.x - xy.x, 2.0) + pow(light_pos.y - xy.y, 2.0));
+
+        float trans = smoothstep(
+            0, 
+            light_entries[(lightBufferSize * i) + 2], 
+            dist
+        );
+        fadeVal.r += (1 - trans) * light_entries[(lightBufferSize * i) + 3];
+        fadeVal.g += (1 - trans) * light_entries[(lightBufferSize * i) + 4];
+        fadeVal.b += (1 - trans) * light_entries[(lightBufferSize * i) + 5];
+    }
+    return fadeVal;
+}
+
+void main() {
+
+    //Get the base color.
+    vec4 finalColor = getColor(varying_texcoord);
+
+    //Brighten the image by the alpha.
+    //Since this shader should use multiplicative blending,
+    //this has the same effect as setting the alpha.
+    finalColor.r += 1 - alpha;
+    finalColor.g += 1 - alpha;
+    finalColor.b += 1 - alpha;
+
+    fragColor = finalColor;
+}
+
+    )";
+
+
+#pragma endregion
 #pragma region Liquid fragment shader
 
 
@@ -162,9 +249,6 @@ uniform vec2 tex_scale;
 
 //Rotation of the floor texture underneath the water.
 uniform float tex_rotation;
-
-//Brightness of the sector.
-uniform float sector_brightness;
 
 //How far the sector has scrolled by.
 uniform vec2 sector_scroll;
@@ -367,7 +451,7 @@ void main() {
     final_pixel.a *= varying_color.a;
 
     //Liquid tint.
-    float liq_alpha = surface_color.a * sector_brightness;
+    float liq_alpha = surface_color.a;
     liq_alpha *= alpha;
 
     //And add it to the final output!
@@ -408,7 +492,6 @@ void main() {
     shine_scale = max(shine_scale, 0.0);
 
     //Multiply by alpha and brightness after, since we want these to apply no matter what.
-    shine_scale *= sector_brightness;
     shine_scale *= shine_color.a;
     shine_scale *= alpha;
 

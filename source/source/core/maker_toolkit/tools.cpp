@@ -416,12 +416,12 @@ bool MakerToolRunners::saveAreaImage(
     //Get the arguments.
     const string& sizeArg = args[0];
     const string& paddingArg = args[1];
-    const string& shadowsArg = args[2];
+    const string& lightingArg = args[2];
     
     //Main logic.
     ALLEGRO_BITMAP* bmp =
         game.states.gameplay->drawToBitmap(
-            s2i(sizeArg), s2i(paddingArg), s2b(shadowsArg)
+            s2i(sizeArg), s2i(paddingArg), s2b(lightingArg)
         );
     string fileName =
         FOLDER_PATHS_FROM_ROOT::USER_DATA + "/area_" +

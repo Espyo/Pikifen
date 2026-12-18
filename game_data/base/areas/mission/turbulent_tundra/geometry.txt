@@ -48,13 +48,13 @@ vertexes{
 	v=512.3370 -580.4949
 	v=-209.2570 -245.6675
 	v=-1247.1968 -43.3718
-	v=-1370.1506 -61.4430
-	v=-1495.3218 -183.3976
+	v=-1364.2756 -58.6930
+	v=-1498.1968 -193.5226
 	v=-1467.6329 -310.1464
-	v=-1364.4749 -599.6246
+	v=-1349.2249 -597.3746
 	v=-1251.0000 -550.8000
-	v=-1527.3719 -159.1560
-	v=-1402.8389 -37.5390
+	v=-1532.4969 -159.6560
+	v=-1397.9639 -25.4140
 	v=-1508.4703 232.6906
 	v=-1648.7098 237.5532
 	v=-1868.8850 -799.2198
@@ -97,7 +97,7 @@ vertexes{
 	v=1212.4850 -321.9370
 	v=1238.7543 -214.1380
 	v=1272.4291 -111.8520
-	v=-1514.4670 -507.9688
+	v=-1529.0673 -502.5502
 	v=-1443.0870 -694.6020
 	v=-1556.2080 -727.6229
 	v=-1785.6000 -662.4000
@@ -107,7 +107,7 @@ vertexes{
 	v=-1842.8219 -485.6400
 	v=-1839.2040 -594.7290
 	v=-1693.1339 -709.4340
-	v=-1387.7190 -619.9290
+	v=-1381.7190 -633.1790
 	v=269.1527 -947.4540
 	v=-262.7643 -758.0931
 	v=-831.0552 -708.2759
@@ -169,8 +169,8 @@ vertexes{
 	v=-1073.0388 97.8273
 	v=-930.9573 -348.9666
 	v=-861.5453 -353.7127
-	v=-1493.2712 -480.8936
-	v=-1547.8687 -493.9179
+	v=-1492.6821 -470.4291
+	v=-1555.6956 -488.3488
 	v=1358.5171 -883.5967
 	v=1982.6947 -1017.0444
 	v=914.8014 -560.4953
@@ -408,31 +408,6 @@ vertexes{
 	v=889.0243 -642.4090
 	v=1151.3505 -486.0470
 	v=1738.7363 -730.0685
-	v=1785.6000 -288.0000
-	v=1765.2999 -266.3882
-	v=1738.4729 -279.0163
-	v=1742.1929 -308.4326
-	v=1771.3191 -313.9848
-	v=1452.1252 -465.9524
-	v=1433.9780 -444.1824
-	v=1407.6656 -454.7141
-	v=1409.5510 -482.9931
-	v=1437.0284 -489.9388
-	v=1428.8127 -201.8399
-	v=1446.6478 -185.5066
-	v=1436.6252 -163.4972
-	v=1412.5959 -166.2279
-	v=1407.7675 -189.9250
-	v=1477.4078 93.6536
-	v=1496.9207 107.8305
-	v=1489.4674 130.7693
-	v=1465.3483 130.7693
-	v=1457.8950 107.8305
-	v=1733.9792 -46.7535
-	v=1753.4921 -32.5766
-	v=1746.0388 -9.6378
-	v=1721.9197 -9.6378
-	v=1714.4664 -32.5766
 	v=1952.2124 -842.2154
 	v=1703.9862 -627.2958
 	v=1159.1666 2.6132
@@ -508,33 +483,8 @@ vertexes{
 	v=1321.7148 -113.6843
 	v=887.9243 -494.5345
 	v=1108.0645 -413.2730
-	v=1711.1929 -335.6296
-	v=1784.3135 -345.3308
-	v=1824.9830 -280.0113
-	v=1767.6566 -228.3827
-	v=1708.1309 -264.4114
-	v=1362.4210 -437.8242
-	v=1445.0839 -404.2232
-	v=1523.0502 -465.0522
 	v=1405.6964 -507.8759
 	v=1453.8561 -508.9590
-	v=1432.9198 -239.8476
-	v=1485.2483 -194.3022
-	v=1459.8279 -128.7365
-	v=1385.2959 -137.7003
-	v=1367.3313 -205.3697
-	v=1731.8251 -93.7218
-	v=1804.7843 -49.0408
-	v=1774.3524 35.2882
-	v=1691.3969 32.3016
-	v=1671.9844 -53.4155
-	v=1478.5789 46.2123
-	v=1552.4995 91.3663
-	v=1518.8324 182.7830
-	v=1413.6121 78.7936
-	v=1427.1068 179.4531
-	v=1513.8477 -504.1582
-	v=1349.3660 -489.9242
 	v=29.6889 -767.0430
 	v=59.9806 -782.0945
 	v=255.3647 -842.5243
@@ -768,6 +718,15 @@ vertexes{
 	v=-1165.6897 344.9932
 	v=-1183.5380 303.0051
 	v=317.1007 -1347.9498
+	v=-1560.7772 -474.4490
+	v=-1528.2711 -437.8366
+	v=-1568.1323 -477.5759
+	v=-1313.2271 -629.4443
+	v=-1344.9463 -666.1414
+	v=-1532.7500 -227.5000
+	v=-1566.6250 -193.3750
+	v=-1330.1683 -25.1826
+	v=-1364.0110 9.2147
 }
 edges{
 	e{
@@ -787,12 +746,12 @@ edges{
 	}
 	e{
 		s=1 0
-		v=3 441
+		v=3 416
 		smoothing_length=5.0000
 	}
 	e{
 		s=0 2
-		v=5 439
+		v=5 414
 	}
 	e{
 		s=1 0
@@ -805,13 +764,13 @@ edges{
 		smoothing_length=5.0000
 	}
 	e{
-		s=111 1
+		s=97 1
 		v=10 11
 		smoothing_length=5.0000
 	}
 	e{
-		s=111 1
-		v=11 634
+		s=97 1
+		v=11 584
 		smoothing_length=5.0000
 	}
 	e{
@@ -821,15 +780,15 @@ edges{
 	}
 	e{
 		s=3 1
-		v=12 442
+		v=12 417
 		smoothing_length=5.0000
 	}
 	e{
-		s=65 3
+		s=60 3
 		v=14 13
 	}
 	e{
-		s=66 3
+		s=61 3
 		v=15 14
 	}
 	e{
@@ -842,7 +801,7 @@ edges{
 		smoothing_length=5.0000
 	}
 	e{
-		s=65 1
+		s=60 1
 		v=13 4
 		smoothing_length=5.0000
 	}
@@ -852,22 +811,22 @@ edges{
 		smoothing_length=5.0000
 	}
 	e{
-		s=90 103
-		v=461 665
+		s=76 89
+		v=436 615
 		smoothing_length=10.0000
 	}
 	e{
-		s=103 106
+		s=89 92
 		v=21 22
 		smoothing_length=10.0000
 	}
 	e{
-		s=103 106
-		v=22 595
+		s=89 92
+		v=22 545
 		smoothing_length=10.0000
 	}
 	e{
-		s=98 4
+		s=84 4
 		v=23 332
 	}
 	e{
@@ -876,36 +835,36 @@ edges{
 		smoothing_length=5.0000
 	}
 	e{
-		s=90 106
+		s=76 92
 		v=26 25
 		smoothing_length=10.0000
 	}
 	e{
-		s=90 106
+		s=76 92
 		v=331 188
 		smoothing_length=10.0000
 	}
 	e{
-		s=90 106
+		s=76 92
 		v=188 26
 		smoothing_length=10.0000
 	}
 	e{
-		s=47 106
+		s=47 92
 		v=187 29
 	}
 	e{
-		s=49 79
+		s=49 74
 		v=87 32
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 49
-		v=436 377
+		s=74 49
+		v=411 377
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 13
+		s=74 13
 		v=95 42
 	}
 	e{
@@ -944,59 +903,59 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=79 12
+		s=74 12
 		v=96 95
 	}
 	e{
-		s=15 108
+		s=15 94
 		v=45 43
 	}
 	e{
 		s=7 6
-		v=44 462
+		v=44 437
 	}
 	e{
-		s=15 108
+		s=15 94
 		v=43 119
 	}
 	e{
-		s=1 106
-		v=618 8
+		s=1 92
+		v=568 8
 		smoothing_length=5.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=51 50
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
-		v=52 108
+		s=70 8
+		v=52 722
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=53 52
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
-		v=715 53
+		s=70 8
+		v=665 53
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 71
-		v=55 49
+		s=70 66
+		v=55 727
 		smoothing_length=10.0000
 	}
 	e{
-		s=8 94
-		v=579 54
+		s=8 80
+		v=529 54
 		smoothing_length=10.0000
 	}
 	e{
-		s=138 139
-		v=720 57
+		s=124 125
+		v=670 57
 	}
 	e{
 		s=5 8
@@ -1011,13 +970,13 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=71 106
+		s=66 92
 		v=60 18
 		smoothing_length=10.0000
 	}
 	e{
-		s=71 106
-		v=495 60
+		s=66 92
+		v=470 60
 		smoothing_length=10.0000
 	}
 	e{
@@ -1033,23 +992,23 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=103 106
+		s=89 92
 		v=20 358
 		smoothing_length=10.0000
 	}
 	e{
-		s=103 106
+		s=89 92
 		v=123 21
 		smoothing_length=10.0000
 	}
 	e{
-		s=4 90
+		s=4 76
 		v=331 17
 		smoothing_length=10.0000
 	}
 	e{
-		s=10 106
-		v=70 608
+		s=10 92
+		v=70 558
 	}
 	e{
 		s=9 5
@@ -1071,13 +1030,13 @@ edges{
 	}
 	e{
 		s=9 5
-		v=466 67
+		v=441 67
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=9 5
-		v=68 465
+		v=68 440
 		smoothing_length=10.0000
 	}
 	e{
@@ -1086,13 +1045,13 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=8 106
+		s=8 92
 		v=69 70
 		smoothing_length=10.0000
 	}
 	e{
 		s=8 10
-		v=71 437
+		v=71 412
 		smoothing_length=10.0000
 	}
 	e{
@@ -1121,47 +1080,47 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=78 49
+		s=73 49
 		v=79 78
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 49
+		s=73 49
 		v=80 79
 		smoothing_length=10.0000
 	}
 	e{
-		s=13 114
+		s=13 100
 		v=81 42
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 48
+		s=73 48
 		v=83 82
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 48
-		v=84 518
+		s=73 48
+		v=84 485
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 48
+		s=73 48
 		v=85 84
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 49
-		v=504 436
+		s=74 49
+		v=479 411
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 56
-		v=401 507
+		s=74 56
+		v=401 482
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=406 143
 		smoothing_length=10.0000
 	}
@@ -1176,16 +1135,16 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 49
-		v=97 506
+		s=73 49
+		v=97 481
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 12
+		s=73 12
 		v=94 93
 	}
 	e{
-		s=78 13
+		s=73 13
 		v=81 94
 	}
 	e{
@@ -1202,60 +1161,60 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 14
+		s=74 14
 		v=33 96
 	}
 	e{
-		s=78 14
+		s=73 14
 		v=93 97
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=99 100
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=100 107
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=101 106
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
-		v=102 171
+		s=70 8
+		v=102 721
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=103 104
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=104 102
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=105 103
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=106 105
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=107 101
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=108 99
 		smoothing_length=10.0000
 	}
@@ -1272,44 +1231,44 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=135 69
-		v=113 499
+		s=121 64
+		v=113 474
 	}
 	e{
-		s=69 71
+		s=64 66
 		v=113 166
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 71
-		v=48 713
+		s=70 66
+		v=48 663
 		smoothing_length=10.0000
 	}
 	e{
-		s=15 108
+		s=15 94
 		v=185 45
 	}
 	e{
-		s=15 125
+		s=15 111
 		v=115 114
 	}
 	e{
-		s=15 116
-		v=117 645
+		s=15 102
+		v=117 595
 	}
 	e{
-		s=15 116
+		s=15 102
 		v=119 117
 	}
 	e{
 		s=47 5
-		v=27 497
+		v=27 472
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=78 48
-		v=435 85
+		s=73 48
+		v=410 85
 		smoothing_length=10.0000
 	}
 	e{
@@ -1318,12 +1277,12 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=103 106
+		s=89 92
 		v=358 123
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=146 124
 	}
 	e{
@@ -1331,20 +1290,20 @@ edges{
 		v=129 128
 	}
 	e{
-		s=9 125
-		v=72 749
+		s=9 111
+		v=72 699
 	}
 	e{
-		s=125 16
-		v=127 752
+		s=111 16
+		v=127 702
 	}
 	e{
-		s=93 124
-		v=125 670
+		s=79 110
+		v=125 620
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 6
+		s=79 6
 		v=129 44
 		smoothing_length=10.0000
 	}
@@ -1359,11 +1318,11 @@ edges{
 		v=131 130
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=181 180
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=138 135
 	}
 	e{
@@ -1371,11 +1330,11 @@ edges{
 		v=179 136
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=135 137
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=124 138
 	}
 	e{
@@ -1409,7 +1368,7 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=174 406
 		smoothing_length=10.0000
 	}
@@ -1428,41 +1387,41 @@ edges{
 		v=146 177
 	}
 	e{
-		s=93 58
+		s=79 58
 		v=143 405
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=161 147
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 58
+		s=79 58
 		v=160 148
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=162 149
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=163 162
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=368 164
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 58
+		s=79 58
 		v=405 151
 		smoothing_length=10.0000
 	}
@@ -1513,83 +1472,83 @@ edges{
 	}
 	e{
 		s=1 0
-		v=2 542
+		v=2 492
 		smoothing_length=5.0000
 	}
 	e{
-		s=125 16
-		v=128 668
+		s=111 16
+		v=128 618
 	}
 	e{
-		s=93 58
+		s=79 58
 		v=151 160
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 58
+		s=79 58
 		v=148 150
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=149 161
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=164 163
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=5 8
-		v=471 165
+		v=446 165
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=71 106
+		s=66 92
 		v=18 167
 		smoothing_length=10.0000
 	}
 	e{
-		s=71 106
-		v=167 716
+		s=66 92
+		v=167 666
 		smoothing_length=10.0000
 	}
 	e{
-		s=135 8
-		v=168 710
+		s=121 8
+		v=168 660
 		smoothing_length=10.0000
 	}
 	e{
-		s=8 106
+		s=8 92
 		v=169 69
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=170 51
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
+		s=70 8
 		v=171 98
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
-		v=98 170
+		s=70 8
+		v=98 719
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 8
-		v=50 54
+		s=70 8
+		v=50 724
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 71
+		s=70 66
 		v=49 48
 		smoothing_length=10.0000
 	}
@@ -1600,8 +1559,8 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=92 47
-		v=118 476
+		s=78 47
+		v=118 451
 	}
 	e{
 		s=51 57
@@ -1614,17 +1573,17 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 147
-		v=402 742
+		s=79 133
+		v=402 692
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 79
+		s=79 74
 		v=175 120
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 79
+		s=79 74
 		v=176 175
 		smoothing_length=10.0000
 	}
@@ -1645,15 +1604,15 @@ edges{
 		v=132 180
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=134 133
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=133 181
 	}
 	e{
-		s=78 17
+		s=73 17
 		v=137 134
 	}
 	e{
@@ -1665,50 +1624,50 @@ edges{
 		v=182 136
 	}
 	e{
-		s=111 116
-		v=628 184
+		s=97 102
+		v=578 184
 	}
 	e{
-		s=111 116
+		s=97 102
 		v=184 357
 	}
 	e{
-		s=79 7
-		v=176 438
+		s=74 7
+		v=176 413
 	}
 	e{
-		s=93 7
+		s=79 7
 		v=44 176
 		smoothing_length=10.0000
 	}
 	e{
-		s=125 132
-		v=705 709
+		s=111 118
+		v=655 659
 	}
 	e{
-		s=15 125
+		s=15 111
 		v=114 185
 	}
 	e{
-		s=111 125
-		v=629 121
+		s=97 111
+		v=579 121
 	}
 	e{
-		s=15 125
+		s=15 111
 		v=116 115
 	}
 	e{
-		s=47 106
+		s=47 92
 		v=30 187
 		smoothing_length=10.0000
 	}
 	e{
-		s=89 79
+		s=75 74
 		v=190 189
 	}
 	e{
-		s=142 79
-		v=553 190
+		s=128 74
+		v=503 190
 		smoothing_length=10.0000
 	}
 	e{
@@ -1749,44 +1708,44 @@ edges{
 		v=200 12
 	}
 	e{
-		s=110 1
-		v=63 616
+		s=96 1
+		v=63 566
 		smoothing_length=5.0000
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=202 201
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=203 202
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=204 203
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=205 204
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=206 205
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=207 206
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=208 207
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=209 208
 	}
 	e{
-		s=18 103
+		s=18 89
 		v=19 209
 	}
 	e{
@@ -1906,613 +1865,613 @@ edges{
 		v=228 229
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=235 230
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=230 270
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=232 233
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=233 263
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=234 241
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=236 250
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=237 231
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=231 238
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=238 272
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=239 232
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=240 234
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=241 243
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=242 244
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=243 242
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=244 249
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=245 235
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=246 245
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=247 248
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=248 246
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=249 247
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=250 257
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=251 237
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=252 254
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=253 260
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=254 259
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=255 252
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=257 255
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=256 251
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=258 256
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=259 253
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=260 258
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=261 240
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=262 261
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=263 265
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=264 262
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=265 264
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=266 236
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=267 269
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=268 266
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=269 268
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=270 267
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=271 239
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=272 273
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=273 276
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=274 271
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=275 274
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=276 277
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=277 279
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=278 275
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 31
+		s=92 31
 		v=279 278
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=285 291
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=280 303
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=301 281
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=281 282
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=282 307
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=283 284
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=284 285
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=286 280
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=287 306
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=288 299
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=289 288
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=300 287
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=290 289
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=291 294
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=292 293
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=293 297
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=294 292
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=295 290
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=296 298
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=297 296
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=298 295
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=299 300
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=302 305
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=303 304
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=304 302
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=305 301
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=306 286
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=307 308
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=308 309
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=106 32
+		s=92 32
 		v=309 283
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=315 310
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=310 311
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=312 313
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=313 324
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=314 320
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=311 327
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=316 312
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=317 318
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=318 316
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=319 315
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=320 322
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=321 319
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=322 321
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=323 314
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=324 326
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=325 323
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=326 325
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=327 329
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=328 317
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=329 330
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=33 106
+		s=33 92
 		v=330 328
 		shadow_length=10.0000
 		smoothing_length=5.0000
 	}
 	e{
-		s=4 106
+		s=4 92
 		v=23 331
 	}
 	e{
@@ -2648,8 +2607,8 @@ edges{
 		v=334 353
 	}
 	e{
-		s=103 106
-		v=540 20
+		s=89 92
+		v=490 20
 		smoothing_length=10.0000
 	}
 	e{
@@ -2669,57 +2628,57 @@ edges{
 		v=355 356
 	}
 	e{
-		s=93 78
+		s=79 73
 		v=360 363
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 50
+		s=79 50
 		v=361 400
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
-		v=372 434
+		s=79 57
+		v=372 409
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 50
+		s=79 50
 		v=362 361
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 11
+		s=79 11
 		v=374 362
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 78
+		s=79 73
 		v=363 359
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 57
+		s=73 57
 		v=180 86
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=365 364
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=366 365
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 54
+		s=73 54
 		v=360 146
 	}
 	e{
-		s=78 57
-		v=86 596
+		s=73 57
+		v=86 546
 		smoothing_length=10.0000
 	}
 	e{
@@ -2728,19 +2687,19 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=369 368
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=370 369
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 5
+		s=79 5
 		v=371 370
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
@@ -2755,7 +2714,7 @@ edges{
 		v=136 362
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=375 374
 		smoothing_length=10.0000
 	}
@@ -2764,22 +2723,22 @@ edges{
 		v=179 374
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=376 375
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=364 376
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 49
+		s=74 49
 		v=377 33
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 114
+		s=74 100
 		v=42 378
 		smoothing_length=10.0000
 	}
@@ -2874,7 +2833,7 @@ edges{
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 54
+		s=79 54
 		v=400 360
 		smoothing_length=10.0000
 	}
@@ -2883,16 +2842,16 @@ edges{
 		v=177 400
 	}
 	e{
-		s=55 114
-		v=508 638
+		s=55 100
+		v=483 588
 	}
 	e{
-		s=93 56
-		v=507 402
+		s=79 56
+		v=482 402
 		smoothing_length=10.0000
 	}
 	e{
-		s=56 147
+		s=56 133
 		v=403 402
 	}
 	e{
@@ -2900,461 +2859,361 @@ edges{
 		v=401 403
 	}
 	e{
-		s=79 114
-		v=378 508
+		s=74 100
+		v=378 483
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 5
-		v=147 672
+		s=79 5
+		v=147 622
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 58
+		s=79 58
 		v=150 173
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 57
+		s=79 57
 		v=173 372
 		smoothing_length=10.0000
 	}
 	e{
-		s=48 149
-		v=407 745
+		s=48 135
+		v=407 695
 		smoothing_length=10.0000
 	}
 	e{
-		s=80 59
-		v=413 409
-	}
-	e{
-		s=80 59
-		v=409 410
-	}
-	e{
-		s=80 59
-		v=410 411
-	}
-	e{
-		s=80 59
-		v=411 412
-	}
-	e{
-		s=59 80
-		v=413 412
-	}
-	e{
-		s=81 60
-		v=418 414
-	}
-	e{
-		s=81 60
-		v=414 415
-	}
-	e{
-		s=81 60
-		v=415 416
-	}
-	e{
-		s=81 60
-		v=416 417
-	}
-	e{
-		s=81 60
-		v=417 418
-	}
-	e{
-		s=82 61
-		v=423 419
-	}
-	e{
-		s=82 61
-		v=419 420
-	}
-	e{
-		s=82 61
-		v=420 421
-	}
-	e{
-		s=82 61
-		v=421 422
-	}
-	e{
-		s=82 61
-		v=422 423
-	}
-	e{
-		s=88 62
-		v=428 424
-	}
-	e{
-		s=62 87
-		v=425 424
-	}
-	e{
-		s=85 62
-		v=425 426
-	}
-	e{
-		s=86 62
-		v=426 427
-	}
-	e{
-		s=84 62
-		v=427 428
-	}
-	e{
-		s=83 63
-		v=433 429
-	}
-	e{
-		s=83 63
-		v=429 430
-	}
-	e{
-		s=83 63
-		v=430 431
-	}
-	e{
-		s=83 63
-		v=431 432
-	}
-	e{
-		s=83 63
-		v=432 433
-	}
-	e{
-		s=93 57
-		v=434 366
+		s=79 57
+		v=409 366
 		smoothing_length=10.0000
 	}
 	e{
 		s=48 57
-		v=435 367
+		v=410 367
 		smoothing_length=10.0000
 	}
 	e{
-		s=64 5
-		v=111 437
+		s=59 5
+		v=111 412
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=64 10
-		v=437 609
+		s=59 10
+		v=412 559
 	}
 	e{
-		s=4 103
+		s=4 89
 		v=17 332
 	}
 	e{
-		s=79 116
-		v=438 183
+		s=74 102
+		v=413 183
 	}
 	e{
-		s=66 0
-		v=440 439
+		s=61 0
+		v=415 414
 	}
 	e{
-		s=65 0
-		v=4 440
+		s=60 0
+		v=4 415
 	}
 	e{
-		s=66 65
-		v=14 440
+		s=61 60
+		v=14 415
 	}
 	e{
-		s=66 2
-		v=439 15
+		s=61 2
+		v=414 15
 	}
 	e{
 		s=1 0
-		v=441 4
+		v=416 4
 		smoothing_length=5.0000
 	}
 	e{
 		s=3 1
-		v=442 13
+		v=417 13
 		smoothing_length=5.0000
 	}
 	e{
-		s=68 67
-		v=451 443
+		s=63 62
+		v=426 418
 	}
 	e{
-		s=68 67
-		v=443 444
+		s=63 62
+		v=418 419
 	}
 	e{
-		s=68 67
-		v=444 445
+		s=63 62
+		v=419 420
 	}
 	e{
-		s=68 67
-		v=445 446
+		s=63 62
+		v=420 421
 	}
 	e{
-		s=68 67
-		v=446 447
+		s=63 62
+		v=421 422
 	}
 	e{
-		s=68 67
-		v=447 448
+		s=63 62
+		v=422 423
 	}
 	e{
-		s=68 67
-		v=448 449
+		s=63 62
+		v=423 424
 	}
 	e{
-		s=68 67
-		v=449 450
+		s=63 62
+		v=424 425
 	}
 	e{
-		s=68 67
-		v=450 451
+		s=63 62
+		v=425 426
 	}
 	e{
-		s=0 68
-		v=460 452
+		s=0 63
+		v=435 427
 	}
 	e{
-		s=0 68
-		v=452 453
+		s=0 63
+		v=427 428
 	}
 	e{
-		s=0 68
-		v=453 454
+		s=0 63
+		v=428 429
 	}
 	e{
-		s=0 68
-		v=454 455
+		s=0 63
+		v=429 430
 	}
 	e{
-		s=0 68
-		v=455 456
+		s=0 63
+		v=430 431
 	}
 	e{
-		s=0 68
-		v=456 457
+		s=0 63
+		v=431 432
 	}
 	e{
-		s=0 68
-		v=457 458
+		s=0 63
+		v=432 433
 	}
 	e{
-		s=0 68
-		v=458 459
+		s=0 63
+		v=433 434
 	}
 	e{
-		s=0 68
-		v=459 460
+		s=0 63
+		v=434 435
 	}
 	e{
-		s=7 116
-		v=462 438
+		s=7 102
+		v=437 413
 	}
 	e{
-		s=9 125
-		v=463 72
+		s=9 111
+		v=438 72
 	}
 	e{
-		s=9 125
-		v=464 463
+		s=9 111
+		v=439 438
 	}
 	e{
 		s=9 5
-		v=465 466
+		v=440 441
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=77 8
+		s=72 8
 		v=169 168
 		smoothing_length=10.0000
 	}
 	e{
-		s=5 96
-		v=469 468
+		s=5 82
+		v=444 443
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=70 71
-		v=472 467
+		s=65 66
+		v=447 442
 		smoothing_length=10.0000
 	}
 	e{
-		s=95 71
-		v=473 582
+		s=81 66
+		v=448 532
 		smoothing_length=10.0000
 	}
 	e{
-		s=71 139
-		v=724 56
+		s=66 125
+		v=674 56
 		smoothing_length=10.0000
 	}
 	e{
-		s=138 8
-		v=57 470
+		s=124 8
+		v=57 445
 		smoothing_length=10.0000
 	}
 	e{
-		s=70 71
-		v=467 56
+		s=65 66
+		v=442 56
 		smoothing_length=10.0000
 	}
 	e{
-		s=47 72
-		v=474 584
+		s=47 67
+		v=449 534
 	}
 	e{
-		s=47 72
-		v=475 751
+		s=47 67
+		v=450 701
 	}
 	e{
-		s=72 96
-		v=478 477
+		s=67 82
+		v=453 452
 	}
 	e{
-		s=72 96
-		v=479 478
+		s=67 82
+		v=454 453
 	}
 	e{
-		s=72 106
-		v=481 31
+		s=67 92
+		v=456 31
 	}
 	e{
-		s=99 106
-		v=602 597
+		s=85 92
+		v=552 547
 		smoothing_length=10.0000
 	}
 	e{
-		s=106 73
-		v=490 762
+		s=92 68
+		v=465 712
 	}
 	e{
-		s=106 73
-		v=482 763
+		s=92 68
+		v=457 713
 	}
 	e{
-		s=106 73
-		v=483 764
+		s=92 68
+		v=458 714
 	}
 	e{
-		s=106 73
-		v=484 765
+		s=92 68
+		v=459 715
 	}
 	e{
-		s=106 73
-		v=485 766
+		s=92 68
+		v=460 716
 	}
 	e{
-		s=106 73
-		v=486 767
+		s=92 68
+		v=461 717
 	}
 	e{
-		s=106 73
-		v=487 759
+		s=92 68
+		v=462 709
 	}
 	e{
-		s=106 73
-		v=488 760
+		s=92 68
+		v=463 710
 	}
 	e{
-		s=106 73
-		v=489 761
+		s=92 68
+		v=464 711
 	}
 	e{
-		s=72 106
-		v=474 481
+		s=67 92
+		v=449 456
 	}
 	e{
-		s=74 99
-		v=599 597
+		s=69 85
+		v=549 547
 	}
 	e{
-		s=94 8
-		v=579 581
+		s=80 8
+		v=529 531
 		smoothing_length=10.0000
 	}
 	e{
-		s=95 8
-		v=491 583
+		s=81 8
+		v=466 533
 		smoothing_length=10.0000
 	}
 	e{
-		s=71 94
-		v=55 492
+		s=66 80
+		v=55 467
 		smoothing_length=10.0000
 	}
 	e{
-		s=5 96
-		v=468 496
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=5 8
-		v=61 493
+		s=5 82
+		v=443 471
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=5 8
-		v=493 494
+		v=61 468
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=5 8
-		v=494 58
+		v=468 469
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
+	}
+	e{
+		s=5 8
+		v=469 58
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=8 5
-		v=437 112
+		v=412 112
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=95 8
-		v=583 727
+		s=81 8
+		v=533 677
 		smoothing_length=10.0000
 	}
 	e{
-		s=96 71
-		v=495 472
+		s=82 66
+		v=470 447
 		smoothing_length=10.0000
 	}
 	e{
-		s=108 116
-		v=632 119
+		s=94 102
+		v=582 119
 	}
 	e{
-		s=116 130
-		v=687 46
+		s=102 116
+		v=637 46
 	}
 	e{
-		s=138 5
-		v=470 717
+		s=124 5
+		v=445 667
 		shadow_length=15.8000
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=72 106
-		v=31 480
+		s=67 92
+		v=31 455
 	}
 	e{
-		s=72 96
-		v=480 479
+		s=67 82
+		v=455 454
 	}
 	e{
-		s=96 106
-		v=480 602
+		s=82 92
+		v=455 552
 		smoothing_length=10.0000
 	}
 	e{
@@ -3364,264 +3223,140 @@ edges{
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=77 106
-		v=498 169
+		s=72 92
+		v=473 169
 	}
 	e{
-		s=135 77
-		v=499 168
+		s=121 72
+		v=474 168
 	}
 	e{
-		s=77 69
-		v=499 498
+		s=72 64
+		v=474 473
 	}
 	e{
-		s=79 116
-		v=502 501
+		s=74 102
+		v=477 476
 	}
 	e{
-		s=103 116
-		v=503 651
+		s=89 102
+		v=478 601
 	}
 	e{
-		s=79 116
-		v=183 502
+		s=74 102
+		v=183 477
 	}
 	e{
-		s=103 116
-		v=501 503
+		s=89 102
+		v=476 478
 	}
 	e{
-		s=79 49
-		v=87 504
+		s=74 49
+		v=87 479
 		smoothing_length=10.0000
 	}
 	e{
-		s=89 103
-		v=189 563
+		s=75 89
+		v=189 513
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 103
-		v=505 189
+		s=74 89
+		v=480 189
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 48
-		v=82 637
+		s=73 48
+		v=82 587
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 49
-		v=506 80
+		s=73 49
+		v=481 80
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 103
-		v=501 505
+		s=74 89
+		v=476 480
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 79
-		v=120 507
+		s=79 74
+		v=120 482
 		smoothing_length=10.0000
 	}
 	e{
-		s=79 55
-		v=508 401
+		s=74 55
+		v=483 401
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 80
-		v=513 509
-	}
-	e{
-		s=78 80
-		v=509 510
-	}
-	e{
-		s=78 80
-		v=510 511
-	}
-	e{
-		s=78 80
-		v=511 512
-	}
-	e{
-		s=78 80
-		v=512 513
-	}
-	e{
-		s=81 78
-		v=514 515
-	}
-	e{
-		s=81 78
-		v=515 516
-	}
-	e{
-		s=81 78
-		v=516 534
-	}
-	e{
-		s=81 48
-		v=517 83
+		s=73 48
+		v=484 83
 		smoothing_length=10.0000
 	}
 	e{
-		s=81 48
-		v=518 517
+		s=73 48
+		v=485 484
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 82
-		v=523 519
-	}
-	e{
-		s=78 82
-		v=519 520
-	}
-	e{
-		s=78 82
-		v=520 521
-	}
-	e{
-		s=78 82
-		v=521 522
-	}
-	e{
-		s=78 82
-		v=522 523
-	}
-	e{
-		s=78 83
-		v=528 524
-	}
-	e{
-		s=78 83
-		v=524 525
-	}
-	e{
-		s=78 83
-		v=525 526
-	}
-	e{
-		s=78 83
-		v=526 527
-	}
-	e{
-		s=78 83
-		v=527 528
-	}
-	e{
-		s=88 78
-		v=529 532
-	}
-	e{
-		s=78 87
-		v=529 530
-	}
-	e{
-		s=78 85
-		v=530 531
-	}
-	e{
-		s=86 78
-		v=533 531
-	}
-	e{
-		s=78 84
-		v=533 532
-	}
-	e{
-		s=86 85
-		v=531 426
-	}
-	e{
-		s=85 87
-		v=530 425
-	}
-	e{
-		s=86 84
-		v=427 533
-	}
-	e{
-		s=88 84
-		v=532 428
-	}
-	e{
-		s=88 87
-		v=424 529
-	}
-	e{
-		s=78 49
-		v=78 543
+		s=73 49
+		v=78 493
 		smoothing_length=10.0000
 	}
 	e{
-		s=81 78
-		v=534 518
+		s=111 117
+		v=486 122
 	}
 	e{
-		s=81 78
-		v=535 514
+		s=111 117
+		v=487 486
 	}
 	e{
-		s=81 78
-		v=83 535
+		s=9 111
+		v=488 109
 	}
 	e{
-		s=125 131
-		v=536 122
+		s=9 111
+		v=563 488
 	}
 	e{
-		s=125 131
-		v=537 536
+		s=9 111
+		v=487 565
 	}
 	e{
-		s=9 125
-		v=538 109
+		s=9 111
+		v=109 564
 	}
 	e{
-		s=9 125
-		v=613 538
-	}
-	e{
-		s=9 125
-		v=537 615
-	}
-	e{
-		s=9 125
-		v=109 614
-	}
-	e{
-		s=1 103
-		v=540 19
+		s=1 89
+		v=490 19
 		smoothing_length=5.0000
 	}
 	e{
-		s=1 106
-		v=541 540
+		s=1 92
+		v=491 490
 		smoothing_length=5.0000
 	}
 	e{
-		s=102 1
+		s=88 1
 		v=47 9
 		smoothing_length=5.0000
 	}
 	e{
 		s=1 0
-		v=542 3
+		v=492 3
 		smoothing_length=5.0000
 	}
 	e{
-		s=111 1
+		s=97 1
 		v=9 10
 		smoothing_length=5.0000
 	}
 	e{
-		s=111 102
-		v=625 9
+		s=97 88
+		v=575 9
 		smoothing_length=10.0000
 	}
 	e{
@@ -3630,1336 +3365,1381 @@ edges{
 	}
 	e{
 		s=47 5
-		v=497 558
+		v=472 508
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=78 49
-		v=543 544
+		s=73 49
+		v=493 494
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 49
-		v=544 545
+		s=73 49
+		v=494 495
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 90
-		v=546 547
+		s=128 76
+		v=496 497
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 90
-		v=547 587
+		s=128 76
+		v=497 537
 		smoothing_length=10.0000
 	}
 	e{
-		s=5 143
-		v=92 758
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=5 96
-		v=549 469
+		s=5 129
+		v=92 708
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 96
-		v=567 549
+		s=5 82
+		v=499 444
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=142 79
-		v=32 553
-		smoothing_length=10.0000
-	}
-	e{
-		s=5 90
-		v=550 565
+		s=5 82
+		v=517 499
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 90
-		v=561 576
+		s=128 74
+		v=32 503
+		smoothing_length=10.0000
+	}
+	e{
+		s=5 76
+		v=500 515
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=142 90
-		v=564 569
+		s=5 76
+		v=511 526
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
+	}
+	e{
+		s=128 76
+		v=514 519
 		smoothing_length=10.0000
 	}
 	e{
-		s=47 106
-		v=555 554
+		s=47 92
+		v=505 504
 	}
 	e{
-		s=92 72
-		v=476 585
+		s=78 67
+		v=451 535
 	}
 	e{
-		s=47 106
-		v=29 555
+		s=47 92
+		v=29 505
 	}
 	e{
-		s=47 91
-		v=559 30
+		s=47 77
+		v=509 30
 	}
 	e{
 		s=5 47
-		v=557 558
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=5 47
-		v=556 557
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=5 91
-		v=562 559
+		v=507 508
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=5 47
-		v=559 556
+		v=506 507
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 90
-		v=551 577
+		s=5 77
+		v=512 509
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=91 106
-		v=566 30
-		smoothing_length=10.0000
-	}
-	e{
-		s=5 90
-		v=565 562
+		s=5 47
+		v=509 506
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 103
-		v=563 461
-		smoothing_length=10.0000
-	}
-	e{
-		s=142 89
-		v=190 564
-		smoothing_length=10.0000
-	}
-	e{
-		s=89 90
-		v=563 564
-	}
-	e{
-		s=90 106
-		v=25 560
-		smoothing_length=10.0000
-	}
-	e{
-		s=90 106
-		v=560 566
-		smoothing_length=10.0000
-	}
-	e{
-		s=90 91
-		v=566 562
-	}
-	e{
-		s=92 5
-		v=567 118
+		s=5 76
+		v=501 527
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=92 96
-		v=477 567
-	}
-	e{
-		s=142 90
-		v=568 546
+		s=77 92
+		v=516 30
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 90
-		v=569 570
-		smoothing_length=10.0000
-	}
-	e{
-		s=146 49
-		v=545 733
-		smoothing_length=10.0000
-	}
-	e{
-		s=5 143
-		v=548 573
+		s=5 76
+		v=515 512
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=93 144
-		v=734 586
+		s=76 89
+		v=513 436
+		smoothing_length=10.0000
 	}
 	e{
-		s=97 143
-		v=573 572
+		s=128 75
+		v=190 514
+		smoothing_length=10.0000
 	}
 	e{
-		s=90 5
-		v=574 575
+		s=75 76
+		v=513 514
+	}
+	e{
+		s=76 92
+		v=25 510
+		smoothing_length=10.0000
+	}
+	e{
+		s=76 92
+		v=510 516
+		smoothing_length=10.0000
+	}
+	e{
+		s=76 77
+		v=516 512
+	}
+	e{
+		s=78 5
+		v=517 118
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 5
-		v=575 739
+		s=78 82
+		v=452 517
+	}
+	e{
+		s=128 76
+		v=518 496
+		smoothing_length=10.0000
+	}
+	e{
+		s=128 76
+		v=519 520
+		smoothing_length=10.0000
+	}
+	e{
+		s=132 49
+		v=495 683
+		smoothing_length=10.0000
+	}
+	e{
+		s=5 129
+		v=498 523
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 90
-		v=576 550
+		s=79 130
+		v=684 536
+	}
+	e{
+		s=83 129
+		v=523 522
+	}
+	e{
+		s=76 5
+		v=524 525
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 90
-		v=577 561
+		s=76 5
+		v=525 689
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 90
-		v=578 551
+		s=5 76
+		v=526 500
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=94 71
-		v=580 492
+		s=5 76
+		v=527 511
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
+	}
+	e{
+		s=5 76
+		v=528 501
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
+	}
+	e{
+		s=80 66
+		v=530 467
 		smoothing_length=10.0000
 	}
 	e{
-		s=95 8
-		v=581 491
+		s=81 8
+		v=531 466
 		smoothing_length=10.0000
 	}
 	e{
-		s=95 94
-		v=580 581
+		s=81 80
+		v=530 531
 	}
 	e{
-		s=95 71
-		v=582 580
+		s=81 66
+		v=532 530
 		smoothing_length=10.0000
 	}
 	e{
 		s=5 8
-		v=470 471
+		v=445 446
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=47 72
-		v=584 475
+		s=47 67
+		v=534 450
 	}
 	e{
-		s=47 106
-		v=554 474
+		s=47 92
+		v=504 449
 	}
 	e{
-		s=92 72
-		v=585 477
+		s=78 67
+		v=535 452
 	}
 	e{
-		s=75 94
+		s=70 80
 		v=54 55
 	}
 	e{
-		s=144 143
-		v=572 586
+		s=130 129
+		v=522 536
 	}
 	e{
-		s=142 97
-		v=587 756
+		s=128 83
+		v=537 706
 		smoothing_length=10.0000
 	}
 	e{
-		s=78 93
-		v=588 359
+		s=73 79
+		v=538 359
 	}
 	e{
-		s=5 90
-		v=589 578
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=90 5
-		v=552 592
+		s=5 76
+		v=539 528
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 5
-		v=590 574
+		s=76 5
+		v=502 542
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 5
-		v=591 590
+		s=76 5
+		v=540 524
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=142 90
-		v=570 568
-		smoothing_length=10.0000
-	}
-	e{
-		s=5 90
-		v=552 589
+		s=76 5
+		v=541 540
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 5
-		v=592 593
+		s=128 76
+		v=520 518
+		smoothing_length=10.0000
+	}
+	e{
+		s=5 76
+		v=502 539
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 5
-		v=593 594
+		s=76 5
+		v=542 543
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=90 5
-		v=594 591
+		s=76 5
+		v=543 544
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=98 103
-		v=332 595
+		s=76 5
+		v=544 541
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
 	}
 	e{
-		s=98 106
-		v=595 23
+		s=84 89
+		v=332 545
+	}
+	e{
+		s=84 92
+		v=545 23
 		smoothing_length=10.0000
 	}
 	e{
-		s=1 106
-		v=8 541
+		s=1 92
+		v=8 491
 		smoothing_length=5.0000
 	}
 	e{
-		s=78 57
-		v=596 435
+		s=73 57
+		v=546 410
 		smoothing_length=10.0000
 	}
 	e{
-		s=74 106
-		v=597 600
+		s=69 92
+		v=547 550
 		smoothing_length=10.0000
 	}
 	e{
-		s=96 99
-		v=602 598
+		s=82 85
+		v=552 548
 	}
 	e{
-		s=76 74
-		v=599 600
+		s=71 69
+		v=549 550
 	}
 	e{
-		s=76 106
-		v=600 601
+		s=71 92
+		v=550 551
 		smoothing_length=10.0000
 	}
 	e{
-		s=76 96
-		v=601 598
+		s=71 82
+		v=551 548
 	}
 	e{
-		s=96 106
-		v=601 495
+		s=82 92
+		v=551 470
 		smoothing_length=10.0000
 	}
 	e{
-		s=76 99
-		v=598 599
+		s=71 85
+		v=548 549
 	}
 	e{
-		s=101 100
-		v=611 603
+		s=87 86
+		v=561 553
 	}
 	e{
-		s=100 9
-		v=604 110
+		s=86 9
+		v=554 110
 	}
 	e{
-		s=100 133
-		v=610 706
+		s=86 119
+		v=560 656
 	}
 	e{
-		s=111 100
-		v=619 606
+		s=97 86
+		v=569 556
 	}
 	e{
-		s=100 106
-		v=608 607
+		s=86 92
+		v=558 557
 	}
 	e{
-		s=10 100
-		v=608 609
+		s=10 86
+		v=558 559
 	}
 	e{
-		s=64 100
-		v=609 110
+		s=59 86
+		v=559 110
 	}
 	e{
-		s=111 100
-		v=610 612
+		s=97 86
+		v=560 562
 	}
 	e{
-		s=100 9
-		v=611 604
+		s=86 9
+		v=561 554
 	}
 	e{
-		s=111 100
-		v=612 605
+		s=97 86
+		v=562 555
 	}
 	e{
-		s=111 125
+		s=97 111
 		v=121 186
 	}
 	e{
-		s=64 9
+		s=59 9
 		v=110 111
 	}
 	e{
-		s=9 125
-		v=539 613
+		s=9 111
+		v=489 563
 	}
 	e{
-		s=9 125
-		v=614 464
+		s=9 111
+		v=564 439
 	}
 	e{
-		s=9 125
-		v=615 539
+		s=9 111
+		v=565 489
 	}
 	e{
-		s=1 103
-		v=201 616
+		s=1 89
+		v=201 566
 		smoothing_length=5.0000
 	}
 	e{
-		s=1 112
-		v=635 618
+		s=1 98
+		v=585 568
 		smoothing_length=5.0000
 	}
 	e{
-		s=111 100
-		v=620 619
+		s=97 86
+		v=570 569
 	}
 	e{
-		s=111 100
-		v=605 620
+		s=97 86
+		v=555 570
 	}
 	e{
-		s=100 102
-		v=621 606
+		s=86 88
+		v=571 556
 	}
 	e{
-		s=19 116
-		v=500 628
+		s=19 102
+		v=475 578
 	}
 	e{
-		s=107 112
-		v=617 623
+		s=93 98
+		v=567 573
 	}
 	e{
-		s=102 105
-		v=621 622
+		s=88 91
+		v=571 572
 	}
 	e{
-		s=102 107
-		v=622 623
+		s=88 93
+		v=572 573
 	}
 	e{
-		s=100 105
-		v=607 621
+		s=86 91
+		v=557 571
 	}
 	e{
-		s=105 106
-		v=607 624
+		s=91 92
+		v=557 574
 	}
 	e{
-		s=106 107
-		v=617 624
+		s=92 93
+		v=567 574
 	}
 	e{
-		s=105 107
-		v=624 622
+		s=91 93
+		v=574 572
 	}
 	e{
-		s=111 133
-		v=186 610
+		s=97 119
+		v=186 560
 	}
 	e{
-		s=101 109
-		v=603 702
+		s=87 95
+		v=553 652
 	}
 	e{
-		s=111 102
-		v=606 625
+		s=97 88
+		v=556 575
 		smoothing_length=10.0000
 	}
 	e{
-		s=19 104
-		v=626 500
+		s=19 90
+		v=576 475
 	}
 	e{
-		s=103 110
-		v=627 616
+		s=89 96
+		v=577 566
 	}
 	e{
-		s=104 110
-		v=626 627
+		s=90 96
+		v=576 577
 	}
 	e{
-		s=111 19
-		v=633 628
+		s=97 19
+		v=583 578
 		smoothing_length=10.0000
 	}
 	e{
-		s=108 125
-		v=185 629
+		s=94 111
+		v=185 579
 	}
 	e{
-		s=111 116
-		v=357 632
+		s=97 102
+		v=357 582
 	}
 	e{
-		s=111 108
-		v=630 629
+		s=97 94
+		v=580 579
 	}
 	e{
-		s=111 108
-		v=631 630
+		s=97 94
+		v=581 580
 	}
 	e{
-		s=111 108
-		v=632 631
+		s=97 94
+		v=582 581
 	}
 	e{
 		s=19 1
-		v=634 63
+		v=584 63
 		shadow_length=17.2000
 		smoothing_length=5.0000
 	}
 	e{
-		s=102 1
-		v=635 47
+		s=88 1
+		v=585 47
 		smoothing_length=5.0000
 	}
 	e{
-		s=102 112
-		v=623 635
+		s=88 98
+		v=573 585
 	}
 	e{
-		s=106 112
-		v=618 617
+		s=92 98
+		v=568 567
 	}
 	e{
-		s=78 113
-		v=637 81
+		s=73 99
+		v=587 81
 		smoothing_length=10.0000
 	}
 	e{
-		s=48 113
-		v=404 636
+		s=48 99
+		v=404 586
 	}
 	e{
-		s=48 113
-		v=636 637
+		s=48 99
+		v=586 587
 	}
 	e{
-		s=147 113
-		v=638 404
+		s=133 99
+		v=588 404
 	}
 	e{
-		s=113 114
-		v=638 639
+		s=99 100
+		v=588 589
 	}
 	e{
-		s=113 114
-		v=639 81
+		s=99 100
+		v=589 81
 	}
 	e{
-		s=6 125
-		v=128 685
+		s=6 111
+		v=128 635
 	}
 	e{
-		s=129 125
-		v=641 640
+		s=115 111
+		v=591 590
 	}
 	e{
-		s=129 125
-		v=642 641
+		s=115 111
+		v=592 591
 	}
 	e{
-		s=128 125
-		v=643 696
+		s=114 111
+		v=593 646
 	}
 	e{
-		s=115 125
-		v=644 688
+		s=101 111
+		v=594 638
 	}
 	e{
-		s=126 15
-		v=116 645
+		s=112 15
+		v=116 595
 		smoothing_length=15.0000
 	}
 	e{
-		s=129 116
-		v=680 646
+		s=115 102
+		v=630 596
 	}
 	e{
-		s=129 116
-		v=646 647
+		s=115 102
+		v=596 597
 	}
 	e{
-		s=129 116
-		v=647 648
+		s=115 102
+		v=597 598
 	}
 	e{
-		s=129 116
-		v=648 649
+		s=115 102
+		v=598 599
 	}
 	e{
-		s=129 116
-		v=649 650
+		s=115 102
+		v=599 600
 	}
 	e{
-		s=129 125
-		v=640 683
+		s=115 111
+		v=590 633
 	}
 	e{
-		s=129 116
-		v=650 693
+		s=115 102
+		v=600 643
 	}
 	e{
-		s=103 104
-		v=651 627
+		s=89 90
+		v=601 577
 	}
 	e{
-		s=104 116
-		v=651 500
+		s=90 102
+		v=601 475
 	}
 	e{
-		s=19 110
-		v=63 626
+		s=19 96
+		v=63 576
 	}
 	e{
-		s=111 19
-		v=634 633
+		s=97 19
+		v=584 583
 		shadow_length=20.0000
 		smoothing_length=10.0000
 	}
 	e{
-		s=119 118
-		v=656 652
+		s=105 104
+		v=606 602
 	}
 	e{
-		s=118 121
-		v=653 652
+		s=104 107
+		v=603 602
 	}
 	e{
-		s=118 123
-		v=654 653
+		s=104 109
+		v=604 603
 	}
 	e{
-		s=118 122
-		v=655 654
+		s=104 108
+		v=605 604
 	}
 	e{
-		s=118 120
-		v=656 655
+		s=104 106
+		v=606 605
 	}
 	e{
-		s=9 122
-		v=661 657
+		s=9 108
+		v=611 607
 	}
 	e{
-		s=9 120
-		v=657 658
+		s=9 106
+		v=607 608
 	}
 	e{
-		s=9 119
-		v=658 659
+		s=9 105
+		v=608 609
 	}
 	e{
-		s=9 121
-		v=659 660
+		s=9 107
+		v=609 610
 	}
 	e{
-		s=9 123
-		v=660 661
+		s=9 109
+		v=610 611
 	}
 	e{
-		s=120 122
-		v=657 655
+		s=106 108
+		v=607 605
 	}
 	e{
-		s=119 120
-		v=658 656
+		s=105 106
+		v=608 606
 	}
 	e{
-		s=119 121
-		v=652 659
+		s=105 107
+		v=602 609
 	}
 	e{
-		s=121 123
-		v=653 660
+		s=107 109
+		v=603 610
 	}
 	e{
-		s=122 123
-		v=661 654
+		s=108 109
+		v=611 604
 	}
 	e{
-		s=90 103
-		v=662 17
+		s=76 89
+		v=612 17
 		smoothing_length=10.0000
 	}
 	e{
-		s=90 103
-		v=663 662
+		s=76 89
+		v=613 612
 		smoothing_length=10.0000
 	}
 	e{
-		s=90 103
-		v=664 663
+		s=76 89
+		v=614 613
 		smoothing_length=10.0000
 	}
 	e{
-		s=90 103
-		v=665 664
+		s=76 89
+		v=615 614
 		smoothing_length=10.0000
 	}
 	e{
 		s=9 5
-		v=666 126
+		v=616 126
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
 		s=5 9
-		v=666 768
+		v=616 718
 		shadow_length=30.0000
 		smoothing_length=10.0000
 	}
 	e{
-		s=124 9
-		v=667 677
+		s=110 9
+		v=617 627
 		shadow_length=30.0000
 	}
 	e{
-		s=16 124
-		v=669 750
+		s=16 110
+		v=619 700
 		smoothing_length=10.0000
 	}
 	e{
-		s=125 16
-		v=668 127
+		s=111 16
+		v=618 127
 	}
 	e{
-		s=16 124
-		v=670 669
+		s=16 110
+		v=620 619
 		smoothing_length=10.0000
 	}
 	e{
-		s=9 124
-		v=750 673
+		s=9 110
+		v=700 623
 		shadow_length=29.9520
 	}
 	e{
-		s=93 124
-		v=672 125
+		s=79 110
+		v=622 125
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=5 124
-		v=671 672
+		s=5 110
+		v=621 622
 	}
 	e{
-		s=9 124
-		v=673 677
+		s=9 110
+		v=623 627
 		shadow_length=30.0000
 	}
 	e{
-		s=5 124
-		v=674 671
+		s=5 110
+		v=624 621
 	}
 	e{
-		s=5 124
-		v=675 674
+		s=5 110
+		v=625 624
 	}
 	e{
-		s=5 124
-		v=667 676
+		s=5 110
+		v=617 626
 	}
 	e{
-		s=5 124
-		v=676 675
+		s=5 110
+		v=626 625
 	}
 	e{
-		s=93 16
-		v=670 129
+		s=79 16
+		v=620 129
 		smoothing_length=10.0000
 	}
 	e{
-		s=127 126
-		v=678 645
+		s=113 112
+		v=628 595
 	}
 	e{
-		s=127 126
-		v=679 678
+		s=113 112
+		v=629 628
 	}
 	e{
-		s=127 126
-		v=116 679
+		s=113 112
+		v=116 629
 	}
 	e{
-		s=127 116
-		v=645 680
+		s=113 102
+		v=595 630
 	}
 	e{
-		s=127 125
-		v=683 116
+		s=113 111
+		v=633 116
 	}
 	e{
-		s=129 127
-		v=681 680
+		s=115 113
+		v=631 630
 	}
 	e{
-		s=129 127
-		v=682 681
+		s=115 113
+		v=632 631
 	}
 	e{
-		s=129 127
-		v=683 682
+		s=115 113
+		v=633 632
 	}
 	e{
-		s=6 115
-		v=684 697
+		s=6 101
+		v=634 647
 	}
 	e{
-		s=6 115
-		v=685 684
+		s=6 101
+		v=635 634
 	}
 	e{
-		s=115 125
-		v=685 644
-	}
-	e{
-		s=6 130
-		v=686 687
+		s=101 111
+		v=635 594
 	}
 	e{
 		s=6 116
-		v=687 462
+		v=636 637
 	}
 	e{
-		s=115 117
-		v=688 699
+		s=6 102
+		v=637 437
 	}
 	e{
-		s=117 125
-		v=688 692
+		s=101 103
+		v=638 649
 	}
 	e{
-		s=117 116
-		v=689 46
+		s=103 111
+		v=638 642
 	}
 	e{
-		s=128 125
-		v=692 643
+		s=103 102
+		v=639 46
 	}
 	e{
-		s=128 117
-		v=689 690
+		s=114 111
+		v=642 593
 	}
 	e{
-		s=128 117
-		v=690 691
+		s=114 103
+		v=639 640
 	}
 	e{
-		s=128 117
-		v=691 692
+		s=114 103
+		v=640 641
 	}
 	e{
-		s=128 116
-		v=693 689
+		s=114 103
+		v=641 642
 	}
 	e{
-		s=129 125
-		v=696 642
+		s=114 102
+		v=643 639
 	}
 	e{
-		s=129 128
-		v=693 694
+		s=115 111
+		v=646 592
 	}
 	e{
-		s=129 128
-		v=694 695
+		s=115 114
+		v=643 644
 	}
 	e{
-		s=129 128
-		v=695 696
+		s=115 114
+		v=644 645
 	}
 	e{
-		s=6 130
-		v=697 686
+		s=115 114
+		v=645 646
 	}
 	e{
-		s=117 130
-		v=46 700
+		s=6 116
+		v=647 636
 	}
 	e{
-		s=115 130
-		v=698 697
+		s=103 116
+		v=46 650
 	}
 	e{
-		s=115 117
-		v=699 698
+		s=101 116
+		v=648 647
 	}
 	e{
-		s=117 130
-		v=700 698
+		s=101 103
+		v=649 648
 	}
 	e{
-		s=9 131
-		v=701 537
+		s=103 116
+		v=650 648
 	}
 	e{
-		s=101 9
-		v=701 611
+		s=9 117
+		v=651 487
 	}
 	e{
-		s=109 131
-		v=122 702
+		s=87 9
+		v=651 561
 	}
 	e{
-		s=101 131
-		v=702 701
+		s=95 117
+		v=122 652
 	}
 	e{
-		s=109 125
-		v=705 122
+		s=87 117
+		v=652 651
 	}
 	e{
-		s=109 134
-		v=603 703
+		s=95 111
+		v=655 122
 	}
 	e{
-		s=109 132
-		v=703 704
+		s=95 120
+		v=553 653
 	}
 	e{
-		s=109 132
-		v=704 705
+		s=95 118
+		v=653 654
 	}
 	e{
-		s=100 134
-		v=706 603
+		s=95 118
+		v=654 655
 	}
 	e{
-		s=125 133
-		v=709 186
+		s=86 120
+		v=656 553
 	}
 	e{
-		s=133 134
-		v=707 706
+		s=111 119
+		v=659 186
 	}
 	e{
-		s=132 133
-		v=707 708
+		s=119 120
+		v=657 656
 	}
 	e{
-		s=132 133
-		v=708 709
+		s=118 119
+		v=657 658
 	}
 	e{
-		s=132 134
-		v=703 707
+		s=118 119
+		v=658 659
 	}
 	e{
-		s=8 137
-		v=715 710
+		s=118 120
+		v=653 657
+	}
+	e{
+		s=8 123
+		v=665 660
 		smoothing_length=10.0000
 	}
 	e{
-		s=135 71
-		v=712 113
+		s=121 66
+		v=662 113
 		smoothing_length=10.0000
 	}
 	e{
-		s=135 137
-		v=710 711
+		s=121 123
+		v=660 661
 	}
 	e{
-		s=135 136
-		v=711 712
+		s=121 122
+		v=661 662
 	}
 	e{
-		s=71 136
-		v=712 713
+		s=66 122
+		v=662 663
 		smoothing_length=10.0000
 	}
 	e{
-		s=75 136
-		v=713 714
+		s=70 122
+		v=663 664
 	}
 	e{
-		s=136 137
-		v=711 714
+		s=122 123
+		v=661 664
 	}
 	e{
-		s=75 137
-		v=714 715
+		s=70 123
+		v=664 665
 	}
 	e{
-		s=69 106
-		v=716 498
+		s=64 92
+		v=666 473
 	}
 	e{
-		s=71 69
-		v=716 166
+		s=66 64
+		v=666 166
 		smoothing_length=10.0000
 	}
 	e{
-		s=96 70
-		v=472 719
+		s=82 65
+		v=447 669
 	}
 	e{
-		s=96 5
-		v=717 496
+		s=82 5
+		v=667 471
 		shadow_length=17.0000
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=95 71
-		v=718 473
+		s=81 66
+		v=668 448
 		smoothing_length=10.0000
 	}
 	e{
-		s=138 96
-		v=717 719
+		s=124 82
+		v=667 669
 	}
 	e{
-		s=70 139
-		v=56 720
+		s=65 125
+		v=56 670
 	}
 	e{
-		s=138 70
-		v=719 720
+		s=124 65
+		v=669 670
 	}
 	e{
-		s=8 139
-		v=57 721
+		s=8 125
+		v=57 671
 		smoothing_length=10.0000
 	}
 	e{
-		s=141 71
-		v=724 718
+		s=127 66
+		v=674 668
 		smoothing_length=10.0000
 	}
 	e{
-		s=140 139
-		v=721 722
+		s=126 125
+		v=671 672
 	}
 	e{
-		s=140 139
-		v=722 723
+		s=126 125
+		v=672 673
 	}
 	e{
-		s=141 139
-		v=723 724
+		s=127 125
+		v=673 674
 	}
 	e{
-		s=140 8
-		v=727 721
+		s=126 8
+		v=677 671
 		smoothing_length=10.0000
 	}
 	e{
-		s=141 95
-		v=718 725
+		s=127 81
+		v=668 675
 	}
 	e{
-		s=140 95
-		v=725 726
+		s=126 81
+		v=675 676
 	}
 	e{
-		s=140 95
-		v=726 727
+		s=126 81
+		v=676 677
 	}
 	e{
-		s=141 140
-		v=725 723
+		s=127 126
+		v=675 673
 	}
 	e{
-		s=142 49
-		v=728 729
+		s=128 49
+		v=678 679
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 49
-		v=729 754
+		s=128 49
+		v=679 704
 		smoothing_length=10.0000
 	}
 	e{
-		s=93 5
-		v=732 371
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=93 143
-		v=586 730
-		smoothing_length=10.0000
-	}
-	e{
-		s=93 143
-		v=730 731
-		smoothing_length=10.0000
-	}
-	e{
-		s=93 143
-		v=731 757
-		smoothing_length=10.0000
-	}
-	e{
-		s=49 144
-		v=571 733
-		smoothing_length=10.0000
-	}
-	e{
-		s=93 145
-		v=588 734
-	}
-	e{
-		s=146 144
-		v=733 735
-	}
-	e{
-		s=144 145
-		v=736 735
-	}
-	e{
-		s=144 145
-		v=734 736
-	}
-	e{
-		s=146 78
-		v=737 545
-	}
-	e{
-		s=78 145
-		v=737 738
-	}
-	e{
-		s=78 145
-		v=738 588
-	}
-	e{
-		s=146 145
-		v=735 737
-	}
-	e{
-		s=90 97
-		v=739 741
-	}
-	e{
-		s=97 5
-		v=739 573
+		s=79 5
+		v=682 371
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=97 144
-		v=572 740
-	}
-	e{
-		s=97 144
-		v=740 571
-	}
-	e{
-		s=90 97
-		v=741 587
-	}
-	e{
-		s=148 93
-		v=174 742
+		s=79 129
+		v=536 680
 		smoothing_length=10.0000
 	}
 	e{
-		s=48 147
-		v=745 404
+		s=79 129
+		v=680 681
 		smoothing_length=10.0000
 	}
 	e{
-		s=148 147
-		v=742 743
+		s=79 129
+		v=681 707
+		smoothing_length=10.0000
 	}
 	e{
-		s=147 149
-		v=744 743
+		s=49 130
+		v=521 683
+		smoothing_length=10.0000
 	}
 	e{
-		s=147 149
-		v=745 744
+		s=79 131
+		v=538 684
 	}
 	e{
-		s=57 149
-		v=746 407
+		s=132 130
+		v=683 685
 	}
 	e{
-		s=57 149
-		v=747 746
+		s=130 131
+		v=686 685
 	}
 	e{
-		s=148 57
-		v=747 174
+		s=130 131
+		v=684 686
 	}
 	e{
-		s=148 149
-		v=743 747
+		s=132 73
+		v=687 495
 	}
 	e{
-		s=55 147
-		v=748 403
+		s=73 131
+		v=687 688
 	}
 	e{
-		s=47 72
-		v=751 476
+		s=73 131
+		v=688 538
+	}
+	e{
+		s=132 131
+		v=685 687
+	}
+	e{
+		s=76 83
+		v=689 691
+	}
+	e{
+		s=83 5
+		v=689 523
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
+	}
+	e{
+		s=83 130
+		v=522 690
+	}
+	e{
+		s=83 130
+		v=690 521
+	}
+	e{
+		s=76 83
+		v=691 537
+	}
+	e{
+		s=134 79
+		v=174 692
+		smoothing_length=10.0000
+	}
+	e{
+		s=48 133
+		v=695 404
+		smoothing_length=10.0000
+	}
+	e{
+		s=134 133
+		v=692 693
+	}
+	e{
+		s=133 135
+		v=694 693
+	}
+	e{
+		s=133 135
+		v=695 694
+	}
+	e{
+		s=57 135
+		v=696 407
+	}
+	e{
+		s=57 135
+		v=697 696
+	}
+	e{
+		s=134 57
+		v=697 174
+	}
+	e{
+		s=134 135
+		v=693 697
+	}
+	e{
+		s=55 133
+		v=698 403
+	}
+	e{
+		s=47 67
+		v=701 451
 	}
 	e{
 		s=9 16
-		v=752 750
+		v=702 700
 		shadow_length=30.0820
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=125 9
-		v=752 749
+		s=111 9
+		v=702 699
 	}
 	e{
-		s=55 147
-		v=638 748
+		s=55 133
+		v=588 698
 	}
 	e{
-		s=142 49
-		v=753 32
+		s=128 49
+		v=703 32
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 49
-		v=754 753
+		s=128 49
+		v=704 703
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 49
-		v=755 728
+		s=128 49
+		v=705 678
 		smoothing_length=10.0000
 	}
 	e{
-		s=142 49
-		v=756 755
+		s=128 49
+		v=706 705
 		smoothing_length=10.0000
 	}
 	e{
-		s=49 97
-		v=756 571
+		s=49 83
+		v=706 521
 		smoothing_length=10.0000
 	}
 	e{
-		s=5 143
-		v=757 92
-		smoothing_length=10.0000
-		smoothing_color=0 0 0 240
-	}
-	e{
-		s=93 5
-		v=757 732
-		smoothing_length=10.0000
-	}
-	e{
-		s=5 143
-		v=758 548
+		s=5 129
+		v=707 92
 		smoothing_length=10.0000
 		smoothing_color=0 0 0 240
 	}
 	e{
-		s=106 73
-		v=759 488
+		s=79 5
+		v=707 682
+		smoothing_length=10.0000
 	}
 	e{
-		s=106 73
-		v=760 489
+		s=5 129
+		v=708 498
+		smoothing_length=10.0000
+		smoothing_color=0 0 0 240
 	}
 	e{
-		s=106 73
-		v=761 490
+		s=92 68
+		v=709 463
 	}
 	e{
-		s=106 73
-		v=762 482
+		s=92 68
+		v=710 464
 	}
 	e{
-		s=106 73
-		v=763 483
+		s=92 68
+		v=711 465
 	}
 	e{
-		s=106 73
-		v=764 484
+		s=92 68
+		v=712 457
 	}
 	e{
-		s=106 73
-		v=765 485
+		s=92 68
+		v=713 458
 	}
 	e{
-		s=106 73
-		v=766 486
+		s=92 68
+		v=714 459
 	}
 	e{
-		s=106 73
-		v=767 487
+		s=92 68
+		v=715 460
+	}
+	e{
+		s=92 68
+		v=716 461
+	}
+	e{
+		s=92 68
+		v=717 462
 	}
 	e{
 		s=5 9
-		v=768 667
+		v=718 617
 		shadow_length=30.0000
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=719 720
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=720 170
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=721 171
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=722 723
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=723 108
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=724 725
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 8
+		v=725 54
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 66
+		v=726 49
+		smoothing_length=10.0000
+	}
+	e{
+		s=70 66
+		v=727 726
 		smoothing_length=10.0000
 	}
 }
@@ -5353,36 +5133,6 @@ sectors{
 		texture_tint=253 255 227
 	}
 	s{
-		z=250.0000
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=175 253 255
-	}
-	s{
-		z=250.0000
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=175 253 255
-	}
-	s{
-		z=250.0000
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=175 252 255
-	}
-	s{
-		z=250.0000
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=175 253 255
-	}
-	s{
-		z=250.0000
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=175 253 255
-	}
-	s{
 		z=0.0000
 		fade=true
 		texture_scale=0.9000 0.9000
@@ -5484,77 +5234,6 @@ sectors{
 		texture=textures/snow_clean
 		texture_scale=0.9000 0.9000
 		texture_tint=255 254 255
-	}
-	s{
-		z=250.0000
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
-	}
-	s{
-		z=250.0000
-		brightness=131
-		fade=true
-		texture=textures/dirt
-		texture_scale=0.9000 0.9000
-		texture_tint=255 217 217
 	}
 	s{
 		z=200.0000
@@ -5998,7 +5677,7 @@ mobs{
 		type=bridge_ceramic_red
 		p=446.5916 -22.6164
 		angle=-0.1735
-		links=68
+		links=66
 	}
 	enemy{
 		type=fiery_blowhog
@@ -6052,19 +5731,11 @@ mobs{
 	}
 	decoration{
 		type=common_glowcap
-		p=1734.0468 -25.6663
-	}
-	decoration{
-		type=common_glowcap
 		p=1429.1024 -468.7135
 	}
 	decoration{
 		type=common_glowcap
-		p=1760.3949 -290.7462
-	}
-	decoration{
-		type=common_glowcap
-		p=1428.2544 -181.4339
+		p=1749.8956 -239.6147
 	}
 	custom{
 		type=crystal_wall
@@ -6089,7 +5760,7 @@ mobs{
 		type=cardboard_box
 		p=560.0000 -992.0000
 		angle=-2.4038
-		links=196
+		links=194
 	}
 	custom{
 		type=egg
@@ -6285,7 +5956,7 @@ mobs{
 		type=bridge_wood
 		p=1779.5333 -485.8458
 		angle=2.7790
-		links=70
+		links=68
 	}
 	custom{
 		type=dummy
@@ -6351,37 +6022,37 @@ mobs{
 	pellet{
 		type=pellet_5_rock
 		p=-948.4150 -202.7220
-		stored_inside=99
+		stored_inside=97
 	}
 	pellet{
 		type=pellet_1_rock
 		p=-1224.0000 -416.0000
-		stored_inside=107
+		stored_inside=105
 	}
 	enemy{
 		type=white_spectralids
 		p=-880.7999 1132.7999
-		stored_inside=60
+		stored_inside=58
 	}
 	enemy{
 		type=white_spectralids
 		p=-823.2000 1219.2000
-		stored_inside=60
+		stored_inside=58
 	}
 	enemy{
 		type=white_spectralids
 		p=-1053.6000 1363.2000
-		stored_inside=60
+		stored_inside=58
 	}
 	enemy{
 		type=white_spectralids
 		p=-1139.9999 1219.2000
-		stored_inside=60
+		stored_inside=58
 	}
 	enemy{
 		type=white_spectralids
 		p=-1024.7999 1104.0000
-		stored_inside=60
+		stored_inside=58
 	}
 	decoration{
 		type=leaves_dead
@@ -6398,12 +6069,12 @@ mobs{
 	pellet{
 		type=pellet_1_yellow
 		p=24.0000 656.0000
-		stored_inside=57
+		stored_inside=55
 	}
 	pellet{
 		type=pellet_1_rock
 		p=-96.0000 536.0000
-		stored_inside=56
+		stored_inside=54
 	}
 	pellet{
 		type=pellet_10_rock
@@ -6507,7 +6178,7 @@ mobs{
 	pellet{
 		type=pellet_5_rock
 		p=-768.0000 -240.0000
-		stored_inside=53
+		stored_inside=51
 	}
 	decoration{
 		type=leaves_dead
@@ -6629,7 +6300,7 @@ mobs{
 	bouncer{
 		type=geyser
 		p=319.8981 -1289.3866
-		links=148
+		links=146
 	}
 	custom{
 		type=dummy
@@ -6761,7 +6432,7 @@ mobs{
 		type=bridge_wood
 		p=-240.0000 272.0000
 		angle=2.9858
-		links=179
+		links=177
 	}
 	custom{
 		type=dummy
@@ -6775,7 +6446,7 @@ mobs{
 	pellet{
 		type=pellet_20_yellow
 		p=-912.0000 1072.0000
-		stored_inside=60
+		stored_inside=58
 	}
 	decoration{
 		type=leaves
@@ -7663,6 +7334,7 @@ path_stops{
 		}
 	}
 }
+decals
 tree_shadows{
 	shadow{
 		pos=-288.0000 316.8000

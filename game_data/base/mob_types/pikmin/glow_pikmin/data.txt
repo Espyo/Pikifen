@@ -2,7 +2,6 @@ name = Glow Pikmin
 description = Glow Pikmin are resistant to every single hazard! They also teleport right into your group, if they're not busy. Unlike other Pikmin, they are born from Lumiknolls.
 
 auto_maturate_interval = 32
-blackout_radius = 20
 can_carry_tools = true
 can_lose_maturity = false
 can_walk_on_others = true
@@ -14,6 +13,8 @@ icon = pikmin/glow_icon
 icon_bud = pikmin/pointy_yellow_bud_icon
 icon_flower = pikmin/pointy_yellow_flower_icon
 icon_leaf = pikmin/leaf_icon
+light_color = 8 24 8
+light_radius = 20
 main_color = 100 210 48
 max_health = 100
 max_throw_height = 260

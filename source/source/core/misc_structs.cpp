@@ -2545,7 +2545,6 @@ void SystemContentNames::load(DataNode* file) {
     graRS.set("smack", bmpSmack);
     graRS.set("smoke", bmpSmoke);
     graRS.set("sparkle", bmpSparkle);
-    graRS.set("spotlight", bmpSpotlight);
     graRS.set("swarm_arrow", bmpSwarmArrow);
     graRS.set("throw_invalid", bmpThrowInvalid);
     graRS.set("throw_preview", bmpThrowPreview);
