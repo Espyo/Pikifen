@@ -1290,9 +1290,6 @@ public:
     //Sparkle effect.
     string bmpSparkle = "effects/sparkle";
     
-    //Spotlight for blackout.
-    string bmpSpotlight = "effects/spotlight";
-    
     //Swarm arrow.
     string bmpSwarmArrow = "gui/swarm_arrow";
     
