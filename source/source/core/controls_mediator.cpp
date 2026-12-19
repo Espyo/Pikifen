@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <typeinfo>
 
+#define ALLEGRO_UNSTABLE
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_audio.h>
 
@@ -31,15 +32,34 @@
  * action type.
  *
  * @param actionTypeId Action type to check.
+ * @param playerNrFilter Player number to filter by, or
+ * Inpution::PLAYER_FILTER_ANY to match any player number.
  * @return Whether it contains.
  */
 bool ControlsMediator::actionQueueContains(
-    PLAYER_ACTION_TYPE actionTypeId
+    PLAYER_ACTION_TYPE actionTypeId, int playerNrFilter
 ) const {
-    forIdx(a, actionQueue) {
-        if(actionQueue[a].actionTypeId == actionTypeId) return true;
-    }
-    return false;
+    return mgr.actionQueueContains(actionTypeId, playerNrFilter);
+}
+
+
+/**
+ * @brief Returns the next action in this frame's action queue,
+ * given the current iterator.
+ *
+ * @param outAction If there is any, the next action is returned here.
+ * @return Whether there is any next action.
+ */
+bool ControlsMediator::getNextAction(Inpution::Action* outAction) {
+    return mgr.getNextActionInQueue(outAction);
+}
+
+
+/**
+ * @brief Resets the action queue iterator.
+ */
+void ControlsMediator::resetActionQueueIterator() {
+    mgr.resetActionQueueIterator();
 }
 
 
@@ -52,17 +72,12 @@ bool ControlsMediator::actionQueueContains(
  */
 bool ControlsMediator::actionTypesShareInputSource(
     const vector<PLAYER_ACTION_TYPE> actionTypes
-) {
-    set<Inpution::InputSource> sourcesUsed;
-    const vector<Inpution::Bind>& allBinds = binds();
-    forIdx(b, allBinds) {
-        if(!isInContainer(actionTypes, allBinds[b].actionTypeId)) continue;
-        if(sourcesUsed.find(allBinds[b].inputSource) != sourcesUsed.end()) {
-            return true;
-        }
-        sourcesUsed.insert(allBinds[b].inputSource);
+) const {
+    vector<Inpution::ActionTypeId> actionTypes2;
+    forIdx(t, actionTypes) {
+        actionTypes2.push_back(actionTypes[t]);
     }
-    return false;
+    return mgr.actionTypesShareInputSource(actionTypes2);
 }
 
 
@@ -116,12 +131,41 @@ void ControlsMediator::addNewActionType(
 void ControlsMediator::addNewModifier(
     Inpution::ActionTypeId id, const Inpution::InputSource& source
 ) {
-    mgr.modifiers[id] = source;
+    mgr.translator.modifiers[id] = source;
+}
+
+
+/**
+ * @brief Returns the parsed input from an Allegro key char event.
+ * This is not handled in allegroEventToInput since we don't want both a
+ * key down event and a key char event to result in an input.
+ *
+ * @param ev The Allegro event.
+ * @return The input.
+ * If this event does not pertain to any valid input, an input of type
+ * INPUT_SOURCE_TYPE_NONE is returned.
+ */
+Inpution::Input ControlsMediator::allegroCharEventToInput(
+    const ALLEGRO_EVENT& ev
+) const {
+    Inpution::Input input;
+    
+    switch(ev.type) {
+    case ALLEGRO_EVENT_KEY_CHAR: {
+        input.source.type = Inpution::INPUT_SOURCE_TYPE_KEYBOARD_KEY;
+        input.source.buttonNr = ev.keyboard.keycode;
+        input.value = 1;
+        break;
+    }
+    }
+    
+    return input;
 }
 
 
 /**
  * @brief Returns the parsed input from an Allegro event.
+ * For Allegro key char events, see allegroCharEventToInput.
  *
  * @param ev The Allegro event.
  * @return The input.
@@ -211,8 +255,8 @@ Inpution::Input ControlsMediator::allegroEventToInput(
  *
  * @return The binds.
  */
-vector<Inpution::Bind>& ControlsMediator::binds() {
-    return mgr.binds;
+vector<Inpution::Bind>& ControlsMediator::getBinds() {
+    return mgr.translator.binds;
 }
 
 
@@ -226,12 +270,7 @@ vector<Inpution::Bind>& ControlsMediator::binds() {
 Inpution::Bind ControlsMediator::findBind(
     const PLAYER_ACTION_TYPE actionTypeId
 ) const {
-    forIdx(b, mgr.binds) {
-        if(mgr.binds[b].actionTypeId == actionTypeId) {
-            return mgr.binds[b];
-        }
-    }
-    return Inpution::Bind();
+    return mgr.translator.findBind(actionTypeId);
 }
 
 
@@ -264,13 +303,7 @@ Inpution::Bind ControlsMediator::findBind(
 vector<Inpution::Bind> ControlsMediator::findBinds(
     const PLAYER_ACTION_TYPE actionTypeId
 ) const {
-    vector<Inpution::Bind> result;
-    forIdx(b, mgr.binds) {
-        if(mgr.binds[b].actionTypeId == actionTypeId) {
-            result.push_back(mgr.binds[b]);
-        }
-    }
-    return result;
+    return mgr.translator.findBinds(actionTypeId);
 }
 
 
@@ -290,6 +323,16 @@ vector<Inpution::Bind> ControlsMediator::findBinds(
         }
     }
     return vector<Inpution::Bind>();
+}
+
+
+/**
+ * @brief Returns a reference to the queue of actions for this frame.
+ *
+ * @return The queue.
+ */
+vector<Inpution::Action>& ControlsMediator::getActionQueue() {
+    return mgr.actionQueue;
 }
 
 
@@ -342,15 +385,34 @@ const vector<PlayerActionType>
 
 
 /**
+ * @brief Returns whether there's any bind where the given input source
+ * is bound to the given action type.
+ *
+ * @param inputSource The input source.
+ * @param actionType The action type.
+ * @return Whether a bind exists.
+ */
+bool ControlsMediator::getInputSourceIsBoundToActionType(
+    const Inpution::InputSource& inputSource, PLAYER_ACTION_TYPE actionTypeId
+) const {
+    return
+        mgr.translator.isInputSourceBoundToActionType(
+            inputSource, actionTypeId
+        );
+}
+
+
+/**
  * @brief Returns the current input value of a given action type.
  *
  * @param playerActionTypeId Action type to use.
+ * @param playerNr The player.
  * @return The value.
  */
 float ControlsMediator::getValueOfActionType(
-    PLAYER_ACTION_TYPE playerActionTypeId
+    PLAYER_ACTION_TYPE playerActionTypeId, int playerNr
 ) const {
-    return mgr.getValue((Inpution::ActionTypeId) playerActionTypeId);
+    return mgr.getValue((Inpution::ActionTypeId) playerActionTypeId, playerNr);
 }
 
 
@@ -368,12 +430,12 @@ float ControlsMediator::getValueOfInputSource(
 
 
 /**
- * @brief Handles an Allegro event.
+ * @brief Handles an Allegro event related to user input.
  *
  * @param ev The Allegro event.
  * @return Whether the event was handled.
  */
-bool ControlsMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
+bool ControlsMediator::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
     Inpution::Input input = allegroEventToInput(ev);
     
     if(input.source.type == Inpution::INPUT_SOURCE_TYPE_NONE) {
@@ -388,13 +450,13 @@ bool ControlsMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
         //one for each axis. We're assuming axis 0 is horizontal and 1 vertical.
         auto& rawStick =
             rawSticks[input.source.deviceNr][input.source.stickNr];
-        
+            
         rawStick[input.source.axisNr] =
             input.source.type ==
             Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS ?
             input.value :
             -input.value;
-        
+            
         float stickCoords[2] = { rawStick[0], rawStick[1] };
         
         EasyAnalogCleaner::Settings cleanupSettings;
@@ -444,26 +506,28 @@ bool ControlsMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
 
 
 /**
+ * @brief Ignores actions for one frame. Stops ignoring at the end of the frame.
+ */
+void ControlsMediator::ignoreActionsForOneFrame() {
+    mgr.actionIgnoringFrames = 1;
+}
+
+
+/**
  * @brief Ignores actions that can close menus. This stops them from bleeding
  * from the closed menu into gameplay.
  */
 void ControlsMediator::ignoreMenuCloseActions() {
     //Ignore the actions that directly close menus, if any.
-    game.controls.startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE_PAUSE, true
-    );
-    game.controls.startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE_MENU_OK, true
-    );
-    game.controls.startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE_MENU_BACK, true
-    );
+    mgr.preventActionLeak(PLAYER_ACTION_TYPE_PAUSE);
+    mgr.preventActionLeak(PLAYER_ACTION_TYPE_MENU_OK);
+    mgr.preventActionLeak(PLAYER_ACTION_TYPE_MENU_BACK);
     
     //Ignore the mouse click used to close a menu, if any.
     Inpution::InputSource lmb;
     lmb.type = Inpution::INPUT_SOURCE_TYPE_MOUSE_BUTTON;
     lmb.buttonNr = 1;
-    game.controls.startIgnoringInputSource(lmb, true);
+    startIgnoringInputSource(lmb, true);
 }
 
 
@@ -539,20 +603,19 @@ void ControlsMediator::loadBindsFromDataNode(
             newBind.actionTypeId = playerActionTypes[a].id;
             newBind.playerNr = playerNr;
             newBind.inputSource = inputSource;
-            binds().push_back(newBind);
+            getBinds().push_back(newBind);
         }
     }
 }
 
 
 /**
- * @brief Stores the player actions that occurred during the last frame
- * of gameplay in actionQueue, and begins a new frame.
+ * @brief Begins a new frame.
  *
  * @param deltaT How much time has passed since the last frame.
  */
 void ControlsMediator::newFrame(float deltaT) {
-    actionQueue = mgr.newFrame(deltaT);
+    mgr.newFrame(deltaT);
 }
 
 
@@ -570,8 +633,38 @@ void ControlsMediator::reinsertAction(const Inpution::Action& action) {
  * @brief Releases all player inputs. Basically, set all of their values to 0.
  * Useful for when the game state is changed, or the window is out of focus.
  */
-void ControlsMediator::releaseAll() {
+void ControlsMediator::releaseEverything() {
+    al_clear_keyboard_state(game.display);
     mgr.releaseEverything();
+}
+
+
+/**
+ * @brief Acts as if the given input source has been released by the player.
+ *
+ * @param actionType The action.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ */
+void ControlsMediator::releaseInput(
+    const Inpution::InputSource& inputSource
+) {
+    mgr.releaseInput(inputSource);
+}
+
+
+/**
+ * @brief Acts as if all input sources bound to the given action
+ * have been released by the player.
+ *
+ * @param actionType The action.
+ * @param playerNrFilter Player number to filter by, or PLAYER_FILTER_ANY
+ * to match any player number.
+ */
+void ControlsMediator::releaseInputs(
+    PLAYER_ACTION_TYPE actionType, int playerNrFilter
+) {
+    mgr.releaseInputs(actionType, playerNrFilter);
 }
 
 
@@ -587,7 +680,7 @@ void ControlsMediator::saveBindsToDataNode(
     map<string, string> bindStrs;
     const vector<PlayerActionType>& playerActionTypes =
         getAllActionTypes();
-    const vector<Inpution::Bind>& allBinds = binds();
+    const vector<Inpution::Bind>& allBinds = getBinds();
     
     //Fill the defaults, which are all empty strings.
     forIdx(b, playerActionTypes) {
@@ -651,13 +744,15 @@ void ControlsMediator::setOptions(const Inpution::ManagerOptions& options) {
  * performs the input with value 0, at which point it becomes unignored.
  *
  * @param actionType Action type whose input sources to ignore.
+ * @param playerNrFilter Player number to filter by, or
+ * Inpution::PLAYER_FILTER_ANY to match any player number.
  * @param nowOnly If true, only apply to inputs that are currently held down.
  * If false, keep the ignore rule up to the next time it's pressed down.
  */
 void ControlsMediator::startIgnoringActionInputSources(
-    PLAYER_ACTION_TYPE actionType, bool nowOnly
+    PLAYER_ACTION_TYPE actionType, int playerNrFilter, bool nowOnly
 ) {
-    mgr.startIgnoringActionInputSources(actionType, nowOnly);
+    mgr.startIgnoringActionInputSources(actionType, playerNrFilter, nowOnly);
 }
 
 
@@ -665,7 +760,7 @@ void ControlsMediator::startIgnoringActionInputSources(
  * @brief Ignore player actions from here on.
  */
 void ControlsMediator::startIgnoringActions() {
-    mgr.ignoringActions = true;
+    mgr.actionIgnoringFrames = UINT32_MAX;
 }
 
 
@@ -688,7 +783,7 @@ void ControlsMediator::startIgnoringInputSource(
  * @brief No longer ignore player actions from here on.
  */
 void ControlsMediator::stopIgnoringActions() {
-    mgr.ignoringActions = false;
+    mgr.actionIgnoringFrames = 0;
 }
 
 
@@ -770,8 +865,8 @@ Inpution::InputSource ControlsMediator::strToInputSource(
         inputSource.axisNr = s2i(parts[3]);
         
     } else {
-        game.errors.report(
-            "Unrecognized input \"" + s + "\"!"
+        game.log.write(
+            LOG_LEVEL_ERROR, "Unrecognized input \"" + s + "\"!"
         );
     }
     

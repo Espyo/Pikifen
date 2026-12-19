@@ -29,7 +29,7 @@
  */
 void drawBitmap(
     ALLEGRO_BITMAP* bmp, const Point& center,
-    const Point& size, float angle, const ALLEGRO_COLOR& tint
+    const Point& size, Angle angle, const ALLEGRO_COLOR& tint
 ) {
     if(size.x == 0 && size.y == 0) return;
     
@@ -57,13 +57,17 @@ void drawBitmap(
  * @param boxSize Width and height of the box.
  * @param scaleUp If true, the bitmap is scaled up to fit the box.
  * If false, it stays at its original size (unless it needs to be scaled down).
+ * @param stayInside If true, the image is resized such that it does not
+ * go outside the box. If false, it can go outside the box, but ensures
+ * the entirety of the box has at least some part of the image, instead of
+ * being empty.
  * @param angle Angle to rotate the bitmap by.
  * The box does not take angling into account.
  * @param tint Tint the bitmap with this color.
  */
 void drawBitmapInBox(
     ALLEGRO_BITMAP* bmp, const Point& center, const Point& boxSize,
-    bool scaleUp, float angle, const ALLEGRO_COLOR& tint
+    bool scaleUp, bool stayInside, Angle angle, const ALLEGRO_COLOR& tint
 ) {
     if(boxSize.x == 0 || boxSize.y == 0) return;
     int bmpW = al_get_bitmap_width(bmp);
@@ -73,7 +77,11 @@ void drawBitmapInBox(
     float maxW = scaleUp ? boxSize.x : std::min((int) boxSize.x, bmpW);
     float maxH = scaleUp ? boxSize.y : std::min((int) boxSize.y, bmpH);
     
-    if(wDiff > hDiff) {
+    bool useWidth =
+        (wDiff > hDiff && stayInside) ||
+        (wDiff < hDiff && !stayInside);
+        
+    if(useWidth) {
         drawBitmap(bmp, center, Point(maxW, -1), angle, tint);
     } else {
         drawBitmap(bmp, center, Point(-1, maxH), angle, tint);
@@ -91,7 +99,7 @@ void drawBitmapInBox(
  * @param thickness Thickness of the lines.
  */
 void drawEquilateralTriangle(
-    const Point& center, float radius, float angle,
+    const Point& center, float radius, Angle angle,
     const ALLEGRO_COLOR& color, float thickness
 ) {
     Point v1 = center + rotatePoint(Point(radius, 0.0f), angle);
@@ -131,7 +139,7 @@ void drawFilledDiamond(
 
 
 /**
- * @brief Draws a filled equilateral triangle made.
+ * @brief Draws a filled equilateral triangle.
  *
  * @param center Center point of the triangle.
  * @param radius Radius between the center and each vertex.
@@ -139,7 +147,7 @@ void drawFilledDiamond(
  * @param color Its color.
  */
 void drawFilledEquilateralTriangle(
-    const Point& center, float radius, float angle,
+    const Point& center, float radius, Angle angle,
     const ALLEGRO_COLOR& color
 ) {
     Point v1 = center + rotatePoint(Point(radius, 0.0f), angle);
@@ -207,10 +215,11 @@ void drawFilledRoundedRectangle(
  * @param size Width and height.
  * @param color Color of the rectangle.
  * @param texture Texture, if any.
+ * @param uv UV mapping to give the rectangle.
  */
 void drawPrimRect(
     const Point& tl, const Point& size, const ALLEGRO_COLOR color,
-    ALLEGRO_BITMAP* texture
+    ALLEGRO_BITMAP* texture, const RectCorners& uv
 ) {
     ALLEGRO_VERTEX vertexes[4];
     for(unsigned char v = 0; v < 4; v++) {
@@ -220,20 +229,20 @@ void drawPrimRect(
     
     vertexes[0].x = tl.x;
     vertexes[0].y = tl.y;
-    vertexes[0].u = 0.0f;
-    vertexes[0].v = 0.0f;
+    vertexes[0].u = uv.tl.x;
+    vertexes[0].v = uv.tl.y;
     vertexes[1].x = tl.x + size.x;
     vertexes[1].y = tl.y;
-    vertexes[1].u = 1.0f;
-    vertexes[1].v = 0.0f;
+    vertexes[1].u = uv.br.x;
+    vertexes[1].v = uv.tl.y;
     vertexes[2].x = tl.x;
     vertexes[2].y = tl.y + size.y;
-    vertexes[2].u = 0.0f;
-    vertexes[2].v = 1.0f;
+    vertexes[2].u = uv.tl.x;
+    vertexes[2].v = uv.br.y;
     vertexes[3].x = tl.x + size.x;
     vertexes[3].y = tl.y + size.y;
-    vertexes[3].u = 1.0f;
-    vertexes[3].v = 1.0f;
+    vertexes[3].u = uv.br.x;
+    vertexes[3].v = uv.br.y;
     
     al_draw_prim(
         vertexes, nullptr, texture, 0, 4, ALLEGRO_PRIM_TRIANGLE_STRIP
@@ -252,7 +261,7 @@ void drawPrimRect(
  */
 void drawRotatedRectangle(
     const Point& center, const Point& dimensions,
-    float angle, const ALLEGRO_COLOR& color, float thickness
+    Angle angle, const ALLEGRO_COLOR& color, float thickness
 ) {
     ALLEGRO_TRANSFORM rotTransform, oldTransform;
     al_copy_transform(&oldTransform, al_get_current_transform());
@@ -284,7 +293,7 @@ void drawRotatedRectangle(
  * @param thickness Line thickness.
  */
 void drawRotatedRoundedRectangle(
-    const Point& center, const Point& size, float angle,
+    const Point& center, const Point& size, Angle angle,
     float radii, const ALLEGRO_COLOR& color, float thickness
 ) {
     float finalRadii = std::min(radii, size.x / 2.0f);

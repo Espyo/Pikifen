@@ -100,7 +100,7 @@ void Animation::deleteFrame(size_t idx) {
         //Stop the loop frame from going out of bounds.
         loopFrame--;
     }
-    frames.erase(frames.begin() + idx);
+    eraseInVector(frames, idx);
 }
 
 
@@ -270,13 +270,23 @@ void AnimationDatabase::createConversions(
     
     forIdx(c, conversions) {
         size_t aPos = findAnimation(conversions[c].second);
-        preNamedConversions[conversions[c].first] = aPos;
         if(aPos == INVALID) {
-            game.errors.report(
-                "Animation \"" + conversions[c].second + "\" is required "
-                "by the engine, but does not exist!", file
+            //Use the default.
+            game.log.write(
+                LOG_LEVEL_WARNING,
+                "The engine expected an animation called "
+                "\"" + conversions[c].second + "\", but it doesn't exist. "
+                "Using the default animation "
+                "(\"" + conversions[0].second + "\") "
+                "instead as a fail-safe. If you actually want that animation "
+                "to be the same as the default one, you should create the "
+                "animation manually anyway and duplicate the data "
+                "from the default one purposely.",
+                file
             );
+            aPos = findAnimation(conversions[0].second);
         }
+        preNamedConversions[conversions[c].first] = aPos;
     }
 }
 
@@ -300,7 +310,7 @@ void AnimationDatabase::deleteSprite(size_t idx) {
     }
     
     delete sprites[idx];
-    sprites.erase(sprites.begin() + idx);
+    eraseInVector(sprites, idx);
     
     forIdx(a, animations) {
         Animation* aPtr = animations[a];
@@ -478,8 +488,9 @@ void AnimationDatabase::loadFromDataNode(DataNode* node) {
             //DEPRECATED in 1.2.0 by "knockback_type".
             bool knockbackOutward = false;
             DataNode* knockbackOutwardNode = nullptr;
-            hRS.set(
-                "knockback_outward", knockbackOutward, &knockbackOutwardNode
+            deprecatedReaderSetter(
+                hRS, "knockback_outward", "use \"knockback_type\"",
+                knockbackOutward, &knockbackOutwardNode
             );
             if(knockbackOutwardNode) {
                 knockbackTypeInt =
@@ -490,8 +501,9 @@ void AnimationDatabase::loadFromDataNode(DataNode* node) {
             //DEPRECATED in 1.2.0 by "surface_type".
             bool canPikminLatch = false;
             DataNode* canPikminLatchNode = nullptr;
-            hRS.set(
-                "can_pikmin_latch", canPikminLatch, &canPikminLatchNode
+            deprecatedReaderSetter(
+                hRS, "can_pikmin_latch", "use \"surface_type\"",
+                canPikminLatch, &canPikminLatchNode
             );
             if(canPikminLatchNode) {
                 surfaceTypeInt =
@@ -522,7 +534,8 @@ void AnimationDatabase::loadFromDataNode(DataNode* node) {
                 if(hazardIt != game.content.hazards.list.end()) {
                     newHitbox.hazard = &(hazardIt->second);
                 } else {
-                    game.errors.report(
+                    game.log.write(
+                        LOG_LEVEL_ERROR,
                         "Unknown hazard \"" + hazardStr + "\"!",
                         hazardNode
                     );
@@ -672,7 +685,7 @@ void AnimationDatabase::saveToDataNode(
         if(!spritePtr->hitboxes.empty()) {
             //Hitboxes.
             DataNode* hitboxesNode = spriteNode->addNew("hitboxes");
-
+            
             forIdx(h, spritePtr->hitboxes) {
                 //Hitbox.
                 Hitbox* hitboxPtr = &spritePtr->hitboxes[h];
@@ -1252,7 +1265,7 @@ void Sprite::setBitmap(
  * returned here.
  */
 void getSpriteBasicEffects(
-    const Point& basePos, float baseAngle,
+    const Point& basePos, Angle baseAngle,
     float baseAngleCosCache, float baseAngleSinCache,
     Sprite* curSpritePtr, Sprite* nextSpritePtr, float interpolationFactor,
     Point* outEffTrans, float* outEffAngle,
@@ -1294,7 +1307,7 @@ void getSpriteBasicEffects(
             baseAngleSinCache * nextSpritePtr->tf.trans.x +
             baseAngleCosCache * nextSpritePtr->tf.trans.y
         );
-        float nextAngle = baseAngle + nextSpritePtr->tf.rot;
+        Angle nextAngle = baseAngle + nextSpritePtr->tf.rot;
         Point nextScale = nextSpritePtr->tf.scale;
         ALLEGRO_COLOR nextTint = nextSpritePtr->tint;
         
@@ -1363,7 +1376,7 @@ void getSpriteBasicTopEffects(
     
     if(nextSpritePtr && interpolationFactor > 0.0f) {
         Point nextTrans = nextSpritePtr->topPose.pos;
-        float nextAngle = nextSpritePtr->topPose.angle;
+        Angle nextAngle = nextSpritePtr->topPose.angle;
         Point nextSize = nextSpritePtr->topPose.size;
         
         if(outEffTrans) {

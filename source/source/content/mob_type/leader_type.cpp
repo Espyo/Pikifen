@@ -103,12 +103,28 @@ void LeaderType::loadCatProperties(DataNode* file) {
     DataNode* lightNode = nullptr;
     DataNode* lightPGNode = nullptr;
     
+    //DEPRECATED in 1.3.0 by "antenna_light".
+    deprecatedReaderSetter(
+        lRS, "light", "use \"antenna_light\"",
+        lightStr, &lightNode
+    );
+    //DEPRECATED in 1.3.0 by "antenna_light_particle_color".
+    deprecatedReaderSetter(
+        lRS, "light_particle_color", "use \"antenna_light_particle_color\"",
+        antennaParticleTint
+    );
+    //DEPRECATED in 1.3.0 by "antenna_light_particle_generator".
+    deprecatedReaderSetter(
+        lRS, "light_particle_generator", "use \"antenna_light_particle_generator\"",
+        antennaParticleGenIName, &lightPGNode
+    );
+    
+    lRS.set("antenna_light", lightStr, &lightNode);
+    lRS.set("antenna_light_color", antennaLightBmpTint);
+    lRS.set("antenna_light_particle_color", antennaParticleTint);
+    lRS.set("antenna_light_particle_generator", antennaParticleGenIName, &lightPGNode);
     lRS.set("knocked_down_duration", knockedDownDuration);
     lRS.set("knocked_down_whistle_bonus", knockedDownWhistleBonus);
-    lRS.set("light", lightStr, &lightNode);
-    lRS.set("light_color", lightBmpTint);
-    lRS.set("light_particle_color", lightParticleTint);
-    lRS.set("light_particle_generator", lightParticleGenIName, &lightPGNode);
     lRS.set("max_throw_height", maxThrowHeight);
     lRS.set("sleeping_status", sleepingStatusStr, &sleepingStatusNode);
     lRS.set("whistle_range", whistleRange);
@@ -128,7 +144,8 @@ void LeaderType::loadCatProperties(DataNode* file) {
         if(statusIt != game.content.statusTypes.list.end()) {
             sleepingStatus = statusIt->second;
         } else {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown status type \"" + sleepingStatusStr + "\"!",
                 sleepingStatusNode
             );
@@ -137,11 +154,12 @@ void LeaderType::loadCatProperties(DataNode* file) {
     
     if(lightPGNode) {
         if(
-            game.content.particleGens.list.find(lightParticleGenIName) ==
+            game.content.particleGens.list.find(antennaParticleGenIName) ==
             game.content.particleGens.list.end()
         ) {
-            game.errors.report(
-                "Unknown particle generator \"" + lightParticleGenIName + "\"!",
+            game.log.write(
+                LOG_LEVEL_ERROR,
+                "Unknown particle generator \"" + antennaParticleGenIName + "\"!",
                 lightPGNode
             );
         }
@@ -149,7 +167,7 @@ void LeaderType::loadCatProperties(DataNode* file) {
     
     //Always load this since it's necessary for the animation editor.
     if(lightNode) {
-        bmpLight = game.content.bitmaps.list.get(lightStr, lightNode);
+        bmpAntennaLight = game.content.bitmaps.list.get(lightStr, lightNode);
     }
 }
 
@@ -176,5 +194,5 @@ void LeaderType::loadCatResources(DataNode* file) {
  */
 void LeaderType::unloadResources() {
     game.content.bitmaps.list.free(bmpIcon);
-    game.content.bitmaps.list.free(bmpLight);
+    game.content.bitmaps.list.free(bmpAntennaLight);
 }

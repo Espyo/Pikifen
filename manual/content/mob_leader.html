@@ -51,6 +51,30 @@
 
     <table class="props-t props-t-o">
       <tr>
+        <td>antenna_light</td>
+        <td>Bitmap for the antenna light, if any. Every frame of animation for the leader specifies where the light goes, so every frame this bitmap gets placed accordingly. If left empty, no antenna light will be used.</td>
+        <td>Internal name</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>antenna_light_color</td>
+        <td>Color for the antenna light's bitmap. You probably want this to be bright, brighter than the <code>light_particle_color</code> property.</td>
+        <td>Color</td>
+        <td>0 0 0 0</td>
+      </tr>
+      <tr>
+        <td>antenna_light_particle_color</td>
+        <td>Color for the antenna light's particles. You probably want this to be a bit darker than the <code>light_color</code> property.</td>
+        <td>Color</td>
+        <td>0 0 0 0</td>
+      </tr>
+      <tr>
+        <td>antenna_light_particle_generator</td>
+        <td>Particle generator to use for the antenna light. Every frame, one particle from this generator gets emitted, tinted with <code>light_color</code>. If empty, no antenna light particles will be created.</td>
+        <td>Internal name</td>
+        <td></td>
+      </tr>
+      <tr>
         <td>knocked_down_duration</td>
         <td>A leader that is knocked down will still down for this amount of time, if left alone.</td>
         <td>Number</td>
@@ -63,26 +87,26 @@
         <td>1.2</td>
       </tr>
       <tr>
-        <td>light</td>
-        <td>Bitmap for the antenna light, if any. Every frame of animation for the leader specifies where the light goes, so every frame this bitmap gets placed accordingly. If left empty, no antenna light will be used.</td>
+        <td><del>light</del></td>
+        <td><b>Deprecated in 1.3.0!</b> Please use <code>antenna_light</code> instead, which works the same.</td>
         <td>Internal name</td>
         <td></td>
       </tr>
       <tr>
-        <td>light_color</td>
-        <td>Color for the antenna light's bitmap. You probably want this to be bright, brighter than the <code>light_particle_color</code> property.</td>
+        <td><del>light_color</del></td>
+        <td><b>Deprecated in 1.3.0!</b> Please use <code>antenna_light_color</code> instead, which works the same. <code>light_color</code> is now instead used by all mobs to emit light.</td>
         <td>Color</td>
         <td>0 0 0 0</td>
       </tr>
       <tr>
-        <td>light_particle_color</td>
-        <td>Color for the antenna light's particles. You probably want this to be a bit darker than the <code>light_color</code> property.</td>
+        <td><del>light_particle_color</del></td>
+        <td><b>Deprecated in 1.3.0!</b> Please use <code>antenna_light_particle_color</code> instead, which works the same.</td>
         <td>Color</td>
         <td>0 0 0 0</td>
       </tr>
       <tr>
-        <td>light_particle_generator</td>
-        <td>Particle generator to use for the antenna light. Every frame, one particle from this generator gets emitted, tinted with <code>light_color</code>. If empty, no antenna light particles will be created.</td>
+        <td><del>light_particle_generator</del></td>
+        <td><b>Deprecated in 1.3.0!</b> Please use <code>antenna_light_particle_generator</code> instead, which works the same.</td>
         <td>Internal name</td>
         <td></td>
       </tr>

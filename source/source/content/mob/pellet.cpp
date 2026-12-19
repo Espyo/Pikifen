@@ -21,7 +21,7 @@
  * @param type Pellet type this mob belongs to.
  * @param angle Starting angle.
  */
-Pellet::Pellet(const Point& center, PelletType* type, float angle) :
+Pellet::Pellet(const Point& center, PelletType* type, Angle angle) :
     Mob(center, type, angle),
     pelType(type) {
     
@@ -49,11 +49,11 @@ void Pellet::drawMob() {
         &eff,
         SPRITE_BMP_EFFECT_FLAG_STANDARD |
         SPRITE_BMP_EFFECT_FLAG_STATUS |
-        SPRITE_BMP_EFFECT_FLAG_SECTOR_BRIGHTNESS |
         SPRITE_BMP_EFFECT_FLAG_HEIGHT |
-        SPRITE_BMP_EFFECT_DELIVERY |
-        SPRITE_BMP_EFFECT_CARRY |
-        (type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_DAMAGE : 0)
+        SPRITE_BMP_EFFECT_FLAG_DELIVERY |
+        SPRITE_BMP_EFFECT_FLAG_PEEK_UNDERNEATH |
+        SPRITE_BMP_EFFECT_FLAG_CARRY |
+        (type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_FLAG_DAMAGE : 0)
     );
     
     Point bmpSize = getBitmapDimensions(curSPtr->bitmap);

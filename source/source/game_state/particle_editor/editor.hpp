@@ -75,7 +75,7 @@ private:
     bool genRunning = false;
     
     //Offset the generator's angle in the editor by this much.
-    float generatorAngleOffset = 0.0f;
+    Angle generatorAngleOffset = 0.0f;
     
     //Offset the generator's position in the editor by this much.
     Point generatorPosOffset;
@@ -88,6 +88,12 @@ private:
     
     //Selected color keyframe.
     size_t selectedColorKeyframe = 0;
+    
+    //Selected light color keyframe.
+    size_t selectedLightColorKeyframe = 0;
+    
+    //Selected light radius keyframe.
+    size_t selectedLightRadiusKeyframe = 0;
     
     //Selected size keyframe.
     size_t selectedSizeKeyframe = 0;
@@ -112,6 +118,8 @@ private:
     
     struct {
     
+        public:
+        
         //Selected pack.
         string pack;
         
@@ -181,8 +189,15 @@ private:
     void processGuiDialogLoad();
     void processGuiDialogNew();
     void processGuiDialogOptions();
+    void processGuiDialogOptionsControls();
+    void processGuiDialogOptionsMisc();
     void processGuiMenuBar();
+    void processGuiMenuBarEditor();
+    void processGuiMenuBarView();
     void processGuiPanelGenerator();
+    void processGuiPanelGeneratorAppearance();
+    void processGuiPanelGeneratorEmission();
+    void processGuiPanelGeneratorPBehavior();
     void processGuiStatusBar();
     void processGuiToolbar();
     void handleKeyCharCanvas(const ALLEGRO_EVENT& ev) override;

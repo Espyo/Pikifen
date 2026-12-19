@@ -76,7 +76,14 @@ bool areWallsBetween(
     const Point& p1, const Point& p2,
     float ignoreWallsBelowZ = -FLT_MAX, bool* outImpassableWalls = nullptr
 );
+ALLEGRO_TRANSFORM buildTransform2d(const Transform2d& data);
 void clearAreaTextures();
+bool compileCommandArgs(
+    const vector<CommandParam>& params, const vector<string>& inputArgs,
+    const string& context, bool allowVars,
+    vector<string>* outArgs, vector<bool>* outArgIsVar,
+    DataNode* node = nullptr
+);
 void crash(const string& reason, const string& info, int exitStatus);
 bool doesEdgeHaveLedgeSmoothing(
     Edge* ePtr, Sector** outAffectedSector, Sector** outUnaffectedSector
@@ -90,40 +97,44 @@ bool doesEdgeHaveWallShadow(
 void drawEdgeOffsetOnBuffer(
     const vector<EdgeOffsetCache>& caches, size_t eIdx, const Viewport& view
 );
+ALLEGRO_BITMAP* getBackBufferOpaqueCopy();
 Mob* getClosestMobToMouseCursor(
     const Viewport& view, bool mustHaveHealth = false
 );
 void getEdgeOffsetEdgeInfo(
     Edge* ePtr, Vertex* endVertex, unsigned char endIdx,
-    float edgeProcessAngle,
+    Angle edgeProcessAngle,
     OffsetEffectChecker checker,
     OffsetEffectLengthGetter lengthGetter,
     OffsetEffectColorGetter colorGetter,
-    float* outAngle, float* outLength, ALLEGRO_COLOR* outColor,
-    float* outElbowAngle, float* outElbowLength
+    Angle* outAngle, float* outLength, ALLEGRO_COLOR* outColor,
+    Angle* outElbowAngle, float* outElbowLength
 );
 void getEdgeOffsetIntersection(
     const Edge* e1, const Edge* e2, const Vertex* commonVertex,
-    float baseShadowAngle1, float baseShadowAngle2,
+    Angle baseShadowAngle1, Angle baseShadowAngle2,
     float shadowLength,
-    float* outAngle, float* outLength
+    Angle* outAngle, float* outLength
+);
+string getEngineVersionString(
+    bool includeInDev = false, bool includeDate = false
 );
 ALLEGRO_COLOR getLedgeSmoothingColor(Edge* ePtr);
 ALLEGRO_COLOR getLiquidLimitColor(Edge* ePtr);
 float getLedgeSmoothingLength(Edge* ePtr);
 float getLiquidLimitLength(Edge* ePtr);
 void getNextEdge(
-    Vertex* vPtr, float pivotAngle, bool clockwise,
-    const Edge* ignore, Edge** outEdge, float* outAngle, float* outDiff
+    Vertex* vPtr, Angle pivotAngle, bool clockwise,
+    const Edge* ignore, Edge** outEdge, Angle* outAngle, float* outDiff
 );
 Mob* getNextMobNearCursor(
     const Viewport& view, Mob* pivot, bool mustHaveHealth = false
 );
 void getNextOffsetEffectEdge(
-    Vertex* vPtr, float pivotAngle, bool clockwise,
+    Vertex* vPtr, Angle pivotAngle, bool clockwise,
     const Edge* ignore, OffsetEffectChecker edgeChecker,
-    Edge** outEdge, float* outAngle, float* outDiff,
-    float* outBaseShadowAngle,
+    Edge** outEdge, Angle* outAngle, float* outDiff,
+    Angle* outBaseShadowAngle,
     bool* outShadowCw
 );
 unsigned char getThrowPreviewVertexes(
@@ -134,20 +145,19 @@ unsigned char getThrowPreviewVertexes(
     float uOffset, float uScale,
     bool varyThickness
 );
-string getEngineVersionString(
-    bool includeInDev = false, bool includeDate = false
-);
 void getPikminSpitData(
     uint32_t spitNr, float baseHorizontalSpeed,
-    float maxHorizontalSpeedDeviation, float* outAngle,
+    float maxHorizontalSpeedDeviation, Angle* outAngle,
     Point* outHorizontalSpeed
 );
 ALLEGRO_COLOR getWallShadowColor(Edge* ePtr);
 float getWallShadowLength(Edge* ePtr);
 vector<std::pair<int, string> > getWeatherTable(DataNode* node);
 void guiCreateBackInputIcon(
-    GuiManager* gui, const string& itemName = "back_input"
+    GuiManager* gui, const string& itemName = "back_input",
+    bool mandatory = false
 );
+bool isPlayerWritingText();
 bool monoCombo(
     const string& label, int* currentItem, const vector<string>& items,
     int popupMaxHeightInItems = -1
@@ -289,8 +299,7 @@ void monoText(Args_t && ...args) {
  * @param name Property value, i.e. enum value name, in the data file.
  * @param outVar The variable that will receive the enum value. If the name is
  * not found, the variable will remain unchanged.
- * @param errorThing What kind of thing this is. This is written to the
- * error log.
+ * @param errorThing What kind of thing this is. This is written to the log.
  * @param errorNode Data node this name was read from, if any. Used when
  * reporting an error.
  * @return Whether the name matched any of the possible names.
@@ -310,9 +319,41 @@ bool readEnumProp(
         return true;
     }
     
-    game.errors.report(
-        "Unknown " + errorThing + " \"" + name + "\"!",
+    game.log.write(
+        LOG_LEVEL_ERROR, "Unknown " + errorThing + " \"" + name + "\"!",
         errorNode
     );
     return false;
+}
+
+
+/**
+ * @brief Calls a reader setter's "set" function, but throws a warning
+ * if the property actually exists, since the property is deprecated.
+ *
+ * @tparam DataT Data type for the reader setter to read.
+ * @param rs The reader setter.
+ * @param childName Name of the child node.
+ * @param replacement Description of what the maker should use instead.
+ * @param var The var to set.
+ * @param outChildNode If not nullptr, the node from whence the value came
+ * is placed here. nullptr is placed if the property does not exist or has
+ * no value.
+ */
+template<class DataT>
+void deprecatedReaderSetter(
+    ReaderSetter& rs, const string& childName, const string& replacement,
+    DataT& var, DataNode** outChildNode = nullptr
+) {
+    DataNode* childNode = nullptr;
+    rs.set(childName, var, &childNode);
+    if(childNode) {
+        game.log.write(
+            LOG_LEVEL_WARNING,
+            "The property \"" + childName + "\" is deprecated and may be "
+            "removed in the future! Please " + replacement + " instead.",
+            childNode
+        );
+    }
+    if(outChildNode) *outChildNode = childNode;
 }

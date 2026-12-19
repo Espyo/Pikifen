@@ -72,7 +72,11 @@ public:
     
     //Settings for how it works.
     struct Settings {
+
+    public:
     
+        public:
+        
         //--- Public members ---
         
         //Top-left corner's X coordinate.
@@ -100,7 +104,11 @@ public:
     
     //Heuristics for how it decides on items.
     struct Heuristics {
+
+    public:
     
+        public:
+        
         //If true, only use the center coordinates of items when comparing them.
         //If false, use the closest point along the limits, which takes the
         //item's width and height into account.
@@ -137,7 +145,11 @@ public:
      * @brief Represents an item when it was checked for the latest navigation.
      */
     struct DebugItem {
+
+    public:
     
+        public:
+        
         //--- Public members ---
         
         //X of the point on the focus that was checked.
@@ -179,6 +191,7 @@ public:
         DIRECTION direction,
         float focusX, float focusY, float focusW, float focusH
     );
+    bool hasItem(ItemId id) const;
     bool reset(bool resetHistory = true);
     
     
@@ -197,7 +210,11 @@ protected:
      * item.
      */
     struct Item {
+
+    public:
     
+        public:
+        
         //--- Public members ---
         
         //Identifier.
@@ -234,7 +251,11 @@ protected:
      * @brief An item with its units changed to be relative to the focus.
      */
     struct ItemWithRelUnits {
+
+    public:
     
+        public:
+        
         //--- Public members ---
         
         //The item.

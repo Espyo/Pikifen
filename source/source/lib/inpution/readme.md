@@ -5,18 +5,16 @@ _From input to action._
 > * [Overview](#overview)
 > * [Quick example](#quick-example)
 > * [Features](#features)
->   * [What it doesn't do](#what-it-doesnt-do)
+> * [How it works](#how-it-works)
 > * [Other usage information](#other-usage-information)
->   * [Key terms](#key-terms)
 >   * [FAQ and troubleshooting](#faq-and-troubleshooting)
-> * [Inner workings notes](#inner-workings-notes)
-> * [Future plans](#future-plans)
 > * [Misc.](#misc)
+> * [Future ideas](#future-ideas)
 
 
 ## Overview
 
-**Inpution** is a source-only C++ piece of middleware that abstracts and simplifies control binds in game development. The way it works is pretty simple:
+**Inpution** is a source-only C++ middleware library that abstracts and simplifies control binds in game development. The way it works is pretty simple:
 
 * ⇥ The game must...
   * _At startup_: Teach Inpution what action types exist in this game.
@@ -46,33 +44,28 @@ int main() {
     myGame.setup();
     
     // 1. Teach Inpution what action types exist.
-    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_LEFT] = {
-        .id = PLAYER_ACTION_MOVE_LEFT,
-    };
-    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_RIGHT] = {
-        .id = PLAYER_ACTION_MOVE_RIGHT,
-    };
+    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_LEFT] = {};
+    inpution.actionTypes[MyGame::PLAYER_ACTION_MOVE_RIGHT] = {};
     inpution.actionTypes[MyGame::PLAYER_ACTION_JUMP] = {
-        .id = PLAYER_ACTION_JUMP,
         .valueType = Inpution::ACTION_VALUE_TYPE_DIGITAL,
     };
 
     // 2. Teach Inpution what control binds the player has.
-    inpution.binds.push_back({
+    inpution.translator.binds.push_back({
         .actionTypeId = MyGame::PLAYER_ACTION_MOVE_LEFT,
         .inputSource = {
             .type = Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG,
             .stickNr = MyGame::LEFT_STICK
         }
     });
-    inpution.binds.push_back({
+    inpution.translator.binds.push_back({
         .actionTypeId = MyGame::PLAYER_ACTION_MOVE_RIGHT,
         .inputSource = {
             .type = Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS,
             .stickNr = MyGame::LEFT_STICK
         }
     });
-    inpution.binds.push_back({
+    inpution.translator.binds.push_back({
         .actionTypeId = MyGame::PLAYER_ACTION_JUMP,
         .inputSource = {
             .type = Inpution::INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
@@ -114,14 +107,15 @@ int main() {
 
         if(event.type == MyGame::EVENT_TIMER) {
             // 4. Every frame, inform Inpution and process the actions.
-            std::vector<Inpution::Action> actions = inpution.newFrame(myGame.deltaT);
-            for(const auto& a : actions) {
-                switch(a.actionTypeId) {
+            inpution.newFrame(myGame.deltaT);
+            Inpution::Action action;
+            while(inpution.actionQueueGetNext(&action)) {
+                switch(action.actionTypeId) {
                 case MyGame::PLAYER_ACTION_MOVE_LEFT:
-                    character.horizontalSpeed = a.value * 100;
+                    character.horizontalSpeed = -action.value * 100;
                     break;
                 case MyGame::PLAYER_ACTION_MOVE_RIGHT:
-                    character.horizontalSpeed = -a.value * 100;
+                    character.horizontalSpeed = action.value * 100;
                     break;
                 case MyGame::PLAYER_ACTION_JUMP:
                     character.verticalSpeed = 100;
@@ -149,18 +143,15 @@ int main() {
   * e.g. The player holds up on the D-pad, and several "menu up" actions are triggered so they can navigate through menus quickly.
   * See `ActionType::autoRepeat`.
 * Direct action events.
-  * If enabled, actions are generated directly from input events. Disabled by default, which instead uses the total combined internal hardware state at the end of a frame.
-  * e.g. Pressing A triggers a punch action. Pressing B (also punch) when A is held does nothing if the feature is disabled, but triggers a new action if enabled.
+  * If enabled, actions are generated directly from input events. Disabled by default, which instead uses the total combined internal hardware state at the start of a frame.
+  * e.g. Holding A triggers a punch action. Holding B (also punch) when A is held does nothing if the feature is disabled, but triggers a new action if enabled.
   * See `ActionType::directEvents`.
 * Queue reinsertion.
   * Reinserting actions into the queue for a buffer effect.
-  * e.g. The player pressed the A button to jump while in mid-air. The action goes back into the queue for some frames. If the player lands a couple of frames after this, the action is still in the queue and can now make the player jump.
+  * e.g. The player tapped the A button to jump while in mid-air. The action goes back into the queue for some frames. If the player lands a couple of frames after this, the action is still in the queue and can now make the player jump.
   * See `ActionType::reinsertionTTL`.
 * Multiple players.
   * See `Action::playerNr`.
-* Analog stick deadzone processing.
-  * Comes with all sorts of interpolations.
-  * See `ManagerOptions`.
 
 
 ### Varied support
@@ -171,7 +162,7 @@ int main() {
 * Support for stateful and stateless input sources.
   * Stateful sources include buttons, keys, analog sticks, etc., meaning they are always in a given state till the player physically changes them. Stateless sources include mouse wheel spins, typed characters, etc., and a player's physical movement is one-and-done.
 * Support for binds with modifiers.
-  * e.g. pressing Ctrl before pressing S, in order to save in a menu.
+  * e.g. holding Ctrl before tapping S, in order to save in a menu.
   * See `Manager::modifiers`.
 * Support for analog buttons.
   * As long as you can identify an input source as an analog button, which are sometimes internally defined as analog sticks, then you can inform Inpution about it.
@@ -186,25 +177,51 @@ int main() {
 * Temporarily ignoring given input sources.
   * e.g. You just captured an input in the options menu to assign to a bind, and you don't want that input to immediately trigger its action.
   * See `Manager::startIgnoringInputSource()`.
+* Edge case prevention measures.
+  * e.g. The player tapped a "menu back" input while in the pause menu, but because "jump" is also bound to that button, both actions happened one after the other.
+  * See `Manager::preventActionLeak()`.
+* Alternative ways to get actions.
+  * Normally actions are obtained at the start of a frame, but their value can also be polled at any time.
+  * e.g. Polling the current state of the buttons for an on-screen button overlay.
+  * See `Manager::getValue()`.
 
 
 ### About the library
 
 * Fairly light, and fairly simple.
 * Very agnostic, and with no external dependencies.
+* Simple unit test coverage for the library itself.
+* Composed of two sub-libraries, which can be used standalone: the [hardware manager](hardware/readme.md) and the [translator](translator/readme.md).
+* No Generative AI used.
 
 
 ### What it doesn't do
 
 * It does not obtain hardware information. It's not a hardware driver, it doesn't recognize keyboard, mouse, or controller hardware input events, it doesn't recognize controller or controller button names. Your program is the one that must obtain this information and feed it to Inpution.
-* It does not understand game controller anatomy. That is, it doesn't know if a button is really a button or an analog trigger, it doesn't know if a stick is an analog stick or a D-pad, etc. It also doesn't understand stick axes, but it does assume them; see [Inner workings notes](#inner-workings-notes).
+* It does not understand game controller anatomy. That is, it doesn't know if a button is really a button or an analog trigger, it doesn't know if a stick is an analog stick or a D-pad, etc.
 * It does not abstract mouse movement. If, for instance, you want camera control to be done via mouse movement and an analog stick, you can abstract the analog stick logic with Inpution, but you will have to add the mouse movement logic yourself separately.
+
+
+## How it works
+
+* Every frame...
+  1. As raw inputs events are received, they are passed down through Inpution's hardware manager.
+  2. The hardware manager updates the state of the input source, and also converts complex inputs (analog buttons, mouse wheels, and other tricky ones) into simpler ones.
+  3. The inputs are then converted to actions using the translator, which involves using the player's custom control binds. If the action type is marked as only working with direct events, this is how the action gets added to the queue.
+* When a new frame begins...
+  1. Any non-direct action types get processed: Inpution checks the state of all actions last frame (that the current game state knew about), compares them to this frame, and adds any changes to the action queue.
+* Inpution keeps an iterator for the action queue. Normally, actions are iterated through using `Manager::actionQueueGetNext()`, and the iterator updates as this is called.
+  * Alternatively, actions can be obtained by using `Manager::actionQueue` directly. But this makes it harder to remove entries from the queue, like if we don't want a menu action to leak into gameplay or vice-versa.
+  * Alternatively, values can be obtained with `Manager::getInputSourceValue()` or `Manager::getValue()`. But this does not take into account game states or other filtering.
 
 
 ## Other usage information
 
-* Inpution reports all player actions that happened. For instance, it could report the "jump" action and the "menu confirm" action when the player presses A. It is up to you to figure out your game state and accept or ignore certain actions.
-* For more information on how a part of the library works, read its comments in the header file.
+* Inpution reports all player actions that happened. For instance, it could report the "jump" action and the "menu confirm" action when the player taps A. It is up to you to figure out your game state and accept or ignore certain actions.
+* Don't worry about the player assigning a stateful action to a stateless input, like assigning "move down" to the mouse wheel scrolling down. When the player scrolls the wheel, Inpution reports a "move down" action with a value of 1, and immediately after another with a value of 0. This still allows stateless actions like "change to next weapon" to work correctly.
+* If the player has multiple input sources bound to the same action, then provided the action type does not use direct events (`ActionType::directEvents`), the resulting value for the action will be the highest value of both combined. For instance, if the player assigns both analog sticks to movement, and is tilting the left analog stick to the right by 60%, and is tilting the right analog stick to the right by 20%, the "move right" action will be considered to have a value of 0.6.
+* Feel free to add custom actions or remove existing actions from the action queue every frame. Just make sure you're not iterating through the list as you are editing it!
+* For more information on how a part of the library works, read its comments in the header file, or check how the unit tests do it.
 
 
 ### Key terms
@@ -228,28 +245,35 @@ int main() {
 
 ### FAQ and troubleshooting
 
-* The player is pressing B to cancel out of the pause menu and then immediately does an attack, which is also bound to B. How can I make the game unpause only?
-  * When you receive the "unpause" action, call `Manager::startIgnoringInputSource()` with the B button, or `Manager::startIgnoringActionInputSources()` with the "unpause" action. In addition, make use of `Manager::setGameState()` to change from a "pause menu" to a "normal gameplay" state. With this in place, the "unpause" action will be processed, the input will be ignored until it's released, the game will leave the pause menu state to enter normal gameplay, and the "attack" action won't be processed. If you don't call `Manager::setGameState()` you'll probably still have the "attack" action in the action queue for this frame.
+* The player is tapping B to cancel out of the pause menu and then immediately does an attack, which is also bound to B. How can I make the game unpause only?
+  * When you receive the "cancel" action, call `Manager::preventActionLeak()` with the "cancel" action.
+* The player Alt+Tab'd and now some inputs are stuck. What can I do?
+  * Whatever library you're using probably has ways to detect the window is out of focus. When that happens, call `Manager::releaseEverything()`.
+* The player left a game state while holding an input, and when they come back to that state later, the game is acting like that input is still down. What do I do?
+  * Make sure you're setting up the game states with `Manager::setGameState()`. If you are, you may need to call `Manager::releaseEverything()` when exiting that state.
+* I don't want to receive actions right now (e.g. I have a textbox focused and don't want the key taps to be turned to actions, or I want to capture the next hardware event for a menu where the player sets their binds). What can I do?
+  * Let Inpution work like normal, but simply discard `Manager::actionQueue` for this frame. This is preferred over not calling anything Inpution-related, since you still want the library to receive key-up events, do auto-repeat logic, etc.
+  * Alternatively, if you detect an event that you don't want to be translated to actions, set `Manager::actionIgnoringFrames` to 1.
+* One of my pause menus has a radar, and when the player taps a directional input, the radar pans AND the menu widget focus cursor is also moving. How can I make it so only the radar pans?
+  * When handling the menu navigation actions in that case, use `Manager::actionQueueContains()` and check if the queue contains an action for the radar panning in that same direction. If so, skip processing the menu's navigation.
 * How can I detect whether something is an analog stick or an analog button?
   * You have a few ways. Whatever library you're using to get input from might be able to give you more information about a stick; if it reports it only has one axis then it may be an analog button. In addition, you can check the controller's name and/or GUID and cross-reference a list of known brands, like the [SDL Game Controller DB](https://github.com/mdqinc/SDL_GameControllerDB).
-* The player Alt+Tab'd and now some inputs are stuck. What can I do?
-  * Whatever engine you're using probably has ways to detect the window is out of focus. When that happens, call `Manager::releaseEverything()`.
-* I don't want to receive actions right now (e.g. I have a textbox focused and don't want the key presses to be turned to actions). What can I do?
-  * Let Inpution work like normal, but simply discard the list of actions returned by `Manager::newFrame()`. This is preferred over not calling anything Inpution-related, since you still want the library to receive key-up events, do auto-repeat logic, etc.
-
-
-## Inner workings notes
-
-* Analog sticks can have any number of axes, and each axis could mean something different, so Inpution makes no attempt to understand them. However, for the sake of usability, it treats axis 0 of an analog stick as the horizontal axis and axis 1 as the vertical axis. And it treats 0,0 as the analog stick's neutral position, axis 0 negative and positive as left and right respectively, and axis 1 negative and positive as up and down respectively. This seems to be what almost all game controllers use in the real world.
-
-
-## Future plans
-
-* Implement sub-schemes, so a game can have a scheme for when the player is driving, another for when they're on foot, etc.
 
 
 ## Misc.
 
+### Project info
+
 * Project license: MIT license.
 * Project developer: Espyo.
-* Project keywords for searches: abstraction, hardware, keyboard, mouse, controller, gamepad, button, analog stick, D-pad, action, event, control binds, mapping
+* Project keywords for searches: abstraction, hardware, keyboard, mouse, controller, gamepad, button, analog stick, D-pad, action, event, control binds, mapping, multiplayer, game state
+
+
+### Future ideas
+
+* Implement sub-schemes, so a game can have a scheme for when the player is driving, another for when they're on foot, etc.
+
+
+### Special thanks
+
+* The folks in [this thread](https://old.reddit.com/r/gamedev/comments/1y8idgx/please_help_me_brainstorm_the_ideal_player_input/) for ideas.

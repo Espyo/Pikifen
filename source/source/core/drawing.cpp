@@ -111,6 +111,105 @@ const ALLEGRO_COLOR UNRESPONSIVE_BUTTON_TINT = al_map_rgba(128, 128, 128, 128);
 
 
 /**
+ * @brief Draws the area background texture.
+ * This assumes an identity transformation is in place.
+ *
+ * @param view Viewport to draw to.
+ * @param alpha Alpha multiplier [0 - 1].
+ * @param bmpOutput If not nullptr, draw the background onto this.
+ */
+void drawAreaBackgroundTexture(
+    const Viewport& view, float alpha, ALLEGRO_BITMAP* bmpOutput
+) {
+    if(!game.curArea->bgBmp) return;
+    
+    //Calculate some important numbers.
+    Rect outputRect(
+        bmpOutput ?
+        (getBitmapDimensions(bmpOutput) / 2.0f) :
+        view.windowRect.center,
+        bmpOutput ?
+        getBitmapDimensions(bmpOutput) :
+        view.windowRect.size
+    );
+    RectCorners outputRectCorners = rectToRectCorners(outputRect);
+    
+    float finalDistance = game.curArea->bgBmpDist;
+    if(fabs(finalDistance) < 0.05f) {
+        //Avoid 0, or numbers really close to it.
+        finalDistance = signNonZero(finalDistance) * 0.05f;
+    }
+    float finalCamZoom = bmpOutput ? 0.5f : view.cam.zoom;
+    
+    //Figure out the UV coordinate transformations.
+    ALLEGRO_TRANSFORM textureTransform =
+        buildTransform2d(game.curArea->bgBmpTrans);
+        
+    ALLEGRO_TRANSFORM parallaxTransform;
+    al_identity_transform(&parallaxTransform);
+    al_translate_transform(
+        &parallaxTransform,
+        -(outputRectCorners.tl.x + (outputRect.size.x / 2.0f)),
+        -(outputRectCorners.tl.y + (outputRect.size.y / 2.0f))
+    );
+    al_scale_transform(
+        &parallaxTransform,
+        finalDistance / finalCamZoom,
+        finalDistance / finalCamZoom
+    );
+    al_translate_transform(
+        &parallaxTransform,
+        view.cam.center.x,
+        view.cam.center.y
+    );
+    
+    ALLEGRO_TRANSFORM finalTransform = parallaxTransform;
+    al_compose_transform(&finalTransform, &textureTransform);
+    
+    //Initialize the vertexes' position data.
+    ALLEGRO_VERTEX vertexes[4];
+    
+    vertexes[0].x = outputRectCorners.tl.x;
+    vertexes[0].y = outputRectCorners.tl.y;
+    vertexes[0].u = 0.0f;
+    vertexes[0].v = 0.0f;
+    
+    vertexes[1].x = outputRectCorners.br.x;
+    vertexes[1].y = outputRectCorners.tl.y;
+    vertexes[1].u = outputRect.size.x;
+    vertexes[1].v = 0.0f;
+    
+    vertexes[2].x = outputRectCorners.br.x;
+    vertexes[2].y = outputRectCorners.br.y;
+    vertexes[2].u = outputRect.size.x;
+    vertexes[2].v = outputRect.size.y;
+    
+    vertexes[3].x = outputRectCorners.tl.x;
+    vertexes[3].y = outputRectCorners.br.y;
+    vertexes[3].u = 0.0f;
+    vertexes[3].v = outputRect.size.y;
+    
+    //Calculate the UVs based on the positions,
+    //and add the remaining vertex data.
+    for(unsigned char v = 0; v < 4; v++) {
+        vertexes[v].u = vertexes[v].x;
+        vertexes[v].v = vertexes[v].y;
+        al_transform_coordinates(
+            &finalTransform, &vertexes[v].u, &vertexes[v].v
+        );
+        vertexes[v].color = multAlpha(game.curArea->bgBmpTint, alpha);
+        vertexes[v].z = 0;
+    }
+    
+    //Draw!
+    al_draw_prim(
+        vertexes, nullptr, game.curArea->bgBmp,
+        0, 4, ALLEGRO_PRIM_TRIANGLE_FAN
+    );
+}
+
+
+/**
  * @brief Draws a series of logos, to serve as a background.
  * They move along individually, and wrap around when they reach a window edge.
  *
@@ -324,7 +423,8 @@ void drawHealth(
         );
     }
     al_draw_filled_pieslice(
-        center.x, center.y, radius, -TAU / 4, -ratio * TAU, color
+        center.x, center.y, radius, -TAU / 4, -ratio * TAU,
+        multAlpha(color, alpha)
     );
     if(!justChart) {
         al_draw_circle(
@@ -346,7 +446,7 @@ void drawHealth(
  * @param timeSpent Total time spent. Used for animating.
  */
 void drawHighlightedRectRegion(
-    const Point& center, const Point& size, float angle,
+    const Point& center, const Point& size, Angle angle,
     const ALLEGRO_COLOR& color, float timeSpent
 ) {
     const float CORNER_RADIUS = 2.0f;
@@ -450,7 +550,7 @@ void drawInputSourceIcon(
                 (iconBmpSize + 1) * (int) bitmapSprite, 0,
                 iconBmpSize, iconBmpSize
             );
-        drawBitmapInBox(bmp, iconPos, iconSize, true, 0.0f, tint);
+        drawBitmapInBox(bmp, iconPos, iconSize, true, true, 0.0f, tint);
         al_destroy_bitmap(bmp);
         return;
     }
@@ -536,7 +636,6 @@ void drawLiquid(
     if(!sPtr) return;
     if(sPtr->isBottomlessPit) return;
     
-    float brightnessMult = sPtr->brightness / 255.0f;
     float sectorScroll[2] = {
         sPtr->scroll.x,
         sPtr->scroll.y
@@ -622,7 +721,6 @@ void drawLiquid(
     al_use_shader(liqShader);
     al_set_shader_float("area_time", time * lPtr->animSpeed);
     al_set_shader_float("alpha", drainAlpha);
-    al_set_shader_float("sector_brightness", brightnessMult);
     al_set_shader_float_vector("sector_scroll", 2, &sectorScroll[0], 1);
     al_set_shader_float("shine_min_threshold", lPtr->shineMinThreshold);
     al_set_shader_float("shine_max_threshold", lPtr->shineMaxThreshold);
@@ -671,15 +769,7 @@ void drawLiquid(
             &textureSector[t]->textureInfo;
             
         //Texture transformations.
-        ALLEGRO_TRANSFORM tra;
-        al_build_transform(
-            &tra,
-            -textureInfoToUse->tf.trans.x,
-            -textureInfoToUse->tf.trans.y,
-            1.0f / textureInfoToUse->tf.scale.x,
-            1.0f / textureInfoToUse->tf.scale.y,
-            -textureInfoToUse->tf.rot
-        );
+        ALLEGRO_TRANSFORM tra = buildTransform2d(textureInfoToUse->tf);
         
         float textureOffset[2] = {
             textureInfoToUse->tf.trans.x,
@@ -697,7 +787,6 @@ void drawLiquid(
             float vy = vPtr->y;
             
             float alphaMult = 1;
-            float tsBrightnessMult = textureSector[t]->brightness / 255.0f;
             
             if(t == 1) {
                 if(!drawSector0) {
@@ -730,10 +819,7 @@ void drawLiquid(
             av[v].z = 0;
             av[v].color =
                 multAlpha(
-                    tintColor(
-                        textureSector[t]->textureInfo.tint,
-                        mapGray(tsBrightnessMult * 255)
-                    ),
+                    textureSector[t]->textureInfo.tint,
                     alphaMult
                 );
         }
@@ -794,10 +880,8 @@ void drawLoadingScreen(
         0, 0, game.winW, game.winH, al_map_rgba(0, 0, 0, blacknessAlpha * 255)
     );
     
-    int oldOp, oldSrc, oldDst, oldAop, oldAsrc, oldAdst;
-    al_get_separate_blender(
-        &oldOp, &oldSrc, &oldDst, &oldAop, &oldAsrc, &oldAdst
-    );
+    AllegroBlenderState prevBlender;
+    prevBlender.save();
     al_set_blender(ALLEGRO_ADD, ALLEGRO_ONE, ALLEGRO_ONE);
     
     //Set up the bitmap that will hold the text if it doesn't exist.
@@ -835,9 +919,7 @@ void drawLoadingScreen(
         
     }
     
-    al_set_separate_blender(
-        oldOp, oldSrc, oldDst, oldAop, oldAsrc, oldAdst
-    );
+    prevBlender.load();
     
     //Draw the text bitmap in its place.
     const float textX = game.winW * 0.5 - textW * 0.5;
@@ -1022,7 +1104,7 @@ void drawMenuButtonIcon(
     drawBitmapInBox(
         bmp, iconCenter,
         Point(buttonSize.y),
-        true, 0.0f, tint
+        true, true, 0.0f, tint
     );
     al_destroy_bitmap(bmp);
 }
@@ -1041,7 +1123,10 @@ void drawMobShadow(const Mob* m, float deltaZ, float shadowStretch) {
     if(m->rectangularDim.x != 0) {
         shadowSize = m->rectangularDim * 1.1f;
     }
-    
+    float sunStrength = game.curArea->weatherCondition.getSunStrength();
+    //The sun strength impacts the visibility of shadows.
+    //If there is no sun (or so little its essentially imperceptible), skip shadow rendering entirely.
+    if(sunStrength < 0.001f) return;
     if(shadowStretch <= 0) return;
     
     float diameter = shadowSize.x;
@@ -1065,7 +1150,7 @@ void drawMobShadow(const Mob* m, float deltaZ, float shadowStretch) {
             Point(m->center.x + shadowX + shadowW / 2, m->center.y),
             shadowSize,
             m->angle,
-            mapAlpha(255 * (1 - shadowStretch))
+            mapAlpha(255 * (1 - shadowStretch) * sunStrength)
         );
     } else {
         drawBitmap(
@@ -1073,7 +1158,7 @@ void drawMobShadow(const Mob* m, float deltaZ, float shadowStretch) {
             Point(m->center.x + shadowX + shadowW / 2, m->center.y),
             Point(shadowW, diameter),
             0,
-            mapAlpha(255 * (1 - shadowStretch))
+            mapAlpha(255 * (1 - shadowStretch) * sunStrength)
         );
     }
 }
@@ -1225,12 +1310,16 @@ void drawMouseCursor(const ALLEGRO_COLOR& color) {
  * is needed, the default one will be used.
  * @param tint Color to tint the icon with.
  * @param skipIfNone Skips drawing if there are no binds for that action.
+ * @param mandatory If true, the item appears even if the "show GUI input icons"
+ * option is disabled.
  */
 void drawPlayerActionInputSourceIcon(
     PLAYER_ACTION_TYPE actionTypeId, const Point& where, const Point& maxSize,
     bool condensed, const ALLEGRO_FONT* font, const ALLEGRO_COLOR& tint,
-    bool skipIfNone
+    bool skipIfNone, bool mandatory
 ) {
+    if(!game.options.misc.showGuiInputIcons && !mandatory) return;
+    
     vector<Inpution::Bind> binds =
         game.controls.findBinds(actionTypeId);
         
@@ -1254,7 +1343,9 @@ void drawPlayerActionInputSourceIcon(
             bindSourceType == Inpution::INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS ||
             bindSourceType ==
             Inpution::INPUT_SOURCE_TYPE_CONTROLLER_ANALOG_BUTTON;
-        if(game.hardware.lastInputWasController != bindIsController) continue;
+        bool lastInputWasController =
+            game.hardware.lastInputDevice == DEVICE_CONTROLLER;
+        if(lastInputWasController != bindIsController) continue;
         bindIdx = b;
         break;
     }
@@ -1299,15 +1390,13 @@ void drawSectorIce(
         Vertex* vPtr = tPtr->points[v % 3];
         float vx = vPtr->x;
         float vy = vPtr->y;
-        float brightnessMult = sPtr->brightness / 255.0f;
         
         av[v].x = vx - where.x;
         av[v].y = vy - where.y;
         av[v].u = vx;
         av[v].v = vy;
         av[v].z = 0;
-        av[v].color =
-            changeAlpha(mapGray(brightnessMult * 255), alpha * 255);
+        av[v].color = mapAlpha(alpha * 255);
     }
     
     for(size_t v = 0; v < nVertexes; v++) {
@@ -1329,7 +1418,6 @@ void drawSectorIce(
             Vertex* vPtr = tPtr->points[v % 3];
             float vx = vPtr->x;
             float vy = vPtr->y;
-            float brightnessMult = sPtr->brightness / 255.0f;
             
             av[v].x = vx - where.x;
             av[v].y = vy - where.y;
@@ -1337,10 +1425,7 @@ void drawSectorIce(
             av[v].v = vy;
             av[v].z = 0;
             av[v].color =
-                changeAlpha(
-                    mapGray(brightnessMult * 255),
-                    alpha * flashEffectAlpha * 255
-                );
+                mapAlpha(alpha * flashEffectAlpha * 255);
         }
         
         for(size_t v = 0; v < nVertexes; v++) {
@@ -1413,15 +1498,7 @@ void drawSectorTexture(
             &textureSector[t]->textureInfo;
             
         //Texture transformations.
-        ALLEGRO_TRANSFORM tra;
-        al_build_transform(
-            &tra,
-            -textureInfoToUse->tf.trans.x,
-            -textureInfoToUse->tf.trans.y,
-            1.0f / textureInfoToUse->tf.scale.x,
-            1.0f / textureInfoToUse->tf.scale.y,
-            -textureInfoToUse->tf.rot
-        );
+        ALLEGRO_TRANSFORM tra = buildTransform2d(textureInfoToUse->tf);
         
         for(size_t v = 0; v < nVertexes; v++) {
             const Triangle* tPtr = &sPtr->triangles[floor(v / 3.0)];
@@ -1430,7 +1507,6 @@ void drawSectorTexture(
             float vy = vPtr->y;
             
             float alphaMult = 1;
-            float brightnessMult = textureSector[t]->brightness / 255.0f;
             
             if(t == 1) {
                 if(!drawSector0) {
@@ -1463,10 +1539,7 @@ void drawSectorTexture(
             av[v].z = 0;
             av[v].color =
                 multAlpha(
-                    tintColor(
-                        textureSector[t]->textureInfo.tint,
-                        mapGray(brightnessMult * 255)
-                    ),
+                    textureSector[t]->textureInfo.tint,
                     alphaMult * alpha
                 );
         }
@@ -1488,6 +1561,106 @@ void drawSectorTexture(
         
         delete[] av;
     }
+}
+
+
+/**
+ * @brief Draws the base lighting of a sector from its brightness.
+ *
+ * @param sPtr Pointer to the sector.
+ * @param where X and Y offset.
+ * @param scale Scale the sector by this much.
+ * @param alpha Draw the lighting at this alpha [0 - 1].
+ */
+void drawSectorLighting(
+    Sector* sPtr, const Point& where, float scale, float alpha
+) {
+    if(!sPtr) return;
+    
+    AllegroBlenderState prevState;
+    prevState.save();
+    al_set_blender(ALLEGRO_ADD, ALLEGRO_DEST_COLOR, ALLEGRO_ZERO);
+    
+    Sector* sourceSector[2] = {nullptr, nullptr};
+    
+    if(sPtr->fade) {
+        sPtr->getTextureMergeSectors(
+            &sourceSector[0], &sourceSector[1]
+        );
+        if(!sourceSector[0] && !sourceSector[1]) {
+            //Can't draw this sector's lighting.
+            prevState.load();
+            return;
+        }
+    } else {
+        sourceSector[0] = sPtr;
+    }
+    
+    bool drawSector0 = true;
+    if(!sourceSector[0]) drawSector0 = false;
+    
+    size_t nVertexes = sPtr->triangles.size() * 3;
+    ALLEGRO_VERTEX* av = new ALLEGRO_VERTEX[nVertexes];
+    
+    for(size_t v = 0; v < nVertexes; v++) {
+        const Triangle* tPtr = &sPtr->triangles[floor(v / 3.0)];
+        Vertex* vPtr = tPtr->points[v % 3];
+        float vx = vPtr->x;
+        float vy = vPtr->y;
+        unsigned char brightness = 255;
+        if(drawSector0) {
+            brightness = sourceSector[0]->brightness;
+            if(sourceSector[1]) {
+                forIdx(e, sourceSector[1]->edges) {
+                    if(
+                        sourceSector[1]->edges[e]->vertexes[0] == vPtr ||
+                        sourceSector[1]->edges[e]->vertexes[1] == vPtr
+                    ) {
+                        brightness = sourceSector[1]->brightness;
+                    }
+                }
+            }
+        } else {
+            if(sourceSector[0] && sourceSector[0]->isBottomlessPit) {
+                brightness = 0;
+                if(sourceSector[1]) {
+                    forIdx(e, sourceSector[1]->edges) {
+                        if(
+                            sourceSector[1]->edges[e]->vertexes[0] == vPtr ||
+                            sourceSector[1]->edges[e]->vertexes[1] == vPtr
+                        ) {
+                            brightness = sourceSector[1]->brightness;
+                        }
+                    }
+                }
+            } else {
+                brightness = sourceSector[1]->brightness;
+            }
+        }
+        
+        av[v].x = vx - where.x;
+        av[v].y = vy - where.y;
+        av[v].u = vx;
+        av[v].v = vy;
+        av[v].z = 0;
+        //Incrementing the RGB.
+        //Since we are going to multiply this lightmap onto the sector, brightness corresponds to transparency.
+        //In addition, only using the RGB channels makes applying colored lights simpler.
+        av[v].color = mapGray(brightness + (255 - brightness) * (1 - alpha));
+    }
+    
+    for(size_t v = 0; v < nVertexes; v++) {
+        av[v].x *= scale;
+        av[v].y *= scale;
+    }
+    al_draw_prim(
+        av, nullptr, nullptr,
+        0, (int) nVertexes, ALLEGRO_PRIM_TRIANGLE_LIST
+    );
+    
+    delete[] av;
+    
+    prevState.load();
 }
 
 

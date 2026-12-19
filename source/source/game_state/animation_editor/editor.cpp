@@ -137,7 +137,7 @@ AnimationEditor::AnimationEditor() :
     hitboxSelection.onSetInfo =
         [this] (
             size_t idx, const Point & newCenter,
-            const Point & newSize, float newAngle
+            const Point & newSize, Angle newAngle
     ) {
         if(!sideView) {
             curSprite->hitboxes[idx].center = newCenter;
@@ -504,7 +504,7 @@ string AnimationEditor::getFileTooltip(const string& path) const {
         return
             "File path: " + path + "\n"
             "Pack: " + game.content.packs.list[tempManif.pack].name + "\n"
-            "Mob's internal name: " + type + " (category " + cat + ")";
+            "Mob's internal name: " + type + " (category: " + cat + ")";
     } else {
         ContentManifest tempManif;
         game.content.globalAnimDbs.pathToManifest(
@@ -1761,9 +1761,9 @@ void AnimationEditor::setupForNewAnimDbPost() {
         loadedMobType &&
         loadedMobType->category->id == MOB_CATEGORY_LEADERS
     ) {
-        topBmp[0] = ((LeaderType*) loadedMobType)->bmpLight;
-        topTint = ((LeaderType*) loadedMobType)->lightBmpTint;
-        curMaturity = 0;
+        topBmp[0] = ((LeaderType*) loadedMobType)->bmpAntennaLight;
+        topTint = ((LeaderType*) loadedMobType)->antennaLightBmpTint;
+        curMaturity = MATURITY_LEAF;
     }
     
     if(loadedMobType && db.name == "animations") {
@@ -1878,6 +1878,8 @@ void AnimationEditor::spriteBmpFloodFill(
      * @brief A point, but with integer coordinates.
      */
     struct IntPoint {
+
+    public:
     
         //--- Public members ---
         
@@ -2058,9 +2060,7 @@ void AnimationEditor::updateHitboxes() {
             }
             
             if(!nameFound) {
-                sPtr->hitboxes.erase(
-                    sPtr->hitboxes.begin() + h
-                );
+                eraseInVector(sPtr->hitboxes, h);
             } else {
                 h++;
             }
@@ -2140,13 +2140,13 @@ void AnimationEditor::zoomEverythingCmd(float inputValue) {
     if(!sPtr || !sPtr->bitmap) return;
     
     RectCorners cameraCorners =
-        getTransformedRectangleBBox(
+        getRotatedRectangleBBox(
             Rect(sPtr->tf.trans, sPtr->bmpSize * sPtr->tf.scale), sPtr->tf.rot
         );
         
     if(sPtr->topVisible) {
         RectCorners topCorners =
-            getTransformedRectangleBBox(
+            getRotatedRectangleBBox(
                 Rect(sPtr->topPose.pos, sPtr->topPose.size), sPtr->topPose.angle
             );
         updateMinCoords(cameraCorners.tl, topCorners.tl);
