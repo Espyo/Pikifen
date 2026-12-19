@@ -45,7 +45,8 @@ ALLEGRO_AUDIO_STREAM* loadAudioStream(
         al_load_audio_stream((filePath).c_str(), 4, 2048);
         
     if(!stream && reportErrors) {
-        game.errors.report(
+        game.log.write(
+            LOG_LEVEL_ERROR,
             "Could not open audio stream file \"" + filePath + "\"!",
             node
         );
@@ -84,7 +85,8 @@ ALLEGRO_BITMAP* loadBmp(
     
     if(!b) {
         if(reportError) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Could not open image file \"" + filePath + "\"!",
                 node
             );
@@ -109,7 +111,8 @@ DataNode loadDataFile(const string& filePath, bool* outSuccess) {
     bool fileWasOpened = false;
     DataNode node = DataNode(filePath, &fileWasOpened);
     if(!fileWasOpened) {
-        game.errors.report(
+        game.log.write(
+            LOG_LEVEL_ERROR,
             "Could not open data file \"" + filePath + "\"!"
         );
     }
@@ -374,8 +377,6 @@ void loadMiscGraphics() {
         game.content.bitmaps.list.get(game.sysContentNames.bmpSmoke);
     game.sysContent.bmpSparkle =
         game.content.bitmaps.list.get(game.sysContentNames.bmpSparkle);
-    game.sysContent.bmpSpotlight =
-        game.content.bitmaps.list.get(game.sysContentNames.bmpSpotlight);
     game.sysContent.bmpSwarmArrow =
         game.content.bitmaps.list.get(game.sysContentNames.bmpSwarmArrow);
     game.sysContent.bmpThrowInvalid =
@@ -434,6 +435,8 @@ void loadMiscSounds() {
         game.content.sounds.list.get(game.sysContentNames.sndFrozenLiquidThaw);
     game.sysContent.sndGo =
         game.content.sounds.list.get(game.sysContentNames.sndGo);
+    game.sysContent.sndHeal =
+        game.content.sounds.list.get(game.sysContentNames.sndHeal);
     game.sysContent.sndMedalGotIt =
         game.content.sounds.list.get(game.sysContentNames.sndMedalGotIt);
     game.sysContent.sndMenuActivate =
@@ -510,7 +513,8 @@ ALLEGRO_SAMPLE* loadSample(
     ALLEGRO_SAMPLE* sample = al_load_sample((filePath).c_str());
     
     if(!sample && reportErrors) {
-        game.errors.report(
+        game.log.write(
+            LOG_LEVEL_ERROR,
             "Could not open audio sample file \"" + filePath + "\"!",
             node
         );
@@ -616,7 +620,6 @@ void unloadMiscResources() {
     game.content.bitmaps.list.free(game.sysContent.bmpSmack);
     game.content.bitmaps.list.free(game.sysContent.bmpSmoke);
     game.content.bitmaps.list.free(game.sysContent.bmpSparkle);
-    game.content.bitmaps.list.free(game.sysContent.bmpSpotlight);
     game.content.bitmaps.list.free(game.sysContent.bmpSwarmArrow);
     game.content.bitmaps.list.free(game.sysContent.bmpThrowInvalid);
     game.content.bitmaps.list.free(game.sysContent.bmpThrowPreview);
@@ -645,6 +648,7 @@ void unloadMiscResources() {
     game.content.sounds.list.free(game.sysContent.sndFrozenLiquidCrack);
     game.content.sounds.list.free(game.sysContent.sndFrozenLiquidThaw);
     game.content.sounds.list.free(game.sysContent.sndGo);
+    game.content.sounds.list.free(game.sysContent.sndHeal);
     game.content.sounds.list.free(game.sysContent.sndMedalGotIt);
     game.content.sounds.list.free(game.sysContent.sndMenuActivate);
     game.content.sounds.list.free(game.sysContent.sndMenuBack);

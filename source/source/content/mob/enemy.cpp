@@ -49,7 +49,7 @@ const float SOUL_SIZE_MULT = 0.7;
  * @param type Enemy type this mob belongs to.
  * @param angle Starting angle.
  */
-Enemy::Enemy(const Point& center, EnemyType* type, float angle) :
+Enemy::Enemy(const Point& center, EnemyType* type, Angle angle) :
     Mob(center, type, angle),
     eneType(type),
     reviveTimer(type->reviveTime),
@@ -88,11 +88,11 @@ void Enemy::drawMob() {
         &eff,
         SPRITE_BMP_EFFECT_FLAG_STANDARD |
         SPRITE_BMP_EFFECT_FLAG_STATUS |
-        SPRITE_BMP_EFFECT_FLAG_SECTOR_BRIGHTNESS |
         SPRITE_BMP_EFFECT_FLAG_HEIGHT |
-        SPRITE_BMP_EFFECT_DELIVERY |
-        (type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_DAMAGE : 0) |
-        SPRITE_BMP_EFFECT_CARRY
+        SPRITE_BMP_EFFECT_FLAG_DELIVERY |
+        SPRITE_BMP_EFFECT_FLAG_PEEK_UNDERNEATH |
+        (type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_FLAG_DAMAGE : 0) |
+        SPRITE_BMP_EFFECT_FLAG_CARRY
     );
     drawBitmapWithEffects(curSPtr->bitmap, eff);
     drawStatusEffectBmp(this, eff);
@@ -243,10 +243,15 @@ void Enemy::startDyingClassSpecifics() {
         case BOSS_MUSIC_STATE_PLAYING: {
             bool nearBoss;
             game.states.gameplay->isNearEnemyAndBoss(nullptr, &nearBoss);
-            if(!nearBoss) {
+            string bossVictorySongName =
+                game.curArea->bossVictoryOverrideSongName;
+            if(bossVictorySongName.empty()) {
+                bossVictorySongName = game.sysContentNames.sngBossVictory;
+            }
+            if(!nearBoss && !bossVictorySongName.empty()) {
                 //Only play the victory fanfare if they're not near another one.
                 game.audio.setCurrentSong(
-                    game.sysContentNames.sngBossVictory, true, false, false
+                    bossVictorySongName, true, false, false
                 );
                 game.states.gameplay->bossMusicState =
                     BOSS_MUSIC_STATE_VICTORY;

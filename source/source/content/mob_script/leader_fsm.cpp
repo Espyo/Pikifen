@@ -81,10 +81,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -108,10 +108,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("ko");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -183,10 +183,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("shaking");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -237,10 +237,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -283,10 +283,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -335,10 +335,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("ko");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -358,6 +358,7 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::notifyPikminRelease);
             efc.run(LeaderFsm::release);
             efc.run(LeaderFsm::fallDownPit);
+            efc.changeState("active");
         }
     }
     
@@ -388,10 +389,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -428,10 +429,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_DROP); {
             efc.changeState("drinking");
@@ -500,10 +501,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("knocked_down");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_BOUNCER); {
             efc.run(LeaderFsm::beThrownByBouncer);
@@ -526,10 +527,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("inactive_knocked_down");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_BOUNCER); {
             efc.run(LeaderFsm::beThrownByBouncer);
@@ -555,10 +556,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_BOUNCER); {
             efc.run(LeaderFsm::beThrownByBouncer);
@@ -590,10 +591,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_BOUNCER); {
             efc.run(LeaderFsm::beThrownByBouncer);
@@ -618,10 +619,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_BOTTOMLESS_PIT); {
             efc.run(LeaderFsm::fallDownPit);
@@ -644,10 +645,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_BOTTOMLESS_PIT); {
             efc.run(LeaderFsm::fallDownPit);
@@ -700,10 +701,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("inactive_thrown");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -757,10 +758,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("inactive_riding_track");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -800,10 +801,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -874,10 +875,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -945,10 +946,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -994,10 +995,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::startGoHere);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -1030,10 +1031,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -1046,28 +1047,26 @@ void LeaderFsm::createFsm(MobType* typ) {
     efc.newState("sleeping", LEADER_STATE_SLEEPING); {
         efc.newEvent(LEADER_EV_CANCEL); {
             efc.run(LeaderFsm::startWakingUp);
-            efc.changeState("waking_up");
         }
         efc.newEvent(LEADER_EV_INACTIVATED); {
             efc.run(LeaderFsm::becomeInactive);
             efc.changeState("inactive_sleeping");
         }
         efc.newEvent(FSM_EV_HITBOX_TOUCH_N_A); {
-            efc.run(LeaderFsm::beAttacked);
             efc.run(LeaderFsm::startWakingUp);
+            efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
         }
         efc.newEvent(FSM_EV_ZERO_HEALTH); {
             efc.run(LeaderFsm::startWakingUp);
-            efc.changeState("ko");
         }
     }
     
@@ -1076,28 +1075,26 @@ void LeaderFsm::createFsm(MobType* typ) {
     ); {
         efc.newEvent(LEADER_EV_CANCEL); {
             efc.run(LeaderFsm::startWakingUp);
-            efc.changeState("inactive_waking_up");
         }
         efc.newEvent(LEADER_EV_ACTIVATED); {
             efc.run(LeaderFsm::becomeActive);
             efc.changeState("sleeping");
         }
         efc.newEvent(FSM_EV_HITBOX_TOUCH_N_A); {
-            efc.run(LeaderFsm::beAttacked);
             efc.run(LeaderFsm::startWakingUp);
+            efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
         }
         efc.newEvent(FSM_EV_ZERO_HEALTH); {
             efc.run(LeaderFsm::startWakingUp);
-            efc.changeState("ko");
         }
     }
     
@@ -1105,11 +1102,17 @@ void LeaderFsm::createFsm(MobType* typ) {
         efc.newEvent(FSM_EV_ANIMATION_END); {
             efc.changeState("active");
         }
+        efc.newEvent(FSM_EV_ZERO_HEALTH); {
+            efc.changeState("ko");
+        }
     }
     
     efc.newState("inactive_waking_up", LEADER_STATE_INACTIVE_WAKING_UP); {
         efc.newEvent(FSM_EV_ANIMATION_END); {
             efc.changeState("idling");
+        }
+        efc.newEvent(FSM_EV_ZERO_HEALTH); {
+            efc.changeState("ko");
         }
     }
     
@@ -1131,10 +1134,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.changeState("ko");
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -1153,10 +1156,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::land);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -1178,10 +1181,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::land);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -1209,10 +1212,10 @@ void LeaderFsm::createFsm(MobType* typ) {
             efc.run(LeaderFsm::beAttacked);
         }
         efc.newEvent(FSM_EV_TOUCHED_HAZARD); {
-            efc.run(LeaderFsm::touchedHazard);
+            efc.run(GenMobFsm::touchHazard);
         }
         efc.newEvent(FSM_EV_LEFT_HAZARD); {
-            efc.run(LeaderFsm::leftHazard);
+            efc.run(GenMobFsm::leaveHazard);
         }
         efc.newEvent(FSM_EV_TOUCHED_SPRAY); {
             efc.run(LeaderFsm::touchedSpray);
@@ -1308,17 +1311,13 @@ void LeaderFsm::beAttacked(ScriptVM* scriptVM, void* info1, void* info2) {
         return;
     }
     
-    //Behavior changes.
-    leaPtr->stopChasing();
-    leaPtr->leaveGroup();
-    
     //Damage.
     leaPtr->applyAttackDamage(info->mob2, info->h2, info->h1, damage);
     
     //Knockback.
     bool knockbackExists = false;
     float knockbackStrength = 0.0f;
-    float knockbackAngle = 0.0f;
+    Angle knockbackAngle = 0.0f;
     info->mob2->calculateAttackKnockback(
         leaPtr, info->h2, info->h1, offenseMultiplier, defenseMultiplier,
         &knockbackExists, &knockbackStrength, &knockbackAngle
@@ -1338,9 +1337,13 @@ void LeaderFsm::beAttacked(ScriptVM* scriptVM, void* info1, void* info2) {
         game.states.gameplay->lastHurtLeaderPos = leaPtr->center;
         game.statistics.leaderDamageSuffered += healthBefore - leaPtr->health;
     }
-    
+
     //Next state.
     if(knockbackExists) {
+        //Behavior changes.
+        leaPtr->stopChasing();
+        leaPtr->leaveGroup();
+        
         if(knockbackStrength > 0) {
             leaPtr->invulnPeriod.start(LEADER::INVULN_PERIOD_KB);
             if(leaPtr->player) {
@@ -1812,7 +1815,9 @@ void LeaderFsm::fallAsleep(ScriptVM* scriptVM, void* info1, void* info2) {
     
     leaPtr->setAnimation(LEADER_ANIM_SLEEPING);
     if(leaPtr->leaType->sleepingStatus) {
-        leaPtr->applyStatus(leaPtr->leaType->sleepingStatus, false, false);
+        leaPtr->handleStatusSource(
+            leaPtr->leaType->sleepingStatus, false, false
+        );
     }
 }
 
@@ -1888,7 +1893,7 @@ void LeaderFsm::finishDrinking(ScriptVM* scriptVM, void* info1, void* info2) {
         );
         break;
     } case DROP_EFFECT_GIVE_STATUS: {
-        leaPtr->applyStatus(
+        leaPtr->handleStatusSource(
             droPtr->droType->statusToGive, false, false, droPtr
         );
         break;
@@ -2184,25 +2189,6 @@ void LeaderFsm::land(ScriptVM* scriptVM, void* info1, void* info2) {
 
 
 /**
- * @brief When a leader leaves a hazardous sector.
- *
- * @param scriptVM The script VM responsible.
- * @param info1 Points to the hazard.
- * @param info2 Unused.
- */
-void LeaderFsm::leftHazard(ScriptVM* scriptVM, void* info1, void* info2) {
-    Leader* leaPtr = (Leader*) scriptVM->mob;
-    Hazard* h = (Hazard*) info1;
-    
-    engineAssert(info1 != nullptr, scriptVM->fsm.getStateHistoryStr());
-    
-    if(h->associatedLiquid) {
-        leaPtr->deleteParticleGenerator(MOB_PARTICLE_GENERATOR_ID_WAVE_RING);
-    }
-}
-
-
-/**
  * @brief When a leader should lose his momentum and stand still.
  *
  * @param scriptVM The script VM responsible.
@@ -2231,7 +2217,7 @@ void LeaderFsm::move(ScriptVM* scriptVM, void* info1, void* info2) {
     engineAssert(info1 != nullptr, scriptVM->fsm.getStateHistoryStr());
     
     Point finalCoords;
-    float dummyAngle;
+    Angle dummyAngle;
     float dummyMagnitude;
     mov->getInfo(
         &finalCoords, &dummyAngle, &dummyMagnitude
@@ -2532,7 +2518,7 @@ void LeaderFsm::spray(ScriptVM* scriptVM, void* info1, void* info2) {
         return;
     }
     
-    float shootAngle =
+    Angle shootAngle =
         leaPtr->angle + ((sprayTypeRef.angle) ? TAU / 2.0f : 0.0f);
         
     unordered_set<Mob*> affectedMobs;
@@ -2570,7 +2556,7 @@ void LeaderFsm::spray(ScriptVM* scriptVM, void* info1, void* info2) {
                 continue;
             }
             
-            float angleDiff =
+            Angle angleDiff =
                 getAngleSmallestDiff(
                     shootAngle,
                     getAngle(leaPtr->center, amPtr->center)
@@ -2846,15 +2832,13 @@ void LeaderFsm::startWakingUp(ScriptVM* scriptVM, void* info1, void* info2) {
     Leader* leaPtr = (Leader*) scriptVM->mob;
     
     leaPtr->setAnimation(LEADER_ANIM_GETTING_UP);
-    
-    if(leaPtr->leaType->sleepingStatus) {
-        forIdx(s, leaPtr->statuses) {
-            if(leaPtr->statuses[s].type == leaPtr->leaType->sleepingStatus) {
-                leaPtr->statuses[s].prevState = leaPtr->statuses[s].state;
-                leaPtr->statuses[s].state = STATUS_STATE_TO_DELETE;
-            }
-        }
+    if(leaPtr->player) {
+        scriptVM->fsm.setState(LEADER_STATE_WAKING_UP);
+    } else {
+        scriptVM->fsm.setState(LEADER_STATE_INACTIVE_WAKING_UP);
     }
+    
+    leaPtr->statuses.handleWakingUp();
 }
 
 
@@ -2992,62 +2976,6 @@ void LeaderFsm::tickTrackRide(ScriptVM* scriptVM, void* info1, void* info2) {
 
 
 /**
- * @brief When a leader touches a hazard.
- *
- * @param scriptVM The script VM responsible.
- * @param info1 Pointer to the hazard.
- * @param info2 Pointer to the hitbox that caused this, if any.
- */
-void LeaderFsm::touchedHazard(ScriptVM* scriptVM, void* info1, void* info2) {
-    Leader* leaPtr = (Leader*) scriptVM->mob;
-    Hazard* hazPtr = (Hazard*) info1;
-    
-    engineAssert(info1 != nullptr, scriptVM->fsm.getStateHistoryStr());
-    
-    HitboxInteraction* hitboxInfo = (HitboxInteraction*) info2;
-    MobType::Vulnerability vuln = leaPtr->getHazardVulnerability(hazPtr);
-    Mob* hitboxMob = nullptr;
-    if(hitboxInfo) hitboxMob = hitboxInfo->mob2;
-    
-    if(!vuln.statusToApply || !vuln.statusOverrides) {
-        forIdx(e, hazPtr->effects) {
-            leaPtr->applyStatus(hazPtr->effects[e], false, true, hitboxMob);
-        }
-    }
-    if(vuln.statusToApply) {
-        leaPtr->applyStatus(vuln.statusToApply, false, true, hitboxMob);
-    }
-    
-    if(hazPtr->associatedLiquid) {
-        bool alreadyGenerating = false;
-        forIdx(g, leaPtr->particleGenerators) {
-            if(
-                leaPtr->particleGenerators[g].id ==
-                MOB_PARTICLE_GENERATOR_ID_WAVE_RING
-            ) {
-                alreadyGenerating = true;
-                break;
-            }
-        }
-        
-        if(!alreadyGenerating) {
-            ParticleGenerator pg =
-                standardParticleGenSetup(
-                    game.sysContentNames.parWaveRing, leaPtr
-                );
-            pg.followZOffset = 1.0f;
-            adjustKeyframeInterpolatorValues<float>(
-                pg.baseParticle.size,
-            [ = ] (const float & f) { return f * leaPtr->radius; }
-            );
-            pg.id = MOB_PARTICLE_GENERATOR_ID_WAVE_RING;
-            leaPtr->particleGenerators.push_back(pg);
-        }
-    }
-}
-
-
-/**
  * @brief When a leader is sprayed.
  *
  * @param scriptVM The script VM responsible.
@@ -3062,7 +2990,7 @@ void LeaderFsm::touchedSpray(ScriptVM* scriptVM, void* info1, void* info2) {
     engineAssert(info1 != nullptr, scriptVM->fsm.getStateHistoryStr());
     
     forIdx(e, s->effects) {
-        leaPtr->applyStatus(s->effects[e], false, false, sprayer);
+        leaPtr->handleStatusSource(s->effects[e], false, false, sprayer);
     }
 }
 
@@ -3103,8 +3031,8 @@ void LeaderFsm::trySetCorrectStandingAnim(
  * another leader.
  *
  * @param scriptVM The script VM responsible.
- * @param info1 Points to the position struct with the final destination.
- *   If nullptr, the final destination is calculated in this function.
+ * @param info1 Points to the position object with the final destination.
+ * If nullptr, the final destination is calculated in this function.
  * @param info2 Unused.
  */
 void LeaderFsm::updateInGroupChasing(

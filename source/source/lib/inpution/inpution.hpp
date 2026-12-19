@@ -10,12 +10,16 @@
 
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
 
+#include "translator/translator.hpp"
+
 
 using std::map;
+using std::set;
 using std::string;
 using std::tuple;
 using std::vector;
@@ -30,50 +34,8 @@ typedef int ActionTypeId;
 #pragma region Constants
 
 
-//Possible types of hardware sources for inputs.
-enum INPUT_SOURCE_TYPE {
-
-    //None.
-    INPUT_SOURCE_TYPE_NONE,
-    
-    //Keyboard key.
-    INPUT_SOURCE_TYPE_KEYBOARD_KEY,
-    
-    //Written character via keyboard.
-    INPUT_SOURCE_TYPE_KEYBOARD_CHAR,
-    
-    //Mouse button.
-    INPUT_SOURCE_TYPE_MOUSE_BUTTON,
-    
-    //Mouse wheel scrolled up.
-    INPUT_SOURCE_TYPE_MOUSE_WHEEL_UP,
-    
-    //Mouse wheel scrolled down.
-    INPUT_SOURCE_TYPE_MOUSE_WHEEL_DOWN,
-    
-    //Mouse wheel scrolled left.
-    INPUT_SOURCE_TYPE_MOUSE_WHEEL_LEFT,
-    
-    //Mouse wheel scrolled right.
-    INPUT_SOURCE_TYPE_MOUSE_WHEEL_RIGHT,
-    
-    //Game controller button.
-    INPUT_SOURCE_TYPE_CONTROLLER_BUTTON,
-    
-    //Game controller stick/D-pad axis tilted in a positive position.
-    INPUT_SOURCE_TYPE_CONTROLLER_AXIS_POS,
-    
-    //Game controller stick/D-pad axis tilted in a negative position.
-    INPUT_SOURCE_TYPE_CONTROLLER_AXIS_NEG,
-    
-    //Game controller analog button.
-    //Input value ranges [-1 - 1] before Inpution normalizes it.
-    INPUT_SOURCE_TYPE_CONTROLLER_ANALOG_BUTTON,
-    
-    //Some unknown type.
-    INPUT_SOURCE_TYPE_UNKNOWN,
-    
-};
+extern const size_t ACTION_IGNORING_FOREVER;
+extern const int PLAYER_FILTER_ANY;
 
 
 //Possible flags for emitted actions.
@@ -100,8 +62,8 @@ enum ACTION_VALUE_TYPE {
     //e.g. Forward movement amount.
     ACTION_VALUE_TYPE_ANALOG,
     
-    //Either 0 or 1 (basically up or down).
-    //e.g. jump button pressed or released.
+    //Either 0 or 1 (basically held or released).
+    //e.g. charging a power shot or releasing.
     ACTION_VALUE_TYPE_DIGITAL,
     
     //Just 1.
@@ -116,121 +78,46 @@ enum ACTION_VALUE_TYPE {
 
 
 /**
- * @brief Defines a specific interactable thing in the player's hardware,
- * like a specific button on a specific game controller, a specific key on
- * the keyboard, etc.
- */
-struct InputSource {
-
-    //--- Public members ---
-    
-    //Type of input source.
-    INPUT_SOURCE_TYPE type = INPUT_SOURCE_TYPE_NONE;
-    
-    //Device number. i.e. the game controller number. 0 if N/A.
-    int deviceNr = 0;
-    
-    //Game controller button, keyboard key, mouse button, etc. 0 if N/A.
-    int buttonNr = 0;
-    
-    //Game controller stick. Also used for analog buttons. 0 if N/A.
-    int stickNr = 0;
-    
-    //Game controller stick axis. Also used for analog buttons. 0 if N/A.
-    int axisNr = 0;
-    
-    
-    //--- Public function declarations ---
-    
-    bool operator==(const InputSource& s2) const;
-    bool operator<(const InputSource& s2) const;
-    
-};
-
-
-/**
- * @brief Defines an instance of a specific input: a specific gesture made
- * by a human on a specific source of a specific piece of hardware.
- */
-struct Input {
-
-    //--- Public members ---
-    
-    //Hardware source.
-    InputSource source;
-    
-    //Value associated, if applicable, [0 - 1].
-    float value = 0.0f;
-    
-};
-
-
-/**
- * @brief Defines a bind between a specific input source and
- * an action type. This is what's typically set in the game's options.
- */
-struct Bind {
-
-    //--- Public members ---
-    
-    //Action type ID.
-    ActionTypeId actionTypeId = 0;
-    
-    //Player number, starting at 1. 0 if N/A.
-    int playerNr = 0;
-    
-    //Main input source bound.
-    InputSource inputSource;
-    
-    //If true, the modifiers have to be respected.
-    //See Manager::modifiers.
-    bool requireModifiers = false;
-    
-    //List of modifiers that need to be on for the bind to work.
-    //See Manager::modifiers.
-    vector<ActionTypeId> modifiers;
-    
-};
-
-
-/**
  * @brief Represents one of the game's possible actions.
  */
-struct ActionType {
+class ActionType {
+
+public:
 
     //--- Public members ---
     
-    //Type of value it can take. If digital but the input source is analog,
-    //the value is rounded to 0 or 1 (i.e. depends on whether it's more than
-    //or less than pressed halfway in).
+    //Type of value it can store. If digital but the input source is analog,
+    //the value is rounded to 0 or 1 (i.e. depends on whether it's held
+    //more than or less than halfway in).
     ACTION_VALUE_TYPE valueType = ACTION_VALUE_TYPE_ANALOG;
     
     //Auto-repeat. 0 if disabled, otherwise this indicates the threshold [0 - 1]
-    //after which the input will start auto-repeating. The manager's
-    //auto-repeating settings have to be configured for this to work.
+    //after which the input will start auto-repeating.
+    //The manager's auto-repeat options need to be set for this to work.
     float autoRepeat = 0.0f;
     
     //If true, any input event that Inpution receives that's bound to this
-    //action type will immediately add an event to the list that gets returned
-    //by newFrame(). This can be useful, for instance, if you have two buttons
-    //bound to the same action, and want either button's down press event
-    //to trigger an action, like in a fast-paced rhythm game.
+    //action type will immediately add an action to the action queue.
+    //This can be useful, for instance, if you have two buttons
+    //bound to the same action, and want either button's hold event
+    //to trigger an action, like in a fast-paced rhythm game or a QTE
+    //where you must mash both shoulder bumper buttons.
     //If false, input events feed an internal hardware state inside Inpution,
     //which is processed every frame to deliver the list in newFrame(). This
     //is useful for most cases, since if you have two inputs for the same
     //action, only the highest value of the two at any moment will be returned.
     //For example, if you have an analog stick and a D-pad bound to menu
-    //focus movement.
+    //focus cursor movement.
     bool directEvents = false;
     
-    //Actions can be told to return to the queue given by newFrame(). This is
+    //Actions can be told to return to the action queue. This is
     //useful as a buffer, where if the game can't handle that action, it can
     //throw it back into the queue to try to handle it in one of the next few
-    //frames. For instance, the player pressed the kick button while mid-air,
+    //frames. For instance, the player held the kick button while mid-air,
     //close to the ground. The game can't perform a kick now, so it sends the
     //action back to the queue. In a few frames, the character lands, and the
-    //action event can now be processed, even if it happened some frames after
-    //the player really pressed the button.
+    //action can now be processed, even if it happened some frames after
+    //the player really held the button.
     //This number controls the maximum time to live for a re-inserted action.
     //0 means it cannot be reinserted.
     float reinsertionTTL = 0.0f;
@@ -244,22 +131,16 @@ struct ActionType {
 
 
 /**
- * @brief Defines an instance of a specific action. This is an abstract
- * gameplay activity, without any notion of hardware input. It's a pure
- * representation of what the player wants to do regardless of how they did it.
+ * @brief Defines an instance of a specific action, with some extra info.
+ * This is an abstract gameplay activity, without any notion of hardware input.
+ * It's a pure representation of what the player wants to do
+ * regardless of how they physically did it.
  */
-struct Action {
+class Action : public BasicAction {
+
+public:
 
     //--- Public members ---
-    
-    //Action type ID.
-    ActionTypeId actionTypeId = 0;
-    
-    //Player number, starting at 1. 0 if N/A.
-    int playerNr = 0;
-    
-    //Value associated, if applicable, [0 - 1].
-    float value = 0.0f;
     
     //Flags. Use ACTION_FLAG.
     uint8_t flags = 0;
@@ -267,13 +148,18 @@ struct Action {
     //Queue reinsertion lifetime. See ActionType::insertionTTL.
     float reinsertionLifetime = 0.0f;
     
+    //Name of the state in which it happened, if any.
+    string gameStateName;
+    
 };
 
 
 /**
  * @brief Info about a control manager's options.
  */
-struct ManagerOptions {
+class ManagerOptions {
+
+public:
 
     //--- Public members ---
     
@@ -303,7 +189,7 @@ struct ManagerOptions {
  *
  * The idea of this class is to be game-agnostic.
  * An input is data about some hardware signal. For instance, the fact
- * that a key was pressed along with its key code, or the fact that a game
+ * that a key was held along with its key code, or the fact that a game
  * controller's button was released, along with the button code and game
  * controller number.
  * The manager holds a list of control binds, and when an input is received,
@@ -312,27 +198,35 @@ struct ManagerOptions {
  * It also has logic to do some cleanup like normalizing a game controller's
  * analog stick positions.
  */
-struct Manager {
+class Manager {
+
+public:
 
     //--- Public members ---
+    
+    //- Setup -
     
     //Map of all registered action types, using their IDs as the key.
     map<ActionTypeId, ActionType> actionTypes;
     
-    //All registered control binds.
-    vector<Bind> binds;
+    //- Modules -
     
-    //Map of all modifiers, using their IDs as the key.
-    //Modifiers are like Shift, Ctrl, and Alt, though they can be anything.
-    //Binds that have modifier requirements will only work if those exact
-    //modifiers are pressed down, and others aren't.
-    //For example, a bind for a "save" action bound to Ctrl + S will only
-    //trigger if Ctrl is held before S, and won't work for Ctrl + Shift + S
-    //in case Shift is also registered as a modifier.
-    map<ActionTypeId, InputSource> modifiers;
+    //Hardware state manager.
+    HardwareManager hardware;
     
-    //Are we ignoring actions right now?
-    bool ignoringActions = false;
+    //Input to action translator.
+    Translator translator;
+    
+    //- Action queue -
+    
+    //Queue of actions the game needs to handle this frame.
+    vector<Action> actionQueue;
+    
+    //- Other data -
+    
+    //If not 0, for the next n frames, ignore all actions.
+    //If ACTION_IGNORING_FOREVER, ignore forever until changed manually.
+    size_t actionIgnoringFrames = 0;
     
     //Options of the manager itself.
     ManagerOptions options;
@@ -340,21 +234,52 @@ struct Manager {
     
     //--- Public function declarations ---
     
-    float getInputSourceValue(const Inpution::InputSource& source) const;
-    float getValue(ActionTypeId actionTypeId) const;
+    //- Basics -
+    
     bool handleInput(const Input& input);
-    vector<Action> newFrame(float deltaT);
-    bool reinsertAction(const Action& action);
-    bool releaseEverything();
+    void newFrame(float deltaT);
+    bool getNextActionInQueue(Action* outAction);
+    
+    //- Obtaining information -
+    
+    float getInputSourceValue(const Inpution::InputSource& source) const;
+    float getValue(ActionTypeId actionTypeId, int playerNr) const;
+    
+    //- Game states and ignoring -
+    
     bool setGameState(const string& name = "");
+    
+    //- Edge case prevention -
+    
+    bool actionQueueContains(
+        ActionTypeId actionTypeId, int playerNrFilter
+    ) const;
+    size_t removeInActionQueueSharingSource(ActionTypeId actionTypeId);
     bool startIgnoringActionInputSources(
-        ActionTypeId actionTypeId, bool nowOnly
+        ActionTypeId actionTypeId, int player, bool nowOnly
     );
     bool startIgnoringInputSource(const InputSource& inputSource, bool nowOnly);
+    size_t preventActionLeak(ActionTypeId actionTypeId);
+    
+    //- Other operations -
+    
+    void resetActionQueueIterator();
+    bool reinsertAction(const Action& action);
+    bool releaseEverything();
+    bool releaseInput(const InputSource& inputSource);
+    bool releaseInputs(ActionTypeId actionTypeId, int playerNrFilter);
+    bool resetStates();
+    
+    //- Auxiliary -
+    
+    bool actionTypesShareInputSource(
+        const vector<ActionTypeId> actionTypes
+    ) const;
+    set<int> getKnownPlayerNumbers() const;
     
     
-    protected:
-    
+protected:
+
     //--- Protected structs ---
     
     /**
@@ -362,6 +287,8 @@ struct Manager {
      */
     struct ActionTypeStatus {
     
+        public:
+        
         //--- Public members ---
         
         //Current value [0 - 1].
@@ -370,7 +297,7 @@ struct Manager {
         //Old value [0 - 1].
         float oldValue = 0.0f;
         
-        //How long it's been been active (!= 0) or inactive (== 0) for.
+        //How long it's been been held (!= 0) or released (== 0) for.
         float activationTimer = 0.0f;
         
         //How long until the next auto-repeat activation.
@@ -384,10 +311,12 @@ struct Manager {
      */
     struct GameState {
     
+        public:
+        
         //--- Public members ---
         
-        //Status of each action type in this game state.
-        map<ActionTypeId, ActionTypeStatus> actionTypeStatuses;
+        //Status of each action type in this game state, per player.
+        map<int, map<ActionTypeId, ActionTypeStatus> > actionTypeStatuses;
         
     };
     
@@ -397,13 +326,15 @@ struct Manager {
      */
     struct IgnoreRule {
     
+        public:
+        
         //--- Public members ---
         
         //The input source to ignore.
         InputSource source;
         
-        //Whether it should only be ignored if it's active now, or if it can
-        //wait until the next time it's active.
+        //Whether it should only be ignored if it's held now, or if it can
+        //wait until the next time it's held.
         bool nowOnly = true;
         
     };
@@ -411,15 +342,16 @@ struct Manager {
     
     //--- Protected members ---
     
-    //Queue of actions the game needs to handle this frame.
-    vector<Action> actionQueue;
+    //- Action queue -
     
-    //Values of each input source. This basically reflects the current
-    //hardware state.
-    map<InputSource, float> inputSourceValues;
+    //Queue of actions being built this frame, to be given
+    //to the game on the next frame.
+    vector<Action> nextActionQueue;
     
-    //Input sources currently being ignored.
-    vector<IgnoreRule> ignoredInputSources;
+    //Iterator to use when iterating through the current frame's action queue.
+    size_t actionQueueIterator = 0;
+    
+    //- Game states and ignoring -
     
     //Name of the current game state, or empty if none specified.
     string curGameStateName;
@@ -430,16 +362,19 @@ struct Manager {
     //Global "game state". Used for non-freezable action types.
     GameState globalState;
     
+    //Input sources currently being ignored.
+    vector<IgnoreRule> ignoredInputSources;
+    
+    //- Other things -
+    
     //Last known time delta.
     float lastDeltaT = 0.0f;
     
     
     //--- Protected function declarations ---
     
-    bool areBindRequirementsMet(const Bind& bind) const;
-    float convertActionValue(ActionTypeId actionTypeId, float value) const;
-    vector<ActionTypeId> getActionTypesFromInput(const Input& input);
-    void handleCleanInput(const Input& input, bool forceDirectEvent);
+    //- Processing -
+    
     void processAutoRepeats(
         ActionTypeStatus& status, ActionTypeId actionTypeId,
         const ActionType& actionType, float deltaT
@@ -448,6 +383,12 @@ struct Manager {
     void processTimers(
         ActionTypeStatus& status, const ActionType& actionType, float deltaT
     );
+    
+    //- Auxiliary -
+    
+    float convertActionValue(ActionTypeId actionTypeId, float value) const;
+    vector<ActionTypeId> getModifiersHeld() const;
+    
 };
 
 

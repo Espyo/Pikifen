@@ -38,7 +38,8 @@
 Particle::Particle(
     const Point& center, const float z,
     const float initialSize, const float duration,
-    const PARTICLE_PRIORITY priority, const ALLEGRO_COLOR initialColor
+    const PARTICLE_PRIORITY priority, const ALLEGRO_COLOR& initialColor,
+    const ALLEGRO_COLOR& initialLightColor
 ) :
     duration(duration),
     time(duration),
@@ -46,6 +47,7 @@ Particle::Particle(
     z(z),
     size(initialSize),
     color(initialColor),
+    lightColor(initialLightColor),
     priority(priority) {
 }
 
@@ -59,14 +61,12 @@ void Particle::draw() {
     float finalSize = size.get(t);
     if(finalSize <= 0.0f) return;
     
-    bool usedCustomBlend = false;
-    int oldOp = 0, oldSource = 0, oldDest = 0;
+    AllegroBlenderState prevBlender;
     
     switch(blendType) {
     case PARTICLE_BLEND_TYPE_ADDITIVE: {
-        al_get_blender(&oldOp, &oldSource, &oldDest);
+        prevBlender.save();
         al_set_blender(ALLEGRO_ADD, ALLEGRO_ALPHA, ALLEGRO_ONE);
-        usedCustomBlend = true;
         break;
     } default: {
         break;
@@ -86,9 +86,7 @@ void Particle::draw() {
         );
     }
     
-    if(usedCustomBlend) {
-        al_set_blender(oldOp, oldSource, oldDest);
-    }
+    prevBlender.loadIfHasData();
 }
 
 
@@ -143,7 +141,7 @@ void Particle::tick(const float deltaT) {
     float t = 1.0f - time / duration;
     
     Point totalVelocity = linearSpeed.get(t);
-    float outwardsAngle = getAngle(center - origin);
+    Angle outwardsAngle = getAngle(center - origin);
     
     if(center == origin) {
         outwardsAngle = game.rng.f(-180, 180);
@@ -336,7 +334,7 @@ void ParticleGenerator::emit(ParticleManager& manager) {
             newP.size.setKeyframeValue((int) s, kf.second + sDev);
         }
         
-        float angleToUse =
+        Angle angleToUse =
             game.rng.f(
                 -linearSpeedAngleDeviation,
                 linearSpeedAngleDeviation
@@ -437,6 +435,15 @@ void ParticleGenerator::loadFromDataNode(
     pRS.set("duration", baseParticle.duration);
     pRS.set("friction", baseParticle.friction);
     pRS.set("blend_type", blendInt);
+    pRS.set("emits_light", baseParticle.emitsLight);
+    if(baseParticle.emitsLight) {
+        baseParticle.lightColor.loadFromDataNode(
+            baseParticleNode->getChildByName("light_color")
+        );
+        baseParticle.lightRadius.loadFromDataNode(
+            baseParticleNode->getChildByName("light_radius")
+        );
+    }
     
     baseParticle.bmpAngleType = (PARTICLE_ANGLE_TYPE) angleTypeInt;
     baseParticle.blendType = (PARTICLE_BLEND_TYPE) blendInt;
@@ -550,11 +557,30 @@ void ParticleGenerator::saveToDataNode(DataNode* node) {
     GetterWriter pGW(baseParticleNode);
     
     pGW.write("bitmap", baseParticle.bmpName);
-    pGW.write("bitmap_angle", baseParticle.bmpAngle);
+    pGW.write("bitmap_angle", radToDeg(baseParticle.bmpAngle));
     pGW.write("bitmap_angle_type", baseParticle.bmpAngleType);
     pGW.write("duration", baseParticle.duration);
     pGW.write("friction", baseParticle.friction);
     pGW.write("blend_type", baseParticle.blendType);
+    pGW.write("emits_light", baseParticle.emitsLight);
+    
+    if(baseParticle.emitsLight) {
+        DataNode* lightColorNode = baseParticleNode->addNew("light_color");
+        GetterWriter plcGW(lightColorNode);
+        
+        for(size_t c = 0; c < baseParticle.lightColor.getKeyframeCount(); c++) {
+            auto keyframe = baseParticle.lightColor.getKeyframe(c);
+            plcGW.write(f2s(keyframe.first), keyframe.second);
+        }
+        
+        DataNode* lightRadiusNode = baseParticleNode->addNew("light_radius");
+        GetterWriter plrGW(lightRadiusNode);
+        
+        for(size_t c = 0; c < baseParticle.lightRadius.getKeyframeCount(); c++) {
+            auto keyframe = baseParticle.lightRadius.getKeyframe(c);
+            plrGW.write(f2s(keyframe.first), keyframe.second);
+        }
+    }
     
     DataNode* colorNode = baseParticleNode->addNew("color");
     GetterWriter pcGW(colorNode);
@@ -683,7 +709,6 @@ ParticleManager::ParticleManager(const ParticleManager& pm2) :
 ParticleManager& ParticleManager::operator =(
     const ParticleManager& pm2
 ) {
-
     if(this != &pm2) {
         if(this->particles) {
             delete[] this->particles;
@@ -797,7 +822,6 @@ void ParticleManager::fillComponentList(
     vector<WorldComponent>& list, const RectCorners& camera
 ) {
     for(size_t c = 0; c < count; c++) {
-    
         Particle* pPtr = &particles[c];
         float pSize =
             pPtr->size.get((pPtr->duration - pPtr->time) / pPtr->duration);

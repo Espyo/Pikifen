@@ -1,11 +1,11 @@
 name = Pellet Posy (10 pellet)
 description = This plant, when mature, houses a 10 pellet between its petals.
 
-blackout_radius = 30
 custom_category_name = Pellet Posy
 height = 128
 inactive_logic = ticks
 max_health = 300
+peek_underneath_opacity = 50
 pushable = false
 pushes = true
 pushes_softly = true

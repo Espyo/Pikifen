@@ -24,7 +24,7 @@
  * @param angle Starting angle.
  */
 Decoration::Decoration(
-    const Point& center, DecorationType* type, float angle
+    const Point& center, DecorationType* type, Angle angle
 ) :
     Mob(center, type, angle),
     decType(type) {
@@ -77,10 +77,10 @@ void Decoration::drawMob() {
         &eff,
         SPRITE_BMP_EFFECT_FLAG_STANDARD |
         SPRITE_BMP_EFFECT_FLAG_STATUS |
-        SPRITE_BMP_EFFECT_FLAG_SECTOR_BRIGHTNESS |
         SPRITE_BMP_EFFECT_FLAG_HEIGHT |
-        SPRITE_BMP_EFFECT_DELIVERY |
-        (type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_DAMAGE : 0)
+        SPRITE_BMP_EFFECT_FLAG_DELIVERY |
+        SPRITE_BMP_EFFECT_FLAG_PEEK_UNDERNEATH |
+        (type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_FLAG_DAMAGE : 0)
     );
     
     eff.tintColor.r *= individualTint.r;
@@ -89,9 +89,26 @@ void Decoration::drawMob() {
     eff.tintColor.a *= individualTint.a;
     
     eff.tf.scale *= individualScale;
-    eff.tf.rot += individualRotation;
     
     drawBitmapWithEffects(curSPtr->bitmap, eff);
+}
+
+
+/**
+ * @brief Checks if the decoration is completely off-camera.
+ *
+ * @param viewport What viewport to calculate with.
+ * @return Whether it is off-camera.
+ */
+bool Decoration::isOffCamera(const Viewport& viewport) const {
+    if(parent) return false;
+    
+    float spriteReach = getSpriteVisibilityReach();
+    spriteReach *= individualScale;
+    float collisionReach = getCollisionReach();
+    
+    float radiusToUse = std::max(spriteReach, collisionReach);
+    return !bBoxCheck(viewport.worldCorners, center, radiusToUse);
 }
 
 

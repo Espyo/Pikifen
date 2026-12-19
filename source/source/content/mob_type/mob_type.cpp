@@ -136,7 +136,7 @@ void MobType::handleLoadedFsmState(FsmStateDef* state) {
         );
     }
     
-    //Inject a hazard event.
+    //Inject hazard events.
     if(
         !state->events[FSM_EV_TOUCHED_HAZARD] &&
         !isInContainer(statesIgnoringHazard, state->name)
@@ -147,6 +147,18 @@ void MobType::handleLoadedFsmState(FsmStateDef* state) {
         );
         newEvents.push_back(
             new FsmEventDef(FSM_EV_TOUCHED_HAZARD, haActions)
+        );
+    }
+    if(
+        !state->events[FSM_EV_LEFT_HAZARD] &&
+        !isInContainer(statesIgnoringHazard, state->name)
+    ) {
+        vector<ScriptActionDef*> haActions;
+        haActions.push_back(
+            new ScriptActionDef(GenMobFsm::leaveHazard)
+        );
+        newEvents.push_back(
+            new FsmEventDef(FSM_EV_LEFT_HAZARD, haActions)
         );
     }
     
@@ -182,7 +194,8 @@ void MobType::loadCatScriptDataPos(DataNode* file) {
             }
         }
         if(dyingStateIdx == INVALID) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown state \"" + dyingStateName + "\" "
                 "to set as the death state!",
                 file->getChildByName("death_state")
@@ -202,7 +215,8 @@ void MobType::loadCatScriptDataPos(DataNode* file) {
             }
         }
         if(reviveStateIdx == INVALID) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown state \"" + reviveStateName + "\" "
                 "to set as the revive state!",
                 reviveStateNameNode
@@ -260,6 +274,7 @@ void MobType::loadFromDataNode(
     string hurtableTargetsStr;
     string teamStr;
     string inactiveLogicStr;
+    unsigned char peekUnderneathAlphaC = 255;
     DataNode* areaEditorTipsNode = nullptr;
     DataNode* customCarrySpotsNode = nullptr;
     DataNode* spikeDamageNode = nullptr;
@@ -268,6 +283,13 @@ void MobType::loadFromDataNode(
     DataNode* hurtableTargetsNode = nullptr;
     DataNode* teamNode = nullptr;
     DataNode* inactiveLogicNode = nullptr;
+    DataNode* peekNode = nullptr;
+    
+    //DEPRECATED in 1.3.0 by "light_radius".
+    deprecatedReaderSetter(
+        tRS, "blackout_radius", "use \"light_radius\" and \"light_color\"",
+        lightRadius
+    );
     
     tRS.set("acceleration", acceleration);
     tRS.set("appears_in_area_editor", appearsInAreaEditor);
@@ -280,7 +302,6 @@ void MobType::loadFromDataNode(
         areaEditorRecommendLinksTo
     );
     tRS.set("area_editor_tips", areaEditorTips, &areaEditorTipsNode);
-    tRS.set("blackout_radius", blackoutRadius);
     tRS.set("can_block_paths", canBlockPaths);
     tRS.set("can_free_move", canFreeMove);
     tRS.set(
@@ -304,10 +325,13 @@ void MobType::loadFromDataNode(
     tRS.set("inactive_logic", inactiveLogicStr, &inactiveLogicNode);
     tRS.set("itch_damage", itchDamage);
     tRS.set("itch_time", itchTime);
+    tRS.set("light_radius", lightRadius);
+    tRS.set("light_color", lightColor);
     tRS.set("main_color", mainColor);
     tRS.set("max_carriers", maxCarriers);
     tRS.set("max_health", maxHealth);
     tRS.set("move_speed", moveSpeed);
+    tRS.set("peek_underneath_opacity", peekUnderneathAlphaC, &peekNode);
     tRS.set("pushable", pushable);
     tRS.set("pushes", pushes);
     tRS.set("pushes_softly", pushesSoftly);
@@ -334,7 +358,8 @@ void MobType::loadFromDataNode(
         vector<string> points =
             semicolonListToVector(customCarrySpotsStr);
         if(points.size() != maxCarriers) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "The number of custom carry spots (" + i2s(points.size()) +
                 ") does not match the number of max carriers (" +
                 i2s(maxCarriers) + ")!",
@@ -353,7 +378,6 @@ void MobType::loadFromDataNode(
     DataNode* vulnerabilitiesNode =
         node->getChildByName("vulnerabilities");
     for(size_t h = 0; h < vulnerabilitiesNode->getNrOfChildren(); h++) {
-    
         DataNode* vulnNode = vulnerabilitiesNode->getChild(h);
         auto hazardIt = game.content.hazards.list.find(vulnNode->name);
         vector<string> words = split(vulnNode->value);
@@ -378,7 +402,8 @@ void MobType::loadFromDataNode(
         auto statusIt = game.content.statusTypes.list.find(statusName);
         
         if(hazardIt == game.content.hazards.list.end()) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown hazard \"" + vulnNode->name + "\"!",
                 vulnNode
             );
@@ -387,7 +412,8 @@ void MobType::loadFromDataNode(
             !statusName.empty() &&
             statusIt == game.content.statusTypes.list.end()
         ) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown status type \"" + statusName + "\"!",
                 vulnNode
             );
@@ -408,7 +434,8 @@ void MobType::loadFromDataNode(
     auto sdIt = game.content.spikeDamageTypes.list.find(spikeDamageStr);
     if(spikeDamageNode) {
         if(sdIt == game.content.spikeDamageTypes.list.end()) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown spike damage type \"" + spikeDamageStr + "\"!",
                 spikeDamageNode
             );
@@ -440,7 +467,8 @@ void MobType::loadFromDataNode(
             inactiveLogic =
                 INACTIVE_LOGIC_FLAG_TICKS | INACTIVE_LOGIC_FLAG_INTERACTIONS;
         } else {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Invalid inactive logic \"" + inactiveLogicStr + "\"!",
                 inactiveLogicNode
             );
@@ -453,7 +481,6 @@ void MobType::loadFromDataNode(
     size_t nSdVuln =
         spikeDamageVulnNode->getNrOfChildren();
     for(size_t v = 0; v < nSdVuln; v++) {
-    
         DataNode* vulNode = spikeDamageVulnNode->getChild(v);
         auto sdvIt = game.content.spikeDamageTypes.list.find(vulNode->name);
         vector<string> words = split(vulNode->value);
@@ -465,19 +492,21 @@ void MobType::loadFromDataNode(
         if(words.size() >= 2) {
             statusName = words[1];
         }
-        auto statusIt = game.content.statusTypes.list.find(statusName);
+        auto statusOverrideIt = game.content.statusTypes.list.find(statusName);
         
         if(sdvIt == game.content.spikeDamageTypes.list.end()) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown spike damage type \"" + vulNode->name + "\"!",
                 vulNode
             );
             
         } else if(
             !statusName.empty() &&
-            statusIt == game.content.statusTypes.list.end()
+            statusOverrideIt == game.content.statusTypes.list.end()
         ) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown status type \"" + statusName + "\"!",
                 vulNode
             );
@@ -485,8 +514,9 @@ void MobType::loadFromDataNode(
         } else {
             auto& s = spikeDamageVulnerabilities[&(sdvIt->second)];
             s.effectMult = percentage / 100.0f;
-            s.statusToApply = statusIt->second;
-            
+            if (statusOverrideIt != game.content.statusTypes.list.end()) {
+                s.statusToApply = statusOverrideIt->second;
+            }
         }
     }
     
@@ -496,7 +526,6 @@ void MobType::loadFromDataNode(
     size_t nSVuln =
         statusVulnNode->getNrOfChildren();
     for(size_t v = 0; v < nSVuln; v++) {
-    
         DataNode* vulNode = statusVulnNode->getChild(v);
         auto svIt = game.content.statusTypes.list.find(vulNode->name);
         vector<string> words = split(vulNode->value);
@@ -512,7 +541,8 @@ void MobType::loadFromDataNode(
             game.content.statusTypes.list.find(statusOverrideName);
             
         if(svIt == game.content.statusTypes.list.end()) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown status type \"" + vulNode->name + "\"!",
                 vulNode
             );
@@ -521,7 +551,8 @@ void MobType::loadFromDataNode(
             !statusOverrideName.empty() &&
             statusOverrideIt == game.content.statusTypes.list.end()
         ) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Unknown status type \"" + statusOverrideName + "\"!",
                 vulNode
             );
@@ -547,7 +578,8 @@ void MobType::loadFromDataNode(
         vector<string> rStrings = split(reachNode->value);
         
         if(rStrings.size() != 2 && rStrings.size() != 4) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "Reach \"" + newReach.name +
                 "\" isn't made up of 2 or 4 words!",
                 reachNode
@@ -568,7 +600,6 @@ void MobType::loadFromDataNode(
     DataNode* spawnsNode = node->getChildByName("spawns");
     size_t nSpawns = spawnsNode->getNrOfChildren();
     for(size_t s = 0; s < nSpawns; s++) {
-    
         DataNode* spawnNode = spawnsNode->getChild(s);
         ReaderSetter sRS(spawnNode);
         MobType::SpawnInfo newSpawn;
@@ -597,7 +628,6 @@ void MobType::loadFromDataNode(
     DataNode* childrenNode = node->getChildByName("children");
     size_t nChildren = childrenNode->getNrOfChildren();
     for(size_t c = 0; c < nChildren; c++) {
-    
         DataNode* childNode = childrenNode->getChild(c);
         ReaderSetter cRS(childNode);
         MobType::Child newChild;
@@ -669,13 +699,13 @@ void MobType::loadFromDataNode(
         node->getChildByName("area_editor_properties");
     size_t nAeProps = aePropsNode->getNrOfChildren();
     for(size_t p = 0; p < nAeProps; p++) {
-    
         DataNode* propNode = aePropsNode->getChild(p);
         ReaderSetter pRS(propNode);
         MobType::AreaEditorProp newProp;
         
         string typeStr;
         string listStr;
+        string listInternalStr;
         DataNode* typeNode = nullptr;
         
         newProp.name = propNode->name;
@@ -686,10 +716,12 @@ void MobType::loadFromDataNode(
         pRS.set("min_value", newProp.minValue);
         pRS.set("max_value", newProp.maxValue);
         pRS.set("list", listStr);
+        pRS.set("list_internal", listInternalStr);
         pRS.set("tooltip", newProp.tooltip);
         
         if(newProp.var.empty()) {
-            game.errors.report(
+            game.log.write(
+                LOG_LEVEL_ERROR,
                 "You need to specify the area editor property's name!",
                 propNode
             );
@@ -710,13 +742,35 @@ void MobType::loadFromDataNode(
             newProp.type == AEMP_TYPE_LIST ||
             newProp.type == AEMP_TYPE_NR_LIST
         ) {
-            if(listStr.empty()) {
-                game.errors.report(
+            if(listStr.empty() && listInternalStr.empty()) {
+                game.log.write(
+                    LOG_LEVEL_ERROR,
                     "For this area editor property type, you need to specify "
                     "a list of values!", propNode
                 );
-            } else {
-                newProp.valueList = semicolonListToVector(listStr);
+            }
+            
+            if(listStr.empty() && !listInternalStr.empty()) {
+                listStr = listInternalStr;
+            }
+            if(listInternalStr.empty() && !listStr.empty()) {
+                listInternalStr = listStr;
+            }
+            
+            newProp.displayValueList =
+                semicolonListToVector(listStr);
+            newProp.internalValueList =
+                semicolonListToVector(listInternalStr);
+                
+            if(
+                newProp.displayValueList.size() !=
+                newProp.internalValueList.size()
+            ) {
+                game.log.write(
+                    LOG_LEVEL_ERROR,
+                    "The list of display values and the list of internal "
+                    "values are different sizes!", propNode
+                );
             }
         }
         
@@ -725,6 +779,7 @@ void MobType::loadFromDataNode(
         areaEditorProps.push_back(newProp);
     }
     
+    //Loose properties.
     if(targetTypeNode) {
         readEnumProp(
             mobTargetFlagINames, targetTypeStr, &targetType,
@@ -764,6 +819,10 @@ void MobType::loadFromDataNode(
         ) {
             hurtableTargets |= (Bitmask16) tt;
         }
+    }
+    
+    if(peekNode) {
+        peekUnderneathAlpha = peekUnderneathAlphaC / 255.0f;
     }
     
     //Resources.
@@ -859,7 +918,7 @@ void createSpecialMobTypes() {
         
     MobType* bridgeComponentType = customCategory->createType();
     bridgeComponentType->name = "Bridge component";
-    bridgeComponentType->blackoutRadius = 0;
+    bridgeComponentType->peekUnderneathAlpha = 0.4f;
     bridgeComponentType->appearsInAreaEditor = false;
     bridgeComponentType->castsShadow = false;
     bridgeComponentType->customCategoryName = "Misc";

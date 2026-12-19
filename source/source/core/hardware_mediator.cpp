@@ -371,7 +371,7 @@ void HardwareMediator::getIconInfoFromScratch(
     } else if(
         source.type == Inpution::INPUT_SOURCE_TYPE_KEYBOARD_KEY
     ) {
-        string name = al_keycode_to_name(source.buttonNr);
+        string name = getAllegroKeyName(source.buttonNr);
         forIdx(c, name) {
             if(name[c] == '_') name[c] = ' ';
         }
@@ -528,11 +528,11 @@ void HardwareMediator::getInputSourceIconInfo(
 
 
 /**
- * @brief Handles an Allegro event.
+ * @brief Handles an Allegro event related to user input.
  *
  * @param ev The event.
  */
-void HardwareMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
+void HardwareMediator::handleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
     if(
         ev.type == ALLEGRO_EVENT_MOUSE_AXES ||
         ev.type == ALLEGRO_EVENT_MOUSE_WARPED ||
@@ -540,7 +540,7 @@ void HardwareMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
         ev.type == ALLEGRO_EVENT_MOUSE_BUTTON_UP
     ) {
         //Mouse cursor movement.
-        lastInputWasController = false;
+        lastInputDevice = DEVICE_MOUSE;
         
     } else if(
         ev.type == ALLEGRO_EVENT_KEY_DOWN ||
@@ -548,13 +548,13 @@ void HardwareMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
         ev.type == ALLEGRO_EVENT_KEY_CHAR
     ) {
         //Keyboard input.
-        lastInputWasController = false;
+        lastInputDevice = DEVICE_KEYBOARD;
         
     } else if(ev.type == ALLEGRO_EVENT_JOYSTICK_AXIS) {
         //Game controller input.
         if(fabs(ev.joystick.pos) > 0.5f) {
             //Easy deadzone simulation.
-            lastInputWasController = true;
+            lastInputDevice = DEVICE_CONTROLLER;
         }
         
     } else if(
@@ -562,9 +562,19 @@ void HardwareMediator::handleAllegroEvent(const ALLEGRO_EVENT& ev) {
         ev.type == ALLEGRO_EVENT_JOYSTICK_BUTTON_UP
     ) {
         //Game controller input.
-        lastInputWasController = true;
+        lastInputDevice = DEVICE_CONTROLLER;
         
-    } else if(
+    }
+}
+
+
+/**
+ * @brief Handles an Allegro event not related to user input.
+ *
+ * @param ev The event.
+ */
+void HardwareMediator::handleAllegroOtherEvent(const ALLEGRO_EVENT& ev) {
+    if(
         ev.type == ALLEGRO_EVENT_JOYSTICK_CONFIGURATION
     ) {
         //Game controller was connected or disconnected.
@@ -657,7 +667,7 @@ void HardwareMediator::updateControllers(bool silent) {
                 "Controller disconnected!", true, false
             );
             game.states.gameplay->tryPause();
-            game.controls.releaseAll();
+            game.controls.releaseEverything();
         }
     }
 }

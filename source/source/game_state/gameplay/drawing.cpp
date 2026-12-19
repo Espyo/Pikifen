@@ -10,6 +10,20 @@
 
 #include <algorithm>
 
+//For OpenGL functions.
+#define ALLEGRO_UNSTABLE
+
+#if defined(_WINDOWS)
+//We need to define windows.h so gl.h can compile on Windows.
+//Of course, for whatever reason, windows.h defines Polygon, which
+//we use all over in geometry_utils.h.
+//Thankfully, defining NOGDI removes it
+//https://stackoverflow.com/questions/14846072/include-windows-h-defines-many-symbols-in-the-global-namespace-like-polygon
+#define NOGDI
+#include <windows.h>
+#endif
+
+#include <allegro5/allegro_opengl.h>
 #include "gameplay.hpp"
 
 #include "../../content/mob/group_task.hpp"
@@ -31,32 +45,30 @@
  * @brief Does the drawing for the main game loop.
  *
  * @param bmpOutput If not nullptr, draw the area onto this.
- * @param bmpTransform Transformation to use when drawing to a bitmap.
- * @param bmpSettings Settings to use when drawing to a bitmap.
+ * @param bmpView Viewport to use when drawing to a bitmap.
+ * @param drawLighting Whether to draw the areas's lightmap.
  */
 void GameplayState::doGameDrawing(
-    ALLEGRO_BITMAP* bmpOutput, const ALLEGRO_TRANSFORM* bmpTransform,
-    const MakerTools::AreaImageSettings& bmpSettings
+    ALLEGRO_BITMAP* bmpOutput, const Viewport* bmpView,
+    bool drawLighting
 ) {
-
     /*  ***************************************
       *** |  |                           |  | ***
     ***** |__|          DRAWING          |__| *****
       ***  \/                             \/  ***
         ***************************************/
     
-    ALLEGRO_TRANSFORM oldWorldToWindowTransform;
-    int blendOldOp, blendOldSrc, blendOldDst,
-        blendOldAOp, blendOldASrc, blendOldADst;
-        
+    Viewport prevViewport;
+    AllegroBlenderState prevBlender;
+    ALLEGRO_BITMAP* prevLightmap = nullptr;
+    
     if(bmpOutput) {
-        oldWorldToWindowTransform = players[0].view.worldToWindowTransform;
-        players[0].view.worldToWindowTransform = *bmpTransform;
+        prevLightmap = lightmapBmp;
+        prevViewport = players[0].view;
+        players[0].view = *bmpView;
+        lightmapBmp = al_create_bitmap(bmpView->windowRect.size.x, bmpView->windowRect.size.y);
         al_set_target_bitmap(bmpOutput);
-        al_get_separate_blender(
-            &blendOldOp, &blendOldSrc, &blendOldDst,
-            &blendOldAOp, &blendOldASrc, &blendOldADst
-        );
+        prevBlender.save();
         al_set_separate_blender(
             ALLEGRO_ADD, ALLEGRO_ALPHA,
             ALLEGRO_INVERSE_ALPHA, ALLEGRO_ADD,
@@ -66,13 +78,13 @@ void GameplayState::doGameDrawing(
     
     forIdx(p, players) {
         Player& player = players[p];
-        al_clear_to_color(game.curArea->bgColor);
+        al_clear_to_color(changeAlpha(game.curArea->bgVoidColor, 255));
         
         //Layer 1 -- Background.
         if(game.perfMon) {
             game.perfMon->startMeasurement("Drawing -- Background");
         }
-        drawBackground(player.view, bmpOutput);
+        drawAreaBackgroundTexture(player.view, 1.0f, bmpOutput);
         if(game.perfMon) {
             game.perfMon->finishMeasurement();
         }
@@ -87,18 +99,7 @@ void GameplayState::doGameDrawing(
             game.perfMon->finishMeasurement();
         }
         
-        //Layer 3 -- In-game text.
-        if(game.perfMon) {
-            game.perfMon->startMeasurement("Drawing -- In-game text");
-        }
-        if(!bmpOutput && game.makerTools.hud) {
-            drawInGameText(&player);
-        }
-        if(game.perfMon) {
-            game.perfMon->finishMeasurement();
-        }
-        
-        //Layer 4 -- Precipitation.
+        //Layer 3 -- Precipitation.
         if(game.perfMon) {
             game.perfMon->startMeasurement("Drawing -- precipitation");
         }
@@ -109,12 +110,12 @@ void GameplayState::doGameDrawing(
             game.perfMon->finishMeasurement();
         }
         
-        //Layer 5 -- Tree shadows.
+        //Layer 4 -- Lighting filter.
         if(game.perfMon) {
-            game.perfMon->startMeasurement("Drawing -- Tree shadows");
+            game.perfMon->startMeasurement("Drawing -- Lighting");
         }
-        if(!(bmpOutput && !bmpSettings.shadows)) {
-            drawTreeShadows();
+        if(drawLighting) {
+            drawLightingFilter(player.view, lightmapBmp);
         }
         if(game.perfMon) {
             game.perfMon->finishMeasurement();
@@ -122,33 +123,34 @@ void GameplayState::doGameDrawing(
         
         //Finish dumping to a bitmap image here.
         if(bmpOutput) {
-            al_set_separate_blender(
-                blendOldOp, blendOldSrc, blendOldDst,
-                blendOldAOp, blendOldASrc, blendOldADst
-            );
-            players[0].view.worldToWindowTransform = oldWorldToWindowTransform;
+            al_destroy_bitmap(lightmapBmp);
+            lightmapBmp = prevLightmap;
+            prevBlender.load();
+            players[0].view = prevViewport;
             al_set_target_backbuffer(game.display);
             return;
         }
         
-        //Layer 6 -- Lighting filter.
+        //Layer 5 -- In-game text.
+        al_use_transform(&player.view.worldToWindowTransform);
         if(game.perfMon) {
-            game.perfMon->startMeasurement("Drawing -- Lighting");
+            game.perfMon->startMeasurement("Drawing -- In-game text");
         }
-        drawLightingFilter(player.view);
+        if(game.makerTools.showingHud) {
+            drawInGameText(&player);
+        }
         if(game.perfMon) {
             game.perfMon->finishMeasurement();
         }
         
-        //Layer 7 -- Leader cursor.
-        al_use_transform(&player.view.worldToWindowTransform);
+        //Layer 6 -- Leader cursor.
         ALLEGRO_COLOR cursorColor = game.config.aestheticGen.noPikminColor;
         if(player.closestGroupMember[BUBBLE_RELATION_CURRENT]) {
             cursorColor =
                 player.closestGroupMember[BUBBLE_RELATION_CURRENT]->
                 type->mainColor;
         }
-        if(player.leaderPtr && game.makerTools.hud) {
+        if(player.leaderPtr && game.makerTools.showingHud) {
             cursorColor =
                 changeColorLighting(
                     cursorColor, player.leaderCursorHeightDiffLight
@@ -163,7 +165,7 @@ void GameplayState::doGameDrawing(
             game.perfMon->startMeasurement("Drawing -- HUD");
         }
         
-        if(game.makerTools.hud) {
+        if(game.makerTools.showingHud) {
             player.hud->gui.draw();
             player.inventory->gui.draw();
             
@@ -191,7 +193,7 @@ void GameplayState::doGameDrawing(
     }
     
     //Layer 9 -- System stuff.
-    if(game.makerTools.hud) {
+    if(game.makerTools.showingHud) {
         if(areaTitleFadeTimer.timeLeft > 0) {
             drawLoadingScreen(
                 game.curArea->name, game.curArea->subtitle,
@@ -206,76 +208,6 @@ void GameplayState::doGameDrawing(
 
 
 #pragma warning(default: 4701)
-
-
-/**
- * @brief Draws the area background.
- *
- * @param view Viewport to draw to.
- * @param bmpOutput If not nullptr, draw the background onto this.
- */
-void GameplayState::drawBackground(
-    const Viewport& view, ALLEGRO_BITMAP* bmpOutput
-) {
-    if(!game.curArea->bgBmp) return;
-    
-    ALLEGRO_VERTEX bgV[4];
-    for(unsigned char v = 0; v < 4; v++) {
-        bgV[v].color = COLOR_WHITE;
-        bgV[v].z = 0;
-    }
-    
-    //Not gonna lie, this uses some fancy-shmancy numbers.
-    //I mostly got here via trial and error.
-    //I apologize if you're trying to understand what it means.
-    int bmpW =
-        bmpOutput ? al_get_bitmap_width(bmpOutput) : view.windowRect.size.x;
-    int bmpH =
-        bmpOutput ? al_get_bitmap_height(bmpOutput) : view.windowRect.size.y;
-    float zoomToUse = bmpOutput ? 0.5 : view.cam.zoom;
-    Point finalZoom(
-        bmpW * 0.5 * game.curArea->bgDist / zoomToUse,
-        bmpH * 0.5 * game.curArea->bgDist / zoomToUse
-    );
-    
-    bgV[0].x =
-        0;
-    bgV[0].y =
-        0;
-    bgV[0].u =
-        (view.cam.center.x - finalZoom.x) / game.curArea->bgBmpZoom;
-    bgV[0].v =
-        (view.cam.center.y - finalZoom.y) / game.curArea->bgBmpZoom;
-    bgV[1].x =
-        bmpW;
-    bgV[1].y =
-        0;
-    bgV[1].u =
-        (view.cam.center.x + finalZoom.x) / game.curArea->bgBmpZoom;
-    bgV[1].v =
-        (view.cam.center.y - finalZoom.y) / game.curArea->bgBmpZoom;
-    bgV[2].x =
-        bmpW;
-    bgV[2].y =
-        bmpH;
-    bgV[2].u =
-        (view.cam.center.x + finalZoom.x) / game.curArea->bgBmpZoom;
-    bgV[2].v =
-        (view.cam.center.y + finalZoom.y) / game.curArea->bgBmpZoom;
-    bgV[3].x =
-        0;
-    bgV[3].y =
-        bmpH;
-    bgV[3].u =
-        (view.cam.center.x - finalZoom.x) / game.curArea->bgBmpZoom;
-    bgV[3].v =
-        (view.cam.center.y + finalZoom.y) / game.curArea->bgBmpZoom;
-        
-    al_draw_prim(
-        bgV, nullptr, game.curArea->bgBmp,
-        0, 4, ALLEGRO_PRIM_TRIANGLE_FAN
-    );
-}
 
 
 /**
@@ -322,7 +254,6 @@ void GameplayState::drawBigMsg() {
         break;
         
     } case BIG_MESSAGE_GO: {
-
         const float TEXT_GROW_STOP_T = 0.10f;
         const float t = bigMsg.getTime() / GAMEPLAY::BIG_MSG_GO_DUR;
         
@@ -510,7 +441,7 @@ void GameplayState::drawCutsceneMessageBox() {
         ),
         Point(32.0f),
         true, game.sysContent.fntSlim,
-        mapAlpha(cutsceneMsgBox->advanceButtonAlpha * 255)
+        mapAlpha(cutsceneMsgBox->advanceButtonAlpha * 255), true, true
     );
     
     //Draw the message's text.
@@ -612,7 +543,7 @@ void GameplayState::drawCutsceneMessageBox() {
                         y + lineHeight / 2.0f
                     ),
                     Point(tokenFinalWidth, lineHeight),
-                    true, game.sysContent.fntSlim, COLOR_WHITE, false
+                    true, game.sysContent.fntSlim, COLOR_WHITE, false, true
                 );
                 break;
             }
@@ -660,7 +591,7 @@ void GameplayState::drawDebugTools(Player* player) {
     //rawStickCoords.y = game.controls.mgr.rawSticks[0][0][1];
     rawStickCoords.x = inputAnalogStick[0];
     rawStickCoords.y = inputAnalogStick[1];
-    float rawStickAngle, rawStickMag;
+    Angle rawStickAngle, rawStickMag;
     coordinatesToAngle(
         rawStickCoords, &rawStickAngle, &rawStickMag
     );
@@ -770,7 +701,7 @@ void GameplayState::drawDebugTools(Player* player) {
     //cleanStickCoords.y =
     //    game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_DOWN) -
     //    game.controls.getValueOfActionType(PLAYER_ACTION_TYPE_UP);
-    float cleanStickAngle;
+    Angle cleanStickAngle;
     float cleanStickMag;
     coordinatesToAngle(
         cleanStickCoords, &cleanStickAngle, &cleanStickMag
@@ -934,7 +865,7 @@ void GameplayState::drawInGameText(Player* player) {
         }
         
         //Maker tool -- draw hitboxes.
-        if(game.makerTools.hitboxes) {
+        if(game.makerTools.showingHitboxes) {
             Sprite* s;
             mobPtr->getSpriteData(&s, nullptr, nullptr);
             if(s) {
@@ -964,7 +895,7 @@ void GameplayState::drawInGameText(Player* player) {
         }
         
         //Maker tool -- draw collision.
-        if(game.makerTools.collision) {
+        if(game.makerTools.showingCollision) {
             if(mobPtr->type->pushesWithHitboxes) {
                 Sprite* s;
                 mobPtr->getSpriteData(&s, nullptr, nullptr);
@@ -1021,7 +952,7 @@ void GameplayState::drawInGameText(Player* player) {
     //Maker tool -- draw path info.
     if(
         game.makerTools.inspectedMob &&
-        game.makerTools.pathInfo &&
+        game.makerTools.showingPathInfo &&
         game.makerTools.inspectedMob->pathInfo
     ) {
         const ALLEGRO_COLOR BLOCKED_LINE_COLOR = al_map_rgba(255, 0, 0, 200);
@@ -1044,7 +975,6 @@ void GameplayState::drawInGameText(Player* player) {
             path->settings.targetPoint;
             
         if(!path->path.empty()) {
-        
             //Faint lines for the entire path.
             for(size_t s = 0; s < path->path.size() - 1; s++) {
                 bool isBlocked = false;
@@ -1139,7 +1069,7 @@ void GameplayState::drawInGameText(Player* player) {
     }
     
     //Maker tool -- draw reaches.
-    if(game.makerTools.inspectedMob && game.makerTools.reaches) {
+    if(game.makerTools.inspectedMob && game.makerTools.showingReaches) {
         const ALLEGRO_COLOR FAR_REACH_COLOR = al_map_rgba(192, 64, 64, 192);
         const ALLEGRO_COLOR NEAR_REACH_COLOR = al_map_rgba(64, 192, 64, 192);
         
@@ -1242,7 +1172,7 @@ void GameplayState::drawLeaderCursor(
     
     //Whistle rings.
     size_t nRings = player->whistle.rings.size();
-    float leaderCursorAngle =
+    Angle leaderCursorAngle =
         getAngle(player->leaderPtr->center, player->leaderCursorWorld);
     float leaderCursorDist =
         Distance(
@@ -1298,7 +1228,7 @@ void GameplayState::drawLeaderCursor(
         for(unsigned char d = 0; d < WHISTLE::N_DOT_COLORS; d++) {
             for(unsigned char d2 = 0; d2 < 16; d2++) {
                 unsigned char currentDot = d2 * WHISTLE::N_DOT_COLORS + d;
-                float angle =
+                Angle angle =
                     TAU / nDots *
                     currentDot -
                     WHISTLE::DOT_SPIN_SPEED * areaTimePassed;
@@ -1351,7 +1281,8 @@ void GameplayState::drawLeaderCursor(
     size_t nStandbyPikmin = 0;
     if(
         game.options.misc.showLeaderCursorCounter &&
-        player->leaderPtr->group->curStandbyType
+        player->leaderPtr->group->curStandbyType &&
+        !(game.makerTools.inControlCam && !game.makerTools.controlCamFrozen)
     ) {
         forIdx(m, player->leaderPtr->group->members) {
             Mob* mPtr = player->leaderPtr->group->members[m];
@@ -1405,9 +1336,10 @@ void GameplayState::drawLeaderCursor(
 /**
  * @brief Draws the full-window effects that will represent lighting.
  *
- * @param view Viewport to draw to.
+ * @param view Viewport to draw.
+ * @param lightingBuffer Pre-allocated bitmap to draw lighting effects onto.
  */
-void GameplayState::drawLightingFilter(const Viewport& view) {
+void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lightingBuffer) {
     al_use_transform(&game.identityTransform);
     
     //Draw the fog effect.
@@ -1451,81 +1383,129 @@ void GameplayState::drawLightingFilter(const Viewport& view) {
         
     }
     
-    //Draw the daylight.
-    ALLEGRO_COLOR daylightC =
-        game.curArea->weatherCondition.getDaylightColor();
-    if(daylightC.a > 0) {
-        al_draw_filled_rectangle(
-            0, 0, view.windowRect.size.x, view.windowRect.size.y, daylightC
-        );
-    }
+    ALLEGRO_BITMAP* oldBitmap = al_get_target_bitmap();
     
-    //Draw the blackout effect.
-    unsigned char blackoutS =
-        game.curArea->weatherCondition.getBlackoutStrength();
-    if(blackoutS > 0) {
-        //First, we'll create the lightmap.
-        //This is inverted (white = darkness, black = light), because we'll
-        //apply it to the window using a subtraction operation.
-        al_set_target_bitmap(lightmapBmp);
-        
-        //For starters, the whole window is dark (white in the map).
-        al_clear_to_color(mapGray(blackoutS));
-        
-        int oldOp, oldSrc, oldDst, oldAOp, oldASrc, oldADst;
-        al_get_separate_blender(
-            &oldOp, &oldSrc, &oldDst, &oldAOp, &oldASrc, &oldADst
-        );
-        al_set_separate_blender(
-            ALLEGRO_DEST_MINUS_SRC, ALLEGRO_ONE, ALLEGRO_ONE,
-            ALLEGRO_ADD, ALLEGRO_ONE, ALLEGRO_ONE
-        );
-        
-        //Then, find out spotlights, and draw
-        //their lights on the map (as black).
-        al_hold_bitmap_drawing(true);
-        forIdx(m, mobs.all) {
-            Mob* mPtr = mobs.all[m];
-            if(
-                hasFlag(mPtr->flags, MOB_FLAG_HIDDEN) ||
-                mPtr->type->blackoutRadius == 0.0f
-            ) {
-                continue;
-            }
-            
-            Point center = mPtr->center;
-            al_transform_coordinates(
-                &view.worldToWindowTransform, &center.x, &center.y
-            );
-            float radius = 4.0f * view.cam.zoom;
-            
-            if(mPtr->type->blackoutRadius > 0.0f) {
-                radius *= mPtr->type->blackoutRadius;
-            } else {
-                radius *= mPtr->radius;
-            }
-            
-            al_draw_scaled_bitmap(
-                game.sysContent.bmpSpotlight,
-                0, 0, 64, 64,
-                center.x - radius, center.y - radius,
-                radius * 2.0, radius * 2.0,
-                0
-            );
+    al_set_target_bitmap(lightingBuffer);
+    
+    //Clear to daylight color.
+    ALLEGRO_COLOR baseColor = game.curArea->weatherCondition.getDaylightColor();
+    baseColor.r += (1 - baseColor.a);
+    baseColor.g += (1 - baseColor.a);
+    baseColor.b += (1 - baseColor.a);
+    baseColor.a = 1;
+    al_clear_to_color(baseColor);
+    
+    al_use_transform(&view.worldToWindowTransform);
+    //Draw tree shadows.
+    drawTreeShadows();
+    
+    //Draw sector lighting.
+    forIdx(s, game.curArea->sectors) {
+        Sector* sPtr = game.curArea->sectors[s];
+        if(!rectanglesIntersect(sPtr->bBox, view.worldCorners)) {
+            //Off-camera.
+            continue;
         }
-        al_hold_bitmap_drawing(false);
+        drawSectorLighting(sPtr, Point(), 1.0f, 1.0f);
+    }
+    al_use_transform(&game.identityTransform);
+    al_set_target_bitmap(oldBitmap);
+    
+    //Setup the shader.
+    ALLEGRO_SHADER* blackoutShader = game.shaders.getShader(SHADER_TYPE_LIGHTING);
+    al_use_shader(blackoutShader);
+    al_set_shader_float("alpha", 1.0f);
+    int bmp_size[2] = {
+        al_get_bitmap_width(lightingBuffer),
+        al_get_bitmap_height(lightingBuffer)
+    };
+    al_set_shader_int_vector("lightmap_size", 2, &bmp_size[0], 1);
+    
+    //Bind the lights.
+    vector<float> lightData;
+    int lightCount = 0;
+    
+    //Mob lights.
+    for(size_t m = 0; m < mobs.all.size(); m++) {
+        Mob* mPtr = mobs.all[m];
         
-        //Now, simply darken the window using the map.
-        al_set_target_backbuffer(game.display);
+        ALLEGRO_COLOR lightColor = mPtr->lightColor;
+        //Use mob's radius if <= 0.
+        float finalRadius =
+            mPtr->lightRadius < 0.0f ? mPtr->radius * 4.0f : mPtr->lightRadius;
+        //Only draw mobs that have a light that'll render.
+        if(
+            hasFlag(mPtr->flags, MOB_FLAG_HIDDEN) ||
+            lightColor == COLOR_BLACK ||
+            finalRadius <= 0.0f
+        ) {
+            continue;
+        }
         
-        al_draw_bitmap(lightmapBmp, 0, 0, 0);
-        
-        al_set_separate_blender(
-            oldOp, oldSrc, oldDst, oldAOp, oldASrc, oldADst
-        );
-        
+        if(bBoxCheck(view.worldCorners, mPtr->center, finalRadius)) {
+            float x = mPtr->center.x;
+            float y = mPtr->center.y;
+            al_transform_coordinates(&view.worldToWindowTransform, &x, &y);
+            lightData.push_back(x);
+            lightData.push_back(y);
+            lightData.push_back(finalRadius * view.cam.zoom);
+            
+            //Light color.
+            lightData.push_back(lightColor.r * lightColor.a);
+            lightData.push_back(lightColor.g * lightColor.a);
+            lightData.push_back(lightColor.b * lightColor.a);
+            lightCount++;
+        }
     }
     
+    //Particle lights.
+    vector<WorldComponent> allParts;
+    particles.fillComponentList(allParts, view.worldCorners);
+    for(size_t p = 0; p < allParts.size(); p++) {
+        Particle* pPtr = allParts[p].particlePtr;
+        if(!pPtr->emitsLight) continue;
+        float t = 1.0f - pPtr->time / pPtr->duration;
+        ALLEGRO_COLOR finalColor = pPtr->lightColor.get(t);
+        
+        float x = pPtr->center.x;
+        float y = pPtr->center.y;
+        al_transform_coordinates(&view.worldToWindowTransform, &x, &y);
+        lightData.push_back(x);
+        lightData.push_back(y);
+        lightData.push_back(pPtr->lightRadius.get(t) * view.cam.zoom);
+        
+        //Light color.
+        lightData.push_back(finalColor.r * finalColor.a);
+        lightData.push_back(finalColor.g * finalColor.a);
+        lightData.push_back(finalColor.b * finalColor.a);
+        lightCount++;
+    }
+    
+    //Bind the SSBO to the shader.
+    if(lightCount > 0) {
+        GLuint ssbo = 0;
+        glGenBuffers(1, &ssbo);
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo);
+        glBufferData(
+            GL_SHADER_STORAGE_BUFFER, sizeof(float) * lightData.size(),
+            &lightData[0], GL_STREAM_READ
+        );
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, ssbo);
+        glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+    }
+    al_set_shader_int("light_count", lightCount);
+    
+    //Set the multiply blender.
+    AllegroBlenderState prevState;
+    prevState.save();
+    al_set_blender(ALLEGRO_ADD, ALLEGRO_DEST_COLOR, ALLEGRO_ZERO);
+    
+    //Draw the buffer onto the main output.
+    drawBitmap(lightingBuffer, view.windowRect.center, view.windowRect.size);
+    
+    //Cleanup.
+    prevState.load();
+    al_use_shader(nullptr);
 }
 
 
@@ -1611,16 +1591,16 @@ void GameplayState::drawPrecipitation() {
  * @param color Color to draw with.
  */
 void GameplayState::drawReach(
-    const Point& center, float angle, float radius,
-    float reachAngle, float reachRadius,
+    const Point& center, Angle angle, float radius,
+    Angle reachAngle, float reachRadius,
     const ALLEGRO_COLOR& color
 ) {
     const float THICKNESS = 3.0f;
     
     if(reachAngle <= 0.0f || reachRadius <= 0.0f) return;
     
-    float angle1 = angle - reachAngle / 2.0f;
-    float angle2 = angle + reachAngle / 2.0f;
+    Angle angle1 = angle - reachAngle / 2.0f;
+    Angle angle2 = angle + reachAngle / 2.0f;
     al_draw_arc(
         center.x, center.y, radius + reachRadius, angle1, angle2 - angle1,
         color, THICKNESS
@@ -1695,8 +1675,8 @@ void GameplayState::drawThrowPreview(Player* player) {
     Distance leaderToDestDist(
         player->leaderPtr->center, player->throwDest
     );
-    float throwHAngle = 0.0f;
-    float throwVAngle = 0.0f;
+    Angle throwHAngle = 0.0f;
+    Angle throwVAngle = 0.0f;
     float throwSpeed = 0.0f;
     float throwHSpeed = 0.0f;
     coordinatesToAngle(
@@ -1904,11 +1884,14 @@ void GameplayState::drawThrowPreview(Player* player) {
 /**
  * @brief Draws the current area and mobs to a bitmap and returns it.
  *
- * @param settings What settings to use.
+ * @param size Maximum image width or height, in pixels.
+ * @param padding Padding around the actual area, in area pixels. Each side
+ * of the area receives these many pixels divided by two.
+ * @param drawLighting Whether to draw the areas's lightmap.
  * @return The bitmap.
  */
 ALLEGRO_BITMAP* GameplayState::drawToBitmap(
-    const MakerTools::AreaImageSettings& settings
+    int size, int padding, bool drawLighting
 ) {
     //First, get the full dimensions of the map.
     RectCorners corners = RectCorners::readyForSearch;
@@ -1919,17 +1902,17 @@ ALLEGRO_BITMAP* GameplayState::drawToBitmap(
     }
     
     //Figure out the scale that will fit on the image.
-    float areaW = corners.br.x - corners.tl.x + settings.padding;
-    float areaH = corners.br.y - corners.tl.y + settings.padding;
-    float finalBmpW = settings.size;
-    float finalBmpH = settings.size;
+    float areaW = corners.br.x - corners.tl.x + padding;
+    float areaH = corners.br.y - corners.tl.y + padding;
+    float finalBmpW = size;
+    float finalBmpH = size;
     float scale;
     
     if(areaW > areaH) {
-        scale = settings.size / areaW;
+        scale = size / areaW;
         finalBmpH *= areaH / areaW;
     } else {
-        scale = settings.size / areaH;
+        scale = size / areaH;
         finalBmpW *= areaW / areaH;
     }
     
@@ -1940,13 +1923,20 @@ ALLEGRO_BITMAP* GameplayState::drawToBitmap(
     al_identity_transform(&t);
     al_translate_transform(
         &t,
-        -corners.tl.x + settings.padding / 2.0f,
-        -corners.tl.y + settings.padding / 2.0f
+        -corners.tl.x + padding / 2.0f,
+        -corners.tl.y + padding / 2.0f
     );
     al_scale_transform(&t, scale, scale);
     
+    Viewport v = Viewport();
+    v.windowRect.size = Point(finalBmpW, finalBmpH);
+    v.windowRect.center = v.windowRect.size / 2;
+    v.worldCorners = corners;
+    v.worldToWindowTransform = t;
+    v.cam.zoom = scale;
+    
     //Begin drawing!
-    doGameDrawing(bmp, &t);
+    doGameDrawing(bmp, &v, drawLighting);
     
     return bmp;
 }
@@ -2045,6 +2035,7 @@ void GameplayState::drawWorldComponents(
     //but this is a nice estimate.
     components.reserve(
         game.curArea->sectors.size() + //Sectors.
+        game.curArea->decals.size() + //Decals.
         mobs.all.size() + //Mob shadows.
         mobs.all.size() + //Mobs.
         particles.getCount() //Particles.
@@ -2068,6 +2059,24 @@ void GameplayState::drawWorldComponents(
         components.push_back(c);
     }
     
+    //Decals.
+    forIdx(d, game.curArea->decals) {
+        Decal* dPtr = game.curArea->decals[d];
+        
+        if(
+            !bmpOutput &&
+            !rectanglesIntersect(dPtr->bbox, view.worldCorners)
+        ) {
+            //Off-camera.
+            continue;
+        }
+        
+        WorldComponent c;
+        c.decalPtr = dPtr;
+        if(dPtr->floorSector) c.z = dPtr->floorSector->floorZ + 0.001f;
+        components.push_back(c);
+    }
+    
     //Particles.
     particles.fillComponentList(components, view.worldCorners);
     
@@ -2080,8 +2089,7 @@ void GameplayState::drawWorldComponents(
             continue;
         }
         
-        if(hasFlag(mobPtr->flags, MOB_FLAG_HIDDEN)) continue;
-        if(mobPtr->isStoredInsideMob()) continue;
+        if(!mobPtr->isGenerallyVisible()) continue;
         
         //Shadows.
         if(
@@ -2214,25 +2222,8 @@ void GameplayState::drawWorldComponents(
             if(mustDrawGround) {
                 drawSectorTexture(cPtr->sectorPtr, Point(), 1.0f, 1.0f);
             }
-            if(mustDrawLiquid) {
-                float drainAlpha = 1.0f;
-                if(
-                    cPtr->sectorPtr->liquid &&
-                    cPtr->sectorPtr->liquid->state == LIQUID_STATE_DRAINING
-                ) {
-                    drainAlpha =
-                        (
-                            LIQUID::DRAIN_DURATION -
-                            cPtr->sectorPtr->liquid->stateTime
-                        ) /
-                        LIQUID::DRAIN_DURATION;
-                } else if(
-                    cPtr->sectorPtr->liquid &&
-                    cPtr->sectorPtr->liquid->state == LIQUID_STATE_GONE
-                ) {
-                    drainAlpha = 0.0f;
-                }
-                
+            if(mustDrawLiquid && cPtr->sectorPtr->liquid) {
+                float drainAlpha = cPtr->sectorPtr->liquid->getDrainAlpha();
                 drawLiquid(
                     cPtr->sectorPtr,
                     cPtr->sectorPtr->liquid->hazard->associatedLiquid,
@@ -2261,8 +2252,10 @@ void GameplayState::drawWorldComponents(
                 1.0f, view
             );
             
+        } else if(cPtr->decalPtr) {
+            cPtr->decalPtr->draw();
+            
         } else if(cPtr->mobShadowPtr) {
-        
             float deltaZ = 0;
             if(!cPtr->mobShadowPtr->standingOnMob) {
                 deltaZ =
@@ -2276,13 +2269,11 @@ void GameplayState::drawWorldComponents(
             );
             
         } else if(cPtr->mobLimbPtr) {
-        
             if(!hasFlag(cPtr->mobLimbPtr->flags, MOB_FLAG_HIDDEN)) {
                 cPtr->mobLimbPtr->drawLimb();
             }
             
         } else if(cPtr->mobPtr) {
-        
             if(!hasFlag(cPtr->mobPtr->flags, MOB_FLAG_HIDDEN)) {
                 cPtr->mobPtr->drawMob();
                 if(cPtr->mobPtr->type->drawMobCallback) {
@@ -2291,7 +2282,6 @@ void GameplayState::drawWorldComponents(
             }
             
         } else if(cPtr->particlePtr) {
-        
             cPtr->particlePtr->draw();
             
         }

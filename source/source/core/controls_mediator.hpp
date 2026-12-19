@@ -202,10 +202,10 @@ enum PLAYER_ACTION_TYPE {
     //Toggle maker console.
     PLAYER_ACTION_TYPE_MT_CONSOLE,
     
-    //Auto-start.
-    PLAYER_ACTION_TYPE_MT_AUTO_START,
+    //Set auto-start data.
+    PLAYER_ACTION_TYPE_MT_SET_AUTO_START,
     
-    //Set song position near loop.
+    //Set song position near loop point.
     PLAYER_ACTION_TYPE_MT_SET_SONG_POS_NEAR_LOOP,
     
     //Maker tool modifier 1.
@@ -216,14 +216,11 @@ enum PLAYER_ACTION_TYPE {
     
     //Gameplay maker tools.
     
-    //Area image.
-    PLAYER_ACTION_TYPE_MT_AREA_IMAGE,
+    //Control camera.
+    PLAYER_ACTION_TYPE_MT_CONTROL_CAM,
     
-    //Area inspector.
-    PLAYER_ACTION_TYPE_MT_AREA_INSPECTOR,
-    
-    //Change speed.
-    PLAYER_ACTION_TYPE_MT_CHANGE_SPEED,
+    //Create an area maker reminder.
+    PLAYER_ACTION_TYPE_MT_CREATE_REMINDER,
     
     //Delete mob.
     PLAYER_ACTION_TYPE_MT_DELETE_MOB,
@@ -234,38 +231,41 @@ enum PLAYER_ACTION_TYPE {
     //Frame advance.
     PLAYER_ACTION_TYPE_MT_FRAME_ADVANCE,
     
-    //Free camera.
-    PLAYER_ACTION_TYPE_MT_FREE_CAM,
-    
-    //Geometry info.
-    PLAYER_ACTION_TYPE_MT_GEOMETRY_INFO,
-    
-    //HUD.
-    PLAYER_ACTION_TYPE_MT_HUD,
+    //Hide HUD.
+    PLAYER_ACTION_TYPE_MT_HIDE_HUD,
     
     //Hurt mob.
     PLAYER_ACTION_TYPE_MT_HURT_MOB,
     
-    //Mob inspector.
-    PLAYER_ACTION_TYPE_MT_MOB_INSPECTOR,
+    //Inspect area.
+    PLAYER_ACTION_TYPE_MT_INSPECT_AREA,
     
-    //New Pikmin.
-    PLAYER_ACTION_TYPE_MT_NEW_PIKMIN,
+    //Inspect mob.
+    PLAYER_ACTION_TYPE_MT_INSPECT_MOB,
     
-    //New area maker reminder.
-    PLAYER_ACTION_TYPE_MT_NEW_REMINDER,
+    //Save area image.
+    PLAYER_ACTION_TYPE_MT_SAVE_AREA_IMAGE,
     
-    //Path info.
-    PLAYER_ACTION_TYPE_MT_PATH_INFO,
+    //Set speed.
+    PLAYER_ACTION_TYPE_MT_SET_SPEED,
     
     //Show collision.
     PLAYER_ACTION_TYPE_MT_SHOW_COLLISION,
     
+    //Show geometry info.
+    PLAYER_ACTION_TYPE_MT_SHOW_GEOMETRY_INFO,
+    
     //Show hitboxes.
     PLAYER_ACTION_TYPE_MT_SHOW_HITBOXES,
     
+    //Show path info.
+    PLAYER_ACTION_TYPE_MT_SHOW_PATH_INFO,
+    
     //Show reaches.
     PLAYER_ACTION_TYPE_MT_SHOW_REACHES,
+    
+    //Spawn Pikmin.
+    PLAYER_ACTION_TYPE_MT_SPAWN_PIKMIN,
     
     //Teleport.
     PLAYER_ACTION_TYPE_MT_TELEPORT,
@@ -331,7 +331,9 @@ enum CONTROLS_GAME_STATE {
  * @brief Data about a type of action that can be performed in the game.
  * This data is pertinent only to Pikifen, not the library.
  */
-struct PlayerActionType : public Inpution::ActionType {
+class PlayerActionType : public Inpution::ActionType {
+
+public:
 
     //--- Public members ---
     
@@ -362,11 +364,13 @@ struct PlayerActionType : public Inpution::ActionType {
 /**
  * @brief Mediates everything control-related in Pikifen.
  */
-struct ControlsMediator {
+class ControlsMediator {
 
-    public:
-    
+public:
+
     //--- Public function declarations ---
+    
+    //- Setup -
     
     void addNewModifier(
         Inpution::ActionTypeId id, const Inpution::InputSource& source
@@ -384,42 +388,64 @@ struct ControlsMediator {
         bool freezable = false,
         bool recommended = true
     );
+    
+    //- Basics -
+    
+    void newFrame(float deltaT);
+    
+    //- Action queue -
+    
+    vector<Inpution::Action>& getActionQueue();
+    bool getNextAction(Inpution::Action* outAction);
+    bool actionQueueContains(
+        PLAYER_ACTION_TYPE actionTypeId, int playerNr
+    ) const;
+    void resetActionQueueIterator();
+    
+    //- Allegro things -
+    
+    bool handleAllegroInputEvent(const ALLEGRO_EVENT& ev);
+    
+    //- Binds -
+    
     void loadBindsFromDataNode(DataNode* node, unsigned char playerNr);
     void saveBindsToDataNode(DataNode* node, unsigned char playerNr);
+    vector<Inpution::Bind>& getBinds();
+    Inpution::Bind findBind(
+        const PLAYER_ACTION_TYPE actionTypeId
+    ) const;
+    Inpution::Bind findBind(
+        const string& actionTypeName
+    ) const;
+    vector<Inpution::Bind> findBinds(
+        const PLAYER_ACTION_TYPE actionTypeId
+    ) const;
+    vector<Inpution::Bind> findBinds(
+        const string& actionTypeName
+    ) const;
     
-    vector<Inpution::Bind>& binds();
-    Inpution::Bind findBind(
-        const PLAYER_ACTION_TYPE actionTypeId
-    ) const;
-    Inpution::Bind findBind(
-        const string& actionTypeName
-    ) const;
-    vector<Inpution::Bind> findBinds(
-        const PLAYER_ACTION_TYPE actionTypeId
-    ) const;
-    vector<Inpution::Bind> findBinds(
-        const string& actionTypeName
-    ) const;
+    //- Getting information -
+    
     const vector<PlayerActionType>& getAllActionTypes() const;
     PlayerActionType getActionTypeById(PLAYER_ACTION_TYPE id) const;
     PLAYER_ACTION_TYPE getActionTypeByIName(const string& iName) const;
     float getValueOfInputSource(const Inpution::InputSource& source) const;
-    float getValueOfActionType(PLAYER_ACTION_TYPE id) const;
+    float getValueOfActionType(PLAYER_ACTION_TYPE id, int playerNr) const;
+    
+    //- Allegro and string conversions -
     
     string inputSourceToStr(const Inpution::InputSource& s) const;
     Inpution::InputSource strToInputSource(const string& s) const;
+    Inpution::Input allegroCharEventToInput(const ALLEGRO_EVENT& ev) const;
     Inpution::Input allegroEventToInput(const ALLEGRO_EVENT& ev) const;
     
-    bool actionQueueContains(PLAYER_ACTION_TYPE actionTypeId) const;
-    bool handleAllegroEvent(const ALLEGRO_EVENT& ev);
-    void ignoreMenuCloseActions();
-    void newFrame(float deltaT);
-    void reinsertAction(const Inpution::Action& action);
-    void releaseAll();
+    //- Game state and ignoring -
+    
     void setGameState(CONTROLS_GAME_STATE state);
-    void setOptions(const Inpution::ManagerOptions& options);
+    void ignoreActionsForOneFrame();
+    void ignoreMenuCloseActions();
     void startIgnoringActionInputSources(
-        PLAYER_ACTION_TYPE actionType, bool nowOnly
+        PLAYER_ACTION_TYPE actionType, int playerNrFilter, bool nowOnly
     );
     void startIgnoringActions();
     void startIgnoringInputSource(
@@ -431,16 +457,28 @@ struct ControlsMediator {
         const vector<PLAYER_ACTION_TYPE> actionTypes
     );
     void cleanup();
+  
+    //- Specific features -
+    
+    void reinsertAction(const Inpution::Action& action);
+    void releaseEverything();
+    void releaseInput(const Inpution::InputSource& inputSource);
+    void releaseInputs(PLAYER_ACTION_TYPE actionType, int playerNrFilter);
+    void setOptions(const Inpution::ManagerOptions& options);
+    
+    //- Auxiliary -
+    
+    bool actionTypesShareInputSource(
+        const vector<PLAYER_ACTION_TYPE> actionTypes
+    ) const;
+    bool getInputSourceIsBoundToActionType(
+        const Inpution::InputSource& inputSource,
+        PLAYER_ACTION_TYPE actionTypeId
+    ) const;
     
     
-    //--- Public members ---
-    
-    //Player actions in this frame.
-    vector<Inpution::Action> actionQueue;
-    
-    
-    private:
-    
+private:
+
     //--- Private members ---
     
     //List of registered player action types.
@@ -451,6 +489,9 @@ struct ControlsMediator {
     
     //Inpution manager.
     Inpution::Manager mgr;
+    
+    //Whether we should stop ignoring actions when this frame is over.
+    bool stopIgnoringActionsAfterFrame = false;
     
 };
 

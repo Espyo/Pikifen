@@ -26,13 +26,15 @@ void GuiEditor::openLoadDialog() {
     
     //Set up the picker's behavior and data.
     vector<PickerItem> fileItems;
-    for(const auto& f : game.content.guiDefs.manifests) {
+    for(auto& f : game.content.guiDefs.list) {
+        ContentManifest& manif = game.content.guiDefs.manifests[f.first];
         fileItems.push_back(
             PickerItem(
-                f.first,
-                "Pack: " + game.content.packs.list[f.second.pack].name, "",
-                (void*) &f.second,
-                getFileTooltip(f.second.path)
+                f.second.getChildByName("name")->getValueOrDefault(f.first),
+                "Pack: " +
+                game.content.packs.list[manif.pack].name, "",
+                (void*) &manif,
+                getFileTooltip(manif.path)
             )
         );
     }
@@ -372,86 +374,66 @@ void GuiEditor::processGuiDialogNew() {
 void GuiEditor::processGuiDialogOptions() {
     //Controls node.
     if(saveableTreeNode("options", "Controls")) {
-    
-        //Middle mouse button pans checkbox.
-        ImGui::Checkbox("Use MMB to pan", &game.options.editors.mmbPan);
-        setTooltip(
-            "Use the middle mouse button to pan the camera\n"
-            "(and RMB to reset camera/zoom).\n"
-            "Default: " +
-            b2s(OPTIONS::EDITORS_D::MMB_PAN) + "."
-        );
-        
-        //Grid interval text.
-        ImGui::Text(
-            "Grid interval: %f", game.options.guiEd.gridInterval
-        );
-        
-        //Increase grid interval button.
-        ImGui::SameLine();
-        if(
-            ImGui::Button(
-                "+",
-                ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-            )
-        ) {
-            gridIntervalIncreaseCmd(1.0f);
-        }
-        setTooltip(
-            "Increase the spacing on the grid.\n"
-            "Default: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) +
-            ".",
-            "Shift + Plus"
-        );
-        
-        //Decrease grid interval button.
-        ImGui::SameLine();
-        if(
-            ImGui::Button(
-                "-",
-                ImVec2(ImGui::GetFrameHeight(), ImGui::GetFrameHeight())
-            )
-        ) {
-            gridIntervalDecreaseCmd(1.0f);
-        }
-        setTooltip(
-            "Decrease the spacing on the grid.\n"
-            "Default: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) +
-            ".",
-            "Shift + Minus"
-        );
-        
-        ImGui::TreePop();
-        
-    }
-    
-    //Misc. node.
-    if(saveableTreeNode("options", "Misc.")) {
-    
-        //Quick play area combo.
-        vector<string> areaNames;
-        vector<string> areaPaths;
-        int selectedAreaIdx = -1;
-        getQuickPlayAreaList(
-            game.options.guiEd.quickPlayAreaPath,
-            &areaNames, &areaPaths, &selectedAreaIdx
-        );
-        if(ImGui::Combo("Quick play area", &selectedAreaIdx, areaNames)) {
-            if(selectedAreaIdx == -1) {
-                game.options.guiEd.quickPlayAreaPath.clear();
-            } else {
-                game.options.guiEd.quickPlayAreaPath =
-                    areaPaths[selectedAreaIdx];
-            }
-        }
-        setTooltip("Area to play on when choosing the quick play feature.");
-        
+        processGuiDialogOptionsControls();
         ImGui::TreePop();
     }
     
     ImGui::Spacer();
     
     processGuiEditorStyle();
+    
+    ImGui::Spacer();
+    
+    //Misc. node.
+    if(saveableTreeNode("options", "Misc.")) {
+        processGuiDialogOptionsMisc();
+        ImGui::TreePop();
+    }
+}
+
+
+/**
+ * @brief Processes the controls widgets in the
+ * options dialog for this frame.
+ */
+void GuiEditor::processGuiDialogOptionsControls() {
+    //Middle mouse button pans checkbox.
+    ImGui::Checkbox("Use MMB to pan", &game.options.editors.mmbPan);
+    setTooltip(
+        "Use the middle mouse button to pan the camera\n"
+        "(and RMB to reset camera/zoom).\n"
+        "Default: " +
+        b2s(OPTIONS::EDITORS_D::MMB_PAN) + "."
+    );
+}
+
+
+/**
+ * @brief Processes the misc. widgets in the
+ * options dialog for this frame.
+ */
+void GuiEditor::processGuiDialogOptionsMisc() {
+    //Quick play area combo.
+    vector<string> areaNames;
+    vector<string> areaPaths;
+    int selectedAreaIdx = -1;
+    getQuickPlayAreaList(
+        game.options.guiEd.quickPlayAreaPath,
+        &areaNames, &areaPaths, &selectedAreaIdx
+    );
+    if(ImGui::Combo("Quick play area", &selectedAreaIdx, areaNames)) {
+        if(selectedAreaIdx == -1) {
+            game.options.guiEd.quickPlayAreaPath.clear();
+        } else {
+            game.options.guiEd.quickPlayAreaPath =
+                areaPaths[selectedAreaIdx];
+        }
+    }
+    setTooltip(
+        "Area to play on when choosing the quick play feature.\n"
+        "You can also choose one by right-clicking the\n"
+        "quick play button in the toolbar."
+    );
 }
 
 
@@ -464,74 +446,15 @@ void GuiEditor::processGuiMenuBar() {
         //Editor menu.
         if(ImGui::BeginMenu("Editor")) {
         
-            //Load file item.
-            if(ImGui::MenuItem("Load or create...", "Ctrl+L")) {
-                loadWidgetPos = getLastWidgetPost();
-                loadCmd(1.0f);
-            }
-            setTooltip(
-                "Pick a GUI definition to load.",
-                "Ctrl + L"
-            );
+            processGuiMenuBarEditor();
+            ImGui::EndMenu();
             
-            //Reload current file item.
-            if(ImGui::MenuItem("Reload current GUI definition")) {
-                reloadWidgetPos = getLastWidgetPost();
-                reloadCmd(1.0f);
-            }
-            setTooltip(
-                "Lose all changes and reload the current definition "
-                "from your disk."
-            );
-            
-            //Save file item.
-            if(ImGui::MenuItem("Save current GUI definition", "Ctrl+S")) {
-                saveCmd(1.0f);
-            }
-            setTooltip(
-                "Save the GUI definition to your disk.",
-                "Ctrl + S"
-            );
-            
-            //Delete current GUI definition item.
-            if(ImGui::MenuItem("Delete current GUI definition")) {
-                deleteGuiDefCmd(1.0f);
-            }
-            setTooltip(
-                "Delete the current GUI definition from your disk."
-            );
-            
-            //Open externally item.
-            if(ImGui::MenuItem("Open externally")) {
-                openExternallyCmd(1.0f);
-            }
-            setTooltip(
-                "Open the file with the GUI definition's data in your "
-                "operative system.\n"
-                "Useful if you need to edit things by hand."
-            );
-            
-            //Separator item.
-            ImGui::Separator();
-            
-            //Options menu item.
-            if(ImGui::MenuItem("Options...")) {
-                openOptionsDialog();
-            }
-            setTooltip(
-                "Open the options menu, so you can tweak your preferences."
-            );
-            
-            //Quit editor item.
-            if(ImGui::MenuItem("Quit", "Ctrl+Q")) {
-                quitWidgetPos = getLastWidgetPost();
-                quitCmd(1.0f);
-            }
-            setTooltip(
-                "Quit the GUI editor.",
-                "Ctrl + Q"
-            );
-            
+        }
+        
+        //Edit menu.
+        if(ImGui::BeginMenu("Edit")) {
+        
+            processGuiMenuBarEdit();
             ImGui::EndMenu();
             
         }
@@ -539,33 +462,7 @@ void GuiEditor::processGuiMenuBar() {
         //View menu.
         if(ImGui::BeginMenu("View")) {
         
-            //Zoom in item.
-            if(ImGui::MenuItem("Zoom in", "Plus")) {
-                zoomInCmd(1.0f);
-            }
-            setTooltip(
-                "Zooms the camera in a bit.",
-                "Plus"
-            );
-            
-            //Zoom out item.
-            if(ImGui::MenuItem("Zoom out", "Minus")) {
-                zoomOutCmd(1.0f);
-            }
-            setTooltip(
-                "Zooms the camera out a bit.",
-                "Minus"
-            );
-            
-            //Zoom and position reset item.
-            if(ImGui::MenuItem("Reset", "0")) {
-                zoomAndPosResetCmd(1.0f);
-            }
-            setTooltip(
-                "Reset the zoom level and camera position.",
-                "0"
-            );
-            
+            processGuiMenuBarView();
             ImGui::EndMenu();
             
         }
@@ -620,6 +517,142 @@ void GuiEditor::processGuiMenuBar() {
         
         ImGui::EndMenuBar();
     }
+}
+
+
+/**
+ * @brief Processes the edit widgets in the
+ * Dear ImGui menu bar for this frame.
+ */
+void GuiEditor::processGuiMenuBarEdit() {
+    //Increase grid interval button.
+    if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
+        gridIntervalIncreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Increase the spacing on the grid.\n"
+        "Default grid spacing: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Plus"
+    );
+    
+    //Decrease grid interval button.
+    if(ImGui::MenuItem("Decrease grid interval", "Shift+Minus")) {
+        gridIntervalDecreaseCmd(1.0f);
+    }
+    setTooltip(
+        "Decrease the spacing on the grid.\n"
+        "Default grid spacing: " + i2s(OPTIONS::GUI_ED_D::GRID_INTERVAL) + ".",
+        "Shift + Minus"
+    );
+}
+
+
+/**
+ * @brief Processes the editor widgets in the
+ * Dear ImGui menu bar for this frame.
+ */
+void GuiEditor::processGuiMenuBarEditor() {
+    //Load file item.
+    if(ImGui::MenuItem("Load or create...", "Ctrl+L")) {
+        loadWidgetPos = getLastWidgetPost();
+        loadCmd(1.0f);
+    }
+    setTooltip(
+        "Pick a GUI definition to load.",
+        "Ctrl + L"
+    );
+    
+    //Reload current file item.
+    if(ImGui::MenuItem("Reload current GUI definition")) {
+        reloadWidgetPos = getLastWidgetPost();
+        reloadCmd(1.0f);
+    }
+    setTooltip(
+        "Lose all changes and reload the current definition "
+        "from your disk."
+    );
+    
+    //Save file item.
+    if(ImGui::MenuItem("Save current GUI definition", "Ctrl+S")) {
+        saveCmd(1.0f);
+    }
+    setTooltip(
+        "Save the GUI definition to your disk.",
+        "Ctrl + S"
+    );
+    
+    //Delete current GUI definition item.
+    if(ImGui::MenuItem("Delete current GUI definition")) {
+        deleteGuiDefCmd(1.0f);
+    }
+    setTooltip(
+        "Delete the current GUI definition from your disk."
+    );
+    
+    //Open externally item.
+    if(ImGui::MenuItem("Open externally")) {
+        openExternallyCmd(1.0f);
+    }
+    setTooltip(
+        "Open the file with the GUI definition's data in your "
+        "operative system.\n"
+        "Useful if you need to edit things by hand."
+    );
+    
+    //Separator item.
+    ImGui::Separator();
+    
+    //Options menu item.
+    if(ImGui::MenuItem("Options...")) {
+        openOptionsDialog();
+    }
+    setTooltip(
+        "Open the options menu, so you can tweak your preferences."
+    );
+    
+    //Quit editor item.
+    if(ImGui::MenuItem("Quit", "Ctrl+Q")) {
+        quitWidgetPos = getLastWidgetPost();
+        quitCmd(1.0f);
+    }
+    setTooltip(
+        "Quit the GUI editor.",
+        "Ctrl + Q"
+    );
+}
+
+
+/**
+ * @brief Processes the view widgets in the
+ * Dear ImGui menu bar for this frame.
+ */
+void GuiEditor::processGuiMenuBarView() {
+    //Zoom in item.
+    if(ImGui::MenuItem("Zoom in", "Plus")) {
+        zoomInCmd(1.0f);
+    }
+    setTooltip(
+        "Zooms the camera in a bit.",
+        "Plus"
+    );
+    
+    //Zoom out item.
+    if(ImGui::MenuItem("Zoom out", "Minus")) {
+        zoomOutCmd(1.0f);
+    }
+    setTooltip(
+        "Zooms the camera out a bit.",
+        "Minus"
+    );
+    
+    //Zoom and position reset item.
+    if(ImGui::MenuItem("Reset", "0")) {
+        zoomAndPosResetCmd(1.0f);
+    }
+    setTooltip(
+        "Reset the zoom level and camera position.",
+        "0"
+    );
 }
 
 
@@ -731,6 +764,28 @@ void GuiEditor::processGuiPanelCustomItem() {
         "before or after this one depends on the order in the list above."
     );
     
+    //Parent combobox.
+    int selectedParentIdx = -1;
+    vector<string> possibleParentINames = { "" };
+    vector<string> possibleParentLabels = { NONE_OPTION };
+    forIdx(i, allItems) {
+        if(allItems[i] == curItemPtr) continue;
+        possibleParentINames.push_back(allItems[i]->name);
+        possibleParentLabels.push_back(allItems[i]->name);
+        if(curItemPtr->parent == allItems[i]->name) {
+            selectedParentIdx = (int) possibleParentLabels.size() - 1;
+        }
+    }
+    if(selectedParentIdx == -1) selectedParentIdx = 0;
+    if(ImGui::Combo("Parent", &selectedParentIdx, possibleParentLabels)) {
+        curItemPtr->parent = possibleParentINames[selectedParentIdx];
+        changesMgr.markAsChanged();
+    }
+    setTooltip(
+        "If you want this item to go inside of another one, specify\n"
+        "the parent item here."
+    );
+    
     //Description input.
     if(ImGui::InputText("Description", &curItemPtr->description)) {
         changesMgr.markAsChanged();
@@ -746,6 +801,7 @@ void GuiEditor::processGuiPanelCustomItem() {
         curItemPtr->type == CUSTOM_GUI_ITEM_TYPE_9_SLICE
     ) {
         //Choose the image button.
+        ImGui::Spacer();
         if(ImGui::Button("Choose image...")) {
             openBitmapDialog(
             [this, curItemPtr] (const string& bmp) {
@@ -778,6 +834,7 @@ void GuiEditor::processGuiPanelCustomItem() {
         
     } else if(curItemPtr->type == CUSTOM_GUI_ITEM_TYPE_TEXT) {
         //Text input.
+        ImGui::Spacer();
         if(ImGui::InputText("Text", &curItemPtr->text)) {
             changesMgr.markAsChanged();
         }
@@ -812,7 +869,7 @@ void GuiEditor::processGuiPanelCustomItem() {
             curItemPtr->textAlignment = alignmentInt;
             changesMgr.markAsChanged();
         }
-        setTooltip("Text alignment.");
+        setTooltip("Text horizontal alignment.");
         
     } else {
         if(
@@ -822,6 +879,7 @@ void GuiEditor::processGuiPanelCustomItem() {
             curItemPtr->type == CUSTOM_GUI_ITEM_TYPE_CIRCLE
         ) {
             //Thickness value.
+            ImGui::Spacer();
             if(
                 ImGui::DragFloat(
                     "Thickness", &curItemPtr->thickness, 0.05f, 0.001f, FLT_MAX
@@ -953,6 +1011,22 @@ void GuiEditor::processGuiPanelInfo() {
         "Optional."
     );
     
+    //License input.
+    if(ImGui::InputText("License", &contentMd.license)) {
+        changesMgr.markAsChanged();
+    }
+    setTooltip(
+        "Software license. Optional.\n"
+        "If not specified, it uses the license of the pack it is in.\n"
+        "\"MIT\" is recommended, since it allows others to\n"
+        "use and change the content at will, while still\n"
+        "keeping credit, and is what Pikifen as a whole uses.\n"
+        "If this content and its pack do not have a license,\n"
+        "the content will be assumed to have all\n"
+        "rights reserved by the maker, which makes it harder\n"
+        "for others to use their content!"
+    );
+    
     //Maker notes input.
     if(ImGui::InputText("Maker notes", &contentMd.makerNotes)) {
         changesMgr.markAsChanged();
@@ -1036,6 +1110,15 @@ void GuiEditor::processGuiPanelItem() {
         }
         changesMgr.markAsChanged();
     }
+    
+    //Clip children checkbox.
+    ImGui::Spacer();
+    if(ImGui::Checkbox("Clip children", &curItemPtr->clipChildren)) {
+        changesMgr.markAsChanged();
+    }
+    setTooltip(
+        "Whether children items get visually cut off at the edges of this item."
+    );
 }
 
 
@@ -1135,7 +1218,7 @@ void GuiEditor::processGuiPanelItems() {
             "Create a new custom GUI item.", "N"
         );
         
-        if(curItemPtr) {
+        if(itemSelection.hasAny()) {
             //Delete item button.
             ImGui::SameLine();
             if(
@@ -1147,7 +1230,9 @@ void GuiEditor::processGuiPanelItems() {
                 deleteCmd(1.0f);
             }
             setTooltip("Delete the current item.", "Delete");
-            
+        }
+        
+        if(curItemPtr) {
             //Rename item button.
             ImGui::SameLine();
             if(

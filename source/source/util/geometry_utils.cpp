@@ -617,12 +617,12 @@ const RectCorners RectCorners::readyForSearch(Point(FLT_MAX), Point(-FLT_MAX));
  * @return The coordinates.
  */
 Point angleToCoordinates(
-    float angle, float magnitude
+    Angle angle, float magnitude
 ) {
     return
         Point(
-            (float) cos(angle) * magnitude,
-            (float) sin(angle) * magnitude
+            (Angle) cos(angle) * magnitude,
+            (Angle) sin(angle) * magnitude
         );
 }
 
@@ -697,9 +697,8 @@ void calculateThrow(
     const Point& startXY, float startZ,
     const Point& targetXY, float targetZ,
     float maxH, float gravity,
-    Point* outSpeedXY, float* outSpeedZ, float* outHAngle
+    Point* outSpeedXY, float* outSpeedZ, Angle* outHAngle
 ) {
-
     if(targetZ - startZ > maxH) {
         //If the target is above the maximum height it can be thrown...
         //Then this is an impossible throw.
@@ -737,7 +736,8 @@ void calculateThrow(
     
     //Once we know the total flight time, we can divide the horizontal reach
     //by the total time to get the horizontal speed.
-    float hAngle, hReach;
+    Angle hAngle;
+    float hReach;
     coordinatesToAngle(targetXY - startXY, &hAngle, &hReach);
     
     float hSpeed = hReach / flightTime;
@@ -771,7 +771,6 @@ bool circleIntersectsLineSeg(
     const Point& lineP1, const Point& lineP2,
     float* outLix, float* outLiy
 ) {
-
     //Code by
     //  http://www.melloland.com/scripts-and-tutos/
     //  collision-detection-between-circles-and-lines
@@ -828,8 +827,8 @@ bool circleIntersectsLineSeg(
 bool circleIntersectsRectangle(
     const Point& circle, float radius,
     const Point& rectangle, const Point& rectDim,
-    float rectAngle,
-    float* outOverlapDist, float* outRectangleSideAngle
+    Angle rectAngle,
+    float* outOverlapDist, Angle* outRectangleSideAngle
 ) {
     Point circleRelPos = circle - rectangle;
     circleRelPos = rotatePoint(circleRelPos, -rectAngle);
@@ -882,14 +881,14 @@ bool circleIntersectsRectangle(
     }
     
     if(outRectangleSideAngle) {
-        float angle;
+        Angle angle;
         if(insideX && insideY) {
             angle = getAngle(circleRelPos, nearest);
         } else {
             angle = getAngle(nearest, circleRelPos);
         }
         
-        angle = (float) floor((angle + (TAU / 8)) / (TAU / 4)) * (TAU / 4);
+        angle = (Angle) floor((angle + (TAU / 8)) / (TAU / 4)) * (TAU / 4);
         *outRectangleSideAngle = angle + rectAngle;
     }
     
@@ -898,6 +897,113 @@ bool circleIntersectsRectangle(
     }
     
     return d < radius;
+}
+
+
+/**
+ * @brief Checks if two shapes are intersecting. Either shape can be a circle
+ * or a rectangle. A shape is determined to be a circle if its rectangular
+ * dimensions are 0 in any axis.
+ *
+ * @param center1 Center point of the first shape.
+ * @param radius1 Circular radius of the first shape.
+ * @param rectSize1 Rectangular dimensions of the first shape.
+ * @param angle1 Rotation angle of the first shape.
+ * @param center2 Center point of the second shape.
+ * @param radius2 Circular radius of the second shape.
+ * @param rectSize2 Rectangular dimensions of the second shape.
+ * @param angle2 Rotation angle of the second shape.
+ * @return
+ */
+bool circlesOrRectanglesIntersect(
+    const Point& center1, float radius1, const Point& rectSize1, Angle angle1,
+    const Point& center2, float radius2, const Point& rectSize2, Angle angle2
+) {
+    if(rectSize1.x != 0.0f && rectSize2.x != 0.0f) {
+        //Rectangle vs rectangle.
+        if(
+            rectanglesIntersect(
+                Rect(center1, rectSize1), angle1,
+                Rect(center2, rectSize2), angle2
+            )
+        ) {
+            return true;
+        }
+        
+    } else if(rectSize1.x != 0) {
+        //Rectangle vs circle.
+        if(
+            circleIntersectsRectangle(
+                center2, radius2,
+                center1, rectSize1,
+                angle1
+            )
+        ) {
+            return true;
+        }
+        
+    } else if(rectSize2.x != 0) {
+        //Circle vs rectangle.
+        if(
+            circleIntersectsRectangle(
+                center1, radius1,
+                center2, rectSize2,
+                angle2
+            )
+        ) {
+            return true;
+        }
+        
+    } else {
+        //Circle vs circle.
+        if(
+            Distance(center1, center2) <=
+            (radius1 + radius2)
+        ) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+
+/**
+ * @brief Given an inner rectangle, checks if it'd go off an outer rectangle,
+ * and positions it such that it stays inside the window, if needed.
+ * This keeps its dimensions, and only optionally changes its center.
+ *
+ * @param rect The initial rectangle.
+ * @return The final rectangle.
+ */
+Rect clampRectPosToRect(const Rect& inner, const Rect& outer) {
+    RectCorners innerCorners = rectToRectCorners(inner);
+    RectCorners outerCorners = rectToRectCorners(outer);
+    
+    float overlapLeft = outerCorners.tl.x - innerCorners.tl.x;
+    float overlapRight = innerCorners.br.x - outerCorners.br.x;
+    float overlapUp = outerCorners.tl.y - innerCorners.tl.y;
+    float overlapDown = innerCorners.br.y - outerCorners.br.y;
+    
+    Rect result = inner;
+    
+    if(overlapLeft > 0 && overlapRight > 0) {
+        result.center.x = outer.center.x;
+    } else if(overlapLeft > 0) {
+        result.center.x += overlapLeft;
+    } else if(overlapRight > 0) {
+        result.center.x -= overlapRight;
+    }
+    
+    if(overlapUp > 0 && overlapDown > 0) {
+        result.center.x = outer.center.x;
+    } else if(overlapUp > 0) {
+        result.center.x += overlapUp;
+    } else if(overlapDown > 0) {
+        result.center.x -= overlapDown;
+    }
+    
+    return result;
 }
 
 
@@ -981,7 +1087,7 @@ Rect combineBBoxes(const Rect& bBox1, const Rect& bBox2) {
  * @param magnitude Variable to return the magnitude to.
  */
 void coordinatesToAngle(
-    const Point& coordinates, float* angle, float* magnitude
+    const Point& coordinates, Angle* angle, float* magnitude
 ) {
     if(angle) {
         *angle = (float) atan2(coordinates.y, coordinates.x);
@@ -1026,12 +1132,12 @@ float dotProduct(const Point& v1, const Point& v2) {
  * @param deltaT Time step amount.
  * @return The smoothened angle.
  */
-float expSmoothingAngle(
-    float currentAngle, float targetAngle,
+Angle expSmoothingAngle(
+    Angle currentAngle, Angle targetAngle,
     float smoothingFactor, float deltaT
 ) {
-    float angleDiff =
-        (float)
+    Angle angleDiff =
+        (Angle)
         fmod(targetAngle - currentAngle + TAU + TAU / 2.0f, TAU) - TAU / 2.0f;
     return
         currentAngle +
@@ -1045,8 +1151,8 @@ float expSmoothingAngle(
  * @param focus Point that the origin is focusing on.
  * @return The angle.
  */
-float getAngle(const Point& focus) {
-    return (float) atan2(focus.y, focus.x);
+Angle getAngle(const Point& focus) {
+    return (Angle) atan2(focus.y, focus.x);
 }
 
 
@@ -1059,8 +1165,8 @@ float getAngle(const Point& focus) {
  * @param focus Point that the center is focusing on.
  * @return The angle.
  */
-float getAngle(const Point& center, const Point& focus) {
-    return (float) atan2(focus.y - center.y, focus.x - center.x);
+Angle getAngle(const Point& center, const Point& focus) {
+    return (Angle) atan2(focus.y - center.y, focus.x - center.x);
 }
 
 
@@ -1071,7 +1177,7 @@ float getAngle(const Point& center, const Point& focus) {
  * @param a2 Second angle.
  * @return The distance.
  */
-float getAngleCwDiff(float a1, float a2) {
+Angle getAngleCwDiff(Angle a1, Angle a2) {
     a1 = normalizeAngle(a1);
     a2 = normalizeAngle(a2);
     if(a1 > a2) a1 -= TAU;
@@ -1086,7 +1192,7 @@ float getAngleCwDiff(float a1, float a2) {
  * @param a2 Second angle.
  * @return The distance.
  */
-float getAngleSmallestDiff(float a1, float a2) {
+Angle getAngleSmallestDiff(Angle a1, Angle a2) {
     return
         (float) M_PI -
         (float) std::abs(
@@ -1109,7 +1215,6 @@ float getAngleSmallestDiff(float a1, float a2) {
 Point getClosestPointInLineSeg(
     const Point& l1, const Point& l2, const Point& p, float* outSegmentRatio
 ) {
-
     //Code by http://stackoverflow.com/a/3122532
     
     Point l1ToP = p - l1;
@@ -1144,7 +1249,7 @@ Point getClosestPointInLineSeg(
  * @return The closest point.
  */
 Point getClosestPointInRotatedRectangle(
-    const Point& point, const Rect& rect, float rectAngle,
+    const Point& point, const Rect& rect, Angle rectAngle,
     bool* outIsInside
 ) {
     Point closestPoint;
@@ -1387,7 +1492,7 @@ Point getRandomPointInRectangularRing(
 Point getRandomPointInRing(
     float innerDist, float outerDist,
     float arc, float arcRot,
-    float radiusRandomFloat, float angleRandomFloat
+    float radiusRandomFloat, Angle angleRandomFloat
 ) {
     //https://stackoverflow.com/q/30564015
     
@@ -1422,28 +1527,25 @@ Point getRandomPointInRing(
  */
 Point getRatioPointInRing(
     float innerDist, float outerDist,
-    float arc, float arcRot, float ratio
+    float arc, Angle arcRot, float ratio
 ) {
-
     float radius = (innerDist + outerDist) / 2.0f;
-    float angle1 = -arc / 2.0f + arcRot;
-    float angle2 = arc / 2.0f + arcRot;
-    float finalAngle = (angle2 - angle1) * ratio + angle1;
+    Angle angle1 = -arc / 2.0f + arcRot;
+    Angle angle2 = arc / 2.0f + arcRot;
+    Angle finalAngle = (angle2 - angle1) * ratio + angle1;
     
     return angleToCoordinates(finalAngle, radius);
 }
 
 
 /**
- * @brief Gets the bounding box coordinates of a rectangle that has undergone
- * translation, scale, and/or rotation transformations, and places it
- * in the specified point structs.
+ * @brief Gets the bounding box coordinates of a rotated rectangle.
  *
  * @param rect The rectangle.
  * @param angle Angle of the rectangle's rotation.
  * @return The corners' coordinates.
  */
-RectCorners getTransformedRectangleBBox(const Rect& rect, float angle) {
+RectCorners getRotatedRectangleBBox(const Rect& rect, Angle angle) {
     bool gotMinX = false;
     bool gotMaxX = false;
     bool gotMinY = false;
@@ -1518,8 +1620,8 @@ float getVerticalAlignOffset(V_ALIGN_MODE mode, float height) {
  * regardless of inch direction.
  * @return The inched number.
  */
-float inchTowardsAngle(float start, float target, float maxStep) {
-    float delta = normalizeAngle(target - start);
+Angle inchTowardsAngle(Angle start, Angle target, Angle maxStep) {
+    Angle delta = normalizeAngle(target - start);
     if(fabs(delta) <= maxStep) return target;
     if(delta > 0) {
         return normalizeAngle(start + maxStep);
@@ -1530,8 +1632,9 @@ float inchTowardsAngle(float start, float target, float maxStep) {
 
 
 /**
- * @brief Returns the interpolation between two angles, given a number
- * in an interval.
+ * @brief Returns the linear interpolation between two angles,
+ * given a number in an interval. If the input value falls outside,
+ * it will do an extrapolation.
  *
  * @param input The input number.
  * @param inputStart Start of the interval the input number falls on,
@@ -1542,12 +1645,12 @@ float inchTowardsAngle(float start, float target, float maxStep) {
  * @param outputEnd Angle on the ending tip of the interpolation.
  * @return The interpolated angle.
  */
-float interpolateAngle(
-    float input, float inputStart, float inputEnd,
-    float& outputStart, float& outputEnd
+Angle interpolateAngle(
+    Angle input, Angle inputStart, Angle inputEnd,
+    Angle& outputStart, Angle& outputEnd
 ) {
-    float angleCwDiff = getAngleCwDiff(outputStart, outputEnd);
-    float angleDelta;
+    Angle angleCwDiff = getAngleCwDiff(outputStart, outputEnd);
+    Angle angleDelta;
     if(angleCwDiff < TAU / 2.0f) {
         angleDelta = angleCwDiff;
     } else {
@@ -1560,8 +1663,9 @@ float interpolateAngle(
 
 
 /**
- * @brief Returns the interpolation between two points, given a number
- * in an interval.
+ * @brief Returns the linear interpolation between two points,
+ * given a number in an interval. If the input value falls outside,
+ * it will do an extrapolation.
  *
  * @param input The input number.
  * @param inputStart Start of the interval the input number falls on,
@@ -1652,7 +1756,7 @@ bool isPointInTriangle(
  * @param radius Radius of the circle.
  * @return The angular distance.
  */
-float linearDistToAngular(float linearDist, float radius) {
+Angle linearDistToAngular(float linearDist, float radius) {
     return (float) (2 * atan(linearDist / (2 * radius)));
 }
 
@@ -1731,7 +1835,7 @@ bool lineSegIntersectsRectangle(
  */
 bool lineSegIntersectsRotatedRectangle(
     const Point& lineSegPoint1, const Point& lineSegPoint2,
-    const Rect& rect, float rectAngle
+    const Rect& rect, Angle rectAngle
 ) {
     //First, transform the coordinates so the rectangle is axis-aligned, and
     //the rectangle's center is at the origin.
@@ -1982,7 +2086,7 @@ bool linesIntersect(
 void movePoint(
     const Point& start, const Point& target,
     float speed, float reachRadius,
-    Point* mov, float* angle, bool* reached, float deltaT
+    Point* mov, Angle* angle, bool* reached, float deltaT
 ) {
     Point diff = target - start;
     float dis = (float) sqrt(diff.x * diff.x + diff.y * diff.y);
@@ -1998,7 +2102,6 @@ void movePoint(
         if(reached) *reached = false;
         
     } else {
-    
         if(mov) *mov = Point();
         if(reached) *reached = true;
     }
@@ -2011,8 +2114,8 @@ void movePoint(
  * @param a Angle to normalize.
  * @return The normalized angle.
  */
-float normalizeAngle(float a) {
-    a = (float) fmod(a, (float) TAU);
+Angle normalizeAngle(Angle a) {
+    a = (Angle) fmod(a, (Angle) TAU);
     if(a < 0) a += TAU;
     return a;
 }
@@ -2130,9 +2233,9 @@ bool rectanglesIntersect(
  * @return Whether they intersect.
  */
 bool rectanglesIntersect(
-    const Rect& rect1, float rect1Angle,
-    const Rect& rect2, float rect2Angle,
-    float* outOverlapDist, float* outOverlapAngle
+    const Rect& rect1, Angle rect1Angle,
+    const Rect& rect2, Angle rect2Angle,
+    float* outOverlapDist, Angle* outOverlapAngle
 ) {
     //Start by getting the vertexes of the rectangles.
     RectCorners corners = rectToRectCorners(Rect(Point(), rect1.size));
@@ -2295,7 +2398,7 @@ Point resizeToBoxKeepingAspectRatio(
  * @param angle Angle to rotate by.
  * @return The rotated point.
  */
-Point rotatePoint(const Point& coords, float angle) {
+Point rotatePoint(const Point& coords, Angle angle) {
     float c = (float) cos(angle);
     float s = (float) sin(angle);
     return Point(c * coords.x - s * coords.y, s * coords.x + c * coords.y);
@@ -2377,6 +2480,36 @@ Point scaleRectangleToBox(
     }
     
     return finalScale;
+}
+
+
+/**
+ * @brief Transforms the coordinates of one rectangle from one space to another.
+ *
+ * @param input The rectangle to transform.
+ * @param inputSpace Input coordinate space.
+ * @param outputSpace Output coordinate space.
+ * @return The transformed rectangle.
+ */
+Rect transformRect(
+    const Rect& input, const Rect& inputSpace, const Rect& outputSpace
+) {
+    float scaleX = outputSpace.size.x / inputSpace.size.x;
+    float scaleY = outputSpace.size.y / inputSpace.size.y;
+    
+    return
+        Rect(
+            Point(
+                outputSpace.center.x +
+                (input.center.x - inputSpace.center.x) * scaleX,
+                outputSpace.center.y +
+                (input.center.y - inputSpace.center.y) * scaleY
+            ),
+            Point(
+                input.size.x * scaleX,
+                input.size.y * scaleY
+            )
+        );
 }
 
 

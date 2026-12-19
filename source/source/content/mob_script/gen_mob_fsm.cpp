@@ -487,6 +487,17 @@ void GenMobFsm::handleDelivery(ScriptVM* scriptVM, void* info1, void* info2) {
 
 
 /**
+ * @brief Generic handler for a mob leaving a hazard.
+ *
+ * @param scriptVM The script VM responsible.
+ * @param info1 Points to the hazard.
+ * @param info2 Unused.
+ */
+void GenMobFsm::leaveHazard(ScriptVM* scriptVM, void* info1, void* info2) {
+}
+
+
+/**
  * @brief When a mob has to lose its momentum.
  *
  * @param scriptVM The script VM responsible.
@@ -548,16 +559,32 @@ void GenMobFsm::startBeingDelivered(
  * @brief Generic handler for a mob touching a hazard.
  *
  * @param scriptVM The script VM responsible.
- * @param info1 Unused.
- * @param info2 Unused.
+ * @param info1 Pointer to the hazard.
+ * @param info2 Pointer to the hitbox that caused this, if any.
  */
 void GenMobFsm::touchHazard(ScriptVM* scriptVM, void* info1, void* info2) {
+    Mob* mPtr = scriptVM->mob;
+    Hazard* hazPtr = (Hazard*) info1;
+    
     engineAssert(info1 != nullptr, scriptVM->fsm.getStateHistoryStr());
     
-    Hazard* h = (Hazard*) info1;
+    HitboxInteraction* hitboxInfo = (HitboxInteraction*) info2;
+    MobType::Vulnerability vuln = mPtr->getHazardVulnerability(hazPtr);
+    Mob* hitboxMob = nullptr;
+    if(hitboxInfo) hitboxMob = hitboxInfo->mob2;
     
-    forIdx(e, h->effects) {
-        scriptVM->mob->applyStatus(h->effects[e], false, true);
+    if(mPtr->invulnPeriod.timeLeft > 0) return;
+    if(vuln.effectMult == 0.0f) return;
+    
+    if(!vuln.statusToApply || !vuln.statusOverrides) {
+        forIdx(e, hazPtr->effects) {
+            mPtr->handleStatusSource(
+                hazPtr->effects[e], false, true, hitboxMob
+            );
+        }
+    }
+    if(vuln.statusToApply) {
+        mPtr->handleStatusSource(vuln.statusToApply, false, true, hitboxMob);
     }
 }
 
@@ -576,6 +603,6 @@ void GenMobFsm::touchSpray(ScriptVM* scriptVM, void* info1, void* info2) {
     Mob* sprayer = (Mob*) info2;
     
     forIdx(e, s->effects) {
-        scriptVM->mob->applyStatus(s->effects[e], false, false, sprayer);
+        scriptVM->mob->handleStatusSource(s->effects[e], false, false, sprayer);
     }
 }

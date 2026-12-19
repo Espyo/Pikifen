@@ -12,14 +12,10 @@
   <link rel="icon" href="../../game_data/base/graphics/gui/icon.png" />
 </head>
 
-<body onload="setup('Glossary', undefined, undefined, false);">
+<body onload="setup('Glossary', undefined, undefined, 2);">
   <div id="page-content" class="highlight-target">
     
     <p>A glossary of terms used in <i>Pikifen</i>, both for casual play, and for making content. This glossary will not include terms popular in the <i>Pikmin</i> franchise, since you can find more about those on <a href="https://www.pikminwiki.com">Pikipedia</a>, and will also not focus on terms used in the engine's code, even though most of them match what you'd read outside of the code.</p>
-    
-    <dl>
-      <dd><i><b>Navigation:</b></i> <a href="#.23">#</a> <a href="#A">A</a> <a href="#B">B</a> <a href="#C">C</a> <a href="#D">D</a> <a href="#E">E</a> <a href="#F">F</a> <a href="#G">G</a> <a href="#H">H</a> <a href="#I">I</a> <a href="#J">J</a> <a href="#K">K</a> <a href="#L">L</a> <a href="#M">M</a> <a href="#N">N</a> <a href="#O">O</a> <a href="#P">P</a> <a href="#Q">Q</a> <a href="#R">R</a> <a href="#S">S</a> <a href="#T">T</a> <a href="#U">U</a> <a href="#V">V</a> <a href="#W">W</a> <a href="#X">X</a> <a href="#Y">Y</a> <a href="#Z">Z</a></dd>
-    </dl>
     
     <h2 id=".23">#</h2>
 
@@ -73,11 +69,6 @@
     
     <h2 id="B">B</h2>
 
-    <dl id="blackout">
-      <dt>Blackout</dt>
-      <dd>A <a href="#weather">weather</a> effect that makes everything dark (to different degrees) except for the leaders and a few specific objects, which cast light.</dd>
-      <dd>Further reading: <a href="weather.html">Making weather</a>.</dd>
-    </dl>
     <dl id="body-part">
       <dt>Body part</dt>
       <dd>Objects can have a series of body parts, which move around when it is <a href="#animation">animating</a>. When a Pikmin latches on to a leg, for instance, it will follow the leg around as the body part moves. In an animation, body parts are directed by <a href="#hitbox">hitboxes</a>.</dd>
@@ -136,7 +127,7 @@
     </dl>
     <dl id="compiler">
       <dt>Compiler, compiling</dt>
-      <dd>A <a href="https://en.wikipedia.org/wiki/Compiler">compiler</a> is what grabs the <a href="#source-code">source code</a> files and generates an (.exe) binary file for you to run on your machine.</dd>
+      <dd>A <a href="https://en.wikipedia.org/wiki/Compiler">compiler</a> is what grabs the <a href="#source-code">source code</a> files and generates an (.exe) binary file for you to run on your device.</dd>
     </dl>
     <dl id="content">
       <dt>Content</dt>
@@ -187,7 +178,7 @@
     </dl>
     <dl id="error">
       <dt>Error</dt>
-      <dd>If something goes wrong when loading or during gameplay, the engine will write an error on the error log file in <code>user_data/error_log.txt</code>. Not all errors will result in a crash, but ideally, one should aim to resolve all of them.</dd>
+      <dd>If something goes wrong when loading or during gameplay, the engine will write an error in the log file in <code>user_data/log.txt</code>. Not all errors will result in a crash, but ideally, you should still aim to resolve all of them.</dd>
     </dl>
     <dl id="event">
       <dt>Event</dt>
@@ -213,8 +204,8 @@
     </dl>
     <dl id="file-name">
       <dt>File name</dt>
-      <dd>The name of a file on your machine, e.g. <code>berry.png</code>. It consists of a base name (<code>Berry</code> in this case) and an extension, which is the part with the dot and whatever comes after (<code>.png</code>). File name extensions are usually not visible by default on Windows operative systems, but can be enabled.</dd>
-      <dd>For pretty much all content, the file name is also the internal name by which other content refers to it.</dd>
+      <dd>The name of a file on your device, e.g. <code>berry.png</code>. It consists of a base name (<code>berry</code> in this case) and an extension, which is the part with the dot and whatever comes after (<code>.png</code>). File name extensions are usually not visible by default on Windows operative systems, but can be enabled.</dd>
+      <dd>For pretty much all content, the file name sans extension is also the internal name by which other content refers to it.</dd>
       <dd>Further reading: <a href="making.html#content">Making content</a>.</dd>
     </dl>
     <dl id="frame">
@@ -296,7 +287,7 @@
     </dl>
     <dl id="infinite-loop">
       <dt>Infinite loop</dt>
-      <dd>While a script is running actions, it may go back and forth on purpose. Either due to a loop like <code>do_while</code>, a jump like <code>goto</code>, or simply by swapping back and forth between states like <code>set_state</code>. If it's been running actions in a row seemingly infinitely, <i>Pikifen</i> will detect that it's not going anywhere and will eventually force the script to stop, with an error in the error log about how it found an <a href="https://en.wikipedia.org/wiki/Loop_(statement)#Infinite_loop">infinite loop</a>.</dd>
+      <dd>While a script is running actions, it may go back and forth on purpose. Either due to a loop like <code>do_while</code>, a jump like <code>goto</code>, or simply by swapping back and forth between states like <code>set_state</code>. If it's been running actions in a row seemingly infinitely, <i>Pikifen</i> will detect that it's not going anywhere and will eventually force the script to stop, with an error in the log about how it found an <a href="https://en.wikipedia.org/wiki/Loop_(statement)#Infinite_loop">infinite loop</a>.</dd>
     </dl>
     <dl id="ingredient">
       <dt>Ingredient</dt>
@@ -395,7 +386,7 @@
       <dt>Message</dt>
       <dd>a) Big message: Large gameplay text that appears on the GUI for a bit, like the "Ready..." text.</dd>
       <dd>b) Cutscene message: A message that shows up during gameplay on the GUI, pausing the action in the process. e.g. When you read a sign.</dd>
-      <dd>c) Error message: A line of text in the error log.</dd>
+      <dd>c) Log message: A line of text in the log with an error or warning, or some other information.</dd>
       <dd>d) Operative system message: A message box dialog window, from your operative system, that informs you of something important in <i>Pikifen</i>.</dd>
       <dd>e) Script message: One of the object <a href="#action">actions</a> involves sending a script message to other objects. This message is in plain text, and could be whatever you want. The receivers can either be objects that have an <a href="#object-link">object link</a>, or all nearby objects, up to a specified distance.</dd>
       <dd>See also: <a href="#notification">Notification</a>.</dd>
@@ -604,6 +595,10 @@
       <dt>Stop</dt>
       <dd>See <a href="#path-stop">Path stop</a>.</dd>
     </dl>
+    <dl id="string">
+      <dt>String</dt>
+      <dd>A <a href="https://en.wikipedia.org/wiki/String_(computer_science)">string</a> is basically just text.</dd>
+    </dl>
     
     <h2 id="T">T</h2>
 
@@ -675,6 +670,10 @@
     <dl id="wall">
       <dt>Wall</dt>
       <dd>An edge where the sector on one side is higher than the other, to the point where objects can't walk from one to the other.</dd>
+    </dl>
+    <dl id="warning">
+      <dt>Warning</dt>
+      <dd>If while loading something or during gameplay, the engine detects something that should seriously be improved, it will write a warning in the log file in <code>user_data/log.txt</code>. The game should still work just fine with the warnings, but they are still things you should aim to resolve. Warnings will only be written if they are currently enabled in the <a href="options.html">options</a>.</dd>
     </dl>
     <dl id="weather">
       <dt>Weather</dt>
