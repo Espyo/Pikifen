@@ -1313,9 +1313,9 @@ float calculateMobPhysicalSpan(
  * @param codeAfterCreation Code to run right after the mob is created,
  * if any. This is run before any scripting takes place.
  * @param firstStateOverride If this is INVALID, use the first state
- * @param z If this is INVALID, use the default z
  * index defined in the mob's FSM struct, or the standard first state index.
  * Otherwise, use this.
+ * @param z Initial z position of the mob. If LARGE_FLOAT, create the mob on the floor. 
  * @return The new mob.
  */
 Mob* createMob(
@@ -1328,7 +1328,8 @@ Mob* createMob(
     Mob* mPtr = category->createMob(center, type, angle);
     
     //Set the z position if necessary.
-    if(z != INVALID) {
+    //Use slight padding for floating point inaccuracies.
+    if((z - 1.0f) <= LARGE_FLOAT) {
         mPtr->bottomZ = z;
     }
 
