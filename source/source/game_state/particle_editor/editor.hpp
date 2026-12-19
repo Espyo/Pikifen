@@ -119,8 +119,6 @@ private:
     struct {
 
     public:
-    
-        public:
         
         //Selected pack.
         string pack;
