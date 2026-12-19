@@ -139,13 +139,11 @@ Next tasks (roughly sorted most important first)
         Better resolution and quality sprites
             Sprites need more shading for more depth; highlights help too (thanks Neo)
             https://github.com/Helodity/Pikifen/tree/graphic-revamp
-        Lighting system https://github.com/Espyo/Pikifen/pull/113
         Cursor trail improvements
             In-game, it should be the leader's cursor that has the trail. In menus, it should be the mouse cursor
             If the trail gets temporarily interrupted, like when you switch to a different leader, or when the mouse cursor goes off-window, it should know to split the trail, instead of trying to connect it between the two break spots
         Particles
             Splash particles for going in water
-            [NEEDS BRAINSTORMING] Particles should have a "emits light?" property, right?
             Particles floating in the wind
             A background detail: those little floaty white things you see in forests
             Ceiling water droplets
@@ -433,7 +431,7 @@ Next tasks (roughly sorted most important first)
     Weather improvements
         Add a weather editor
         [NEEDS BRAINSTORMING] Maybe call it ambiance?
-        [NEEDS BRAINSTORMING] All parameters (wind, blackout, precipitation, etc.) should be configurable in a single minutes table
+        [NEEDS BRAINSTORMING] All parameters (wind, precipitation, etc.) should be configurable in a single minutes table
         Make it possible to have a weighted random distribution table for what other weather conditions it can change to as time goes by
             Example: 80% clear, 20% overcast, set to pick every hour. It could make it so it's clear at 3PM and 4PM, but starts getting overcast between 4 and 5, and uses the overcast weather at 5PM
         Wind
@@ -452,8 +450,6 @@ Next tasks (roughly sorted most important first)
             Snow, wind, leaves, embers
         Thunder flashes
             Maybe have an option to make the flash much weaker, because of seizures?
-        Types of blackout
-            Only the leaders, only leaders + Pikmin, everything but leaders + Pikmin, etc.
         Mist
             See if that clashes with fog, or if it can be its own thing
         Vignette
@@ -463,11 +459,10 @@ Next tasks (roughly sorted most important first)
         Add the relevant particles to the base content's weather
         Set the entire area to a hazard during a part of the day (e.g. rain that drowns non-Blue Pikmin)
         Set the direction of the sun -- indoor lighting likely uses a fixed light direction
-        A way to control what parts of the area use what weather -- that way, a cave can use a blackout, or stay out of rain
         You should be able to tint water -- for instance, at sunset, making the water look a bit more pink
         A way to specify an ambiance sound effect that loops
             Add sounds to the base content for wind, leaves rustling, birds, frogs, etc.
-        As a day progresses, mob shadows should become invisible long before sunlight ends. IRL, during twilight there are no shadows, but there's still overall visibility. That said, for gameplay purposes there should probably always be a shadow, even if faint
+        As a day progresses, mob shadows should become invisible long before sunlight ends. IRL, during twilight there are no shadows, but there's still overall visibility. That said, for gameplay purposes there should probably always be a shadow, even if faint. Moonlight should also cast a shadow.
     Replay
         A vector of "abstract" objects
             A parameter with info if they're an obstacle, Pikmin, leader, enemy, or treasure (reflects how they're drawn)
@@ -813,6 +808,7 @@ Misc. things (to be implemented whenever)
                     As the cursor moves, the icon for the thing wobbles around, as if fixed to an anchor at the mouse
     Ideas of area regions
         Radar limits -- any sector beyond this rectangle does not show up on the radar. Alternatively, any sector INSIDE the rectangle doesn't show up
+        Radar out of bounds -- any sector inside is out-of-bounds, but should still show up on the radar (darkened). This would help the player recognize parts of the area in the radar via landmarks
         Indoors/Outdoors -- used to control if precipitation can fall in here
     Area background improvements
         Support for backgrounds that don't tile -- what if you want a background that's a tree trunk, because you're on branches? It shouldn't tile, nor should the maker be forced to use a workaround where they have thousands of pixels of blank space for padding
@@ -838,10 +834,6 @@ Misc. things (to be implemented whenever)
         Save the best 3 or 5 or 20 records in each mission
         Some way to import your friends' records (and dates) in missions
         Mission records could save the time the player took, which is good for people who want to compare milliseconds, without interfering with the main, less-granular point-based scores. Each mission should specify whether a higher time is better or worse, and the time can be used to resolve score ties when deciding a new high score (thanks Helodity)
-    Calculate the entirety of the scene's lighting in a lightmap, that gets overlaid in the end
-        Apply fog, blackout, sector darkness, etc. on this
-        Check if this would have a large performance impact
-        This would allow mobs to cast light, which would just lighten up that zone of the lightmap
     Base content to add
         Enemies
             Burrowing Snagret
@@ -898,6 +890,8 @@ Misc. things (to be implemented whenever)
         And mission sequences, where you have to beat a mission before playing the next in the sequence? Or have unlock criteria, like a mission only unlocking if another one is cleared, or if another one has a platinum medal, or if the player beat that other one with no Pikmin deaths (thanks Helodity)
     Code cleanup
         Switch angles to vectors?
+        Rename particle's "size" to radius?
+            Size might not exactly correlate to the radius like it does for lights
     Change some things to an entity component system
         Bouncers, interactables, scales, and more could just be normal mobs but with the corresponding components
         A defeated enemy becoming a carriable corpse, as well as any mob becoming carriable, could also be a component

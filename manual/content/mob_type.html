@@ -172,8 +172,8 @@
         <td>400</td>
       </tr>
       <tr>
-        <td>blackout_radius</td>
-        <td>How much light it emits during blackout weather conditions. 0 means no light, and is the default for decorations. -1 means it uses the object's own radius, which is the default.</td>
+        <td><del>blackout_radius</del></td>
+        <td><b>Deprecated in 1.3.0!</b> Please use <code>light_color</code> and <code>light_radius</code> to achieve a similar result.<br>How much light it emits during blackout weather conditions. 0 means no light, and is the default for decorations. -1 means it uses the object's own radius, which is the default.</td>
         <td>Number</td>
         <td></td>
       </tr>
@@ -262,6 +262,18 @@
         <td>In order for the enemy to not shake over and over, if you keep damaging it, you can also specify a minimum time requirement between itches, in seconds.</td>
         <td>Number</td>
         <td>0</td>
+      </tr>
+      <tr>
+        <td>light_color</td>
+        <td>Emit a light of this color. If not set or black, the object will not emit a light.</td>
+        <td>Color</td>
+        <td>0 0 0</td>
+      </tr>
+      <tr>
+        <td>light_radius</td>
+        <td>Radius to emit light around. A value less than 0 will use the mob's radius, which is the default.</td>
+        <td>Number</td>
+        <td>-1</td>
       </tr>
       <tr>
         <td>main_color</td>

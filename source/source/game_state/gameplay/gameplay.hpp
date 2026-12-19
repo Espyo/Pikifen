@@ -472,7 +472,7 @@ public:
     
     //--- Public function declarations ---
     
-    ALLEGRO_BITMAP* drawToBitmap(int size, int padding, bool treeShadows);
+    ALLEGRO_BITMAP* drawToBitmap(int size, int padding, bool drawLighting);
     void enter();
     void leave(const GAMEPLAY_LEAVE_TARGET target);
     void startLeaving(const GAMEPLAY_LEAVE_TARGET target);
@@ -524,7 +524,7 @@ private:
     //Is input enabled, for reasons outside the readyForInput variable?
     bool isInputAllowed = false;
     
-    //Bitmap that lights up the area when in blackout mode.
+    //Bitmap for drawing lighting effects onto.
     ALLEGRO_BITMAP* lightmapBmp = nullptr;
     
     //Information about the current Onion menu, if any.
@@ -551,8 +551,8 @@ private:
     void doAestheticLogic(float deltaT);
     void doGameDrawing(
         ALLEGRO_BITMAP* bmpOutput = nullptr,
-        const ALLEGRO_TRANSFORM* bmpTransform = nullptr,
-        bool treeShadows = true
+        const Viewport* bmpView = nullptr,
+        bool drawLighting = true
     );
     void doGameplayLeaderLogic(Player* player, float deltaT);
     void doGameplayLogic(float deltaT);
@@ -576,7 +576,7 @@ private:
     void drawLeaderCursor(Player* player, const ALLEGRO_COLOR& color);
     void drawInGameText(Player* player);
     void drawBigMsg();
-    void drawLightingFilter(const Viewport& view);
+    void drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lightingBuffer);
     void drawCutsceneMessageBox();
     void drawOnionMenu();
     void drawPauseMenu();

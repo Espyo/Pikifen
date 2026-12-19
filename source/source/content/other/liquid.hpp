@@ -110,13 +110,14 @@ public:
     
     Liquid(Hazard* hazard, const vector<Sector*>& sectors);
     ~Liquid();
+    float getDrainAlpha() const;
     bool isFrozen(float* thawAlpha, float* flashAlpha, bool* cracked) const;
     bool startDraining();
     void tick(float deltaT);
     
     
-    private:
-    
+private:
+
     //--- Private function declarations ---
     
     void changeSectorsHazard(Hazard* hPtr);

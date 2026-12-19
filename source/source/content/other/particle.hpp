@@ -121,8 +121,8 @@ enum PARTICLE_BLEND_TYPE {
  */
 class ParticleEmission {
 
-    public:
-    
+public:
+
     //--- Public members ---
     
     //Shape for particles to emit from.
@@ -227,11 +227,20 @@ public:
     //Orbital velocity over time.
     KeyframeInterpolator<float> orbitalSpeed;
     
+    //Friction.
+    float friction = 0.0f;
+    
     //Current color.
     KeyframeInterpolator<ALLEGRO_COLOR> color;
     
-    //Friction.
-    float friction = 0.0f;
+    //Should this particle emit light?
+    bool emitsLight = false;
+    
+    //Current light color. COLOR_BLACK for no light
+    KeyframeInterpolator<ALLEGRO_COLOR> lightColor;
+    
+    //Current light radius.
+    KeyframeInterpolator<float> lightRadius;
     
     //How much the particle has been slowed since being created.
     Point totalFrictionApplied = Point(0.0f);
@@ -253,7 +262,8 @@ public:
         const float initialSize = 0.0f,
         const float duration = 0.0f, const PARTICLE_PRIORITY priority =
             PARTICLE_PRIORITY_MEDIUM,
-        const ALLEGRO_COLOR initialColor = COLOR_WHITE
+        const ALLEGRO_COLOR& initialColor = COLOR_WHITE,
+        const ALLEGRO_COLOR& initialLightColor = COLOR_BLACK
     );
     void draw();
     void setBitmap(
@@ -293,8 +303,8 @@ public:
     void tickAll(float deltaT);
     
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //This list works as follows:
@@ -395,8 +405,8 @@ public:
     void saveToDataNode(DataNode* node);
     
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //Time left before the next emission.

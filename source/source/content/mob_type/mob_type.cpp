@@ -285,6 +285,12 @@ void MobType::loadFromDataNode(
     DataNode* inactiveLogicNode = nullptr;
     DataNode* peekNode = nullptr;
     
+    //DEPRECATED in 1.3.0 by "light_radius".
+    deprecatedReaderSetter(
+        tRS, "blackout_radius", "use \"light_radius\" and \"light_color\"",
+        lightRadius
+    );
+    
     tRS.set("acceleration", acceleration);
     tRS.set("appears_in_area_editor", appearsInAreaEditor);
     tRS.set(
@@ -296,7 +302,6 @@ void MobType::loadFromDataNode(
         areaEditorRecommendLinksTo
     );
     tRS.set("area_editor_tips", areaEditorTips, &areaEditorTipsNode);
-    tRS.set("blackout_radius", blackoutRadius);
     tRS.set("can_block_paths", canBlockPaths);
     tRS.set("can_free_move", canFreeMove);
     tRS.set(
@@ -320,6 +325,8 @@ void MobType::loadFromDataNode(
     tRS.set("inactive_logic", inactiveLogicStr, &inactiveLogicNode);
     tRS.set("itch_damage", itchDamage);
     tRS.set("itch_time", itchTime);
+    tRS.set("light_radius", lightRadius);
+    tRS.set("light_color", lightColor);
     tRS.set("main_color", mainColor);
     tRS.set("max_carriers", maxCarriers);
     tRS.set("max_health", maxHealth);
@@ -911,7 +918,6 @@ void createSpecialMobTypes() {
         
     MobType* bridgeComponentType = customCategory->createType();
     bridgeComponentType->name = "Bridge component";
-    bridgeComponentType->blackoutRadius = 0;
     bridgeComponentType->peekUnderneathAlpha = 0.4f;
     bridgeComponentType->appearsInAreaEditor = false;
     bridgeComponentType->castsShadow = false;

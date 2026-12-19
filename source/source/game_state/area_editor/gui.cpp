@@ -987,10 +987,10 @@ void AreaEditor::processGuiMenuBarEdit() {
         "will appear, allowing you to scale or rotate them together.\n"
         "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
     );
-
+    
     //Separator.
     ImGui::Separator();
-
+    
     //Increase grid interval button.
     if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
         gridIntervalIncreaseCmd(1.0f);

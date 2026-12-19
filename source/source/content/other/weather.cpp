@@ -38,38 +38,13 @@ Weather::Weather() {
 Weather::Weather(
     const string& n, const vector<std::pair<int, ALLEGRO_COLOR> >& dl,
     const vector<std::pair<int, unsigned char> >& ss,
-    const vector<std::pair<int, unsigned char> >& bs,
     const PRECIPITATION_TYPE pt
 ) :
     daylight(dl),
     sunStrength(ss),
-    blackoutStrength(bs),
     precipitationType(pt) {
     
     name = n;
-}
-
-
-/**
- * @brief Returns the blackout effect's strength for the current time.
- *
- * @return The blackout strength.
- */
-unsigned char Weather::getBlackoutStrength() {
-    float ratio;
-    unsigned char strength1;
-    unsigned char strength2;
-    bool success =
-        getTableValues(
-            blackoutStrength, game.states.gameplay->dayMinutes,
-            &ratio, &strength1, &strength2
-        );
-        
-    if(success) {
-        return interpolateNumber(ratio, 0.0f, 1.0f, strength1, strength2);
-    } else {
-        return 0;
-    }
 }
 
 
@@ -184,21 +159,6 @@ void Weather::loadFromDataNode(DataNode* node) {
             std::make_pair(
                 sunStrengthTable[p].first,
                 s2i(sunStrengthTable[p].second)
-            )
-        );
-    }
-    
-    //Blackout effect's strength.
-    vector<std::pair<int, string> > blackoutStrengthTable =
-        getWeatherTable(
-            node->getChildByName("blackout_strength")
-        );
-        
-    forIdx(p, blackoutStrengthTable) {
-        blackoutStrength.push_back(
-            std::make_pair(
-                blackoutStrengthTable[p].first,
-                s2i(blackoutStrengthTable[p].second)
             )
         );
     }

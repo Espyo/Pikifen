@@ -379,8 +379,6 @@ void loadMiscGraphics() {
         game.content.bitmaps.list.get(game.sysContentNames.bmpSmoke);
     game.sysContent.bmpSparkle =
         game.content.bitmaps.list.get(game.sysContentNames.bmpSparkle);
-    game.sysContent.bmpSpotlight =
-        game.content.bitmaps.list.get(game.sysContentNames.bmpSpotlight);
     game.sysContent.bmpSwarmArrow =
         game.content.bitmaps.list.get(game.sysContentNames.bmpSwarmArrow);
     game.sysContent.bmpThrowInvalid =
@@ -624,7 +622,6 @@ void unloadMiscResources() {
     game.content.bitmaps.list.free(game.sysContent.bmpSmack);
     game.content.bitmaps.list.free(game.sysContent.bmpSmoke);
     game.content.bitmaps.list.free(game.sysContent.bmpSparkle);
-    game.content.bitmaps.list.free(game.sysContent.bmpSpotlight);
     game.content.bitmaps.list.free(game.sysContent.bmpSwarmArrow);
     game.content.bitmaps.list.free(game.sysContent.bmpThrowInvalid);
     game.content.bitmaps.list.free(game.sysContent.bmpThrowPreview);
