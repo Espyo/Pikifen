@@ -88,12 +88,12 @@ private:
     
     //Selected color keyframe.
     size_t selectedColorKeyframe = 0;
-
+    
     //Selected light color keyframe.
     size_t selectedLightColorKeyframe = 0;
-
-    //Selected light size keyframe.
-    size_t selectedLightSizeKeyframe = 0;
+    
+    //Selected light radius keyframe.
+    size_t selectedLightRadiusKeyframe = 0;
     
     //Selected size keyframe.
     size_t selectedSizeKeyframe = 0;
@@ -117,9 +117,9 @@ private:
     bool useBg = false;
     
     struct {
-
-    public:
     
+        public:
+        
         //Selected pack.
         string pack;
         

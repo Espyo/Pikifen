@@ -14,13 +14,13 @@
 #define ALLEGRO_UNSTABLE
 
 #if defined(_WINDOWS)
-    //We need to define windows.h so gl.h can compile on Windows.
-    //Of course, for whatever reason, windows.h defines Polygon, which
-    //we use all over in geometry_utils.h.
-    //Thankfully, defining NOGDI removes it
-    //https://stackoverflow.com/questions/14846072/include-windows-h-defines-many-symbols-in-the-global-namespace-like-polygon
-    #define NOGDI
-    #include <windows.h>
+//We need to define windows.h so gl.h can compile on Windows.
+//Of course, for whatever reason, windows.h defines Polygon, which
+//we use all over in geometry_utils.h.
+//Thankfully, defining NOGDI removes it
+//https://stackoverflow.com/questions/14846072/include-windows-h-defines-many-symbols-in-the-global-namespace-like-polygon
+#define NOGDI
+#include <windows.h>
 #endif
 
 #include <allegro5/allegro_opengl.h>
@@ -120,7 +120,7 @@ void GameplayState::doGameDrawing(
         if(game.perfMon) {
             game.perfMon->finishMeasurement();
         }
-
+        
         //Finish dumping to a bitmap image here.
         if(bmpOutput) {
             al_destroy_bitmap(lightmapBmp);
@@ -1384,7 +1384,7 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
     }
     
     ALLEGRO_BITMAP* oldBitmap = al_get_target_bitmap();
-
+    
     al_set_target_bitmap(lightingBuffer);
     
     //Clear to daylight color.
@@ -1395,18 +1395,14 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
     baseColor.a = 1;
     al_clear_to_color(baseColor);
     
-
     al_use_transform(&view.worldToWindowTransform);
     //Draw tree shadows.
     drawTreeShadows();
-
+    
     //Draw sector lighting.
     forIdx(s, game.curArea->sectors) {
         Sector* sPtr = game.curArea->sectors[s];
-        
-        if(
-            !rectanglesIntersect(sPtr->bBox, view.worldCorners)
-        ) {
+        if(!rectanglesIntersect(sPtr->bBox, view.worldCorners)) {
             //Off-camera.
             continue;
         }
@@ -1414,7 +1410,7 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
     }
     al_use_transform(&game.identityTransform);
     al_set_target_bitmap(oldBitmap);
-
+    
     //Setup the shader.
     ALLEGRO_SHADER* blackoutShader = game.shaders.getShader(SHADER_TYPE_LIGHTING);
     al_use_shader(blackoutShader);
@@ -1424,7 +1420,7 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
         al_get_bitmap_height(lightingBuffer)
     };
     al_set_shader_int_vector("lightmap_size", 2, &bmp_size[0], 1);
-
+    
     //Bind the lights.
     vector<float> lightData;
     int lightCount = 0;
@@ -1432,11 +1428,11 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
     //Mob lights.
     for(size_t m = 0; m < mobs.all.size(); m++) {
         Mob* mPtr = mobs.all[m];
-
+        
         ALLEGRO_COLOR lightColor = mPtr->lightColor;
         //Use mob's radius if <= 0.
-        float finalRadius = mPtr->lightRadius < 0.0f ? 
-            mPtr->radius * 4.0f : mPtr->lightRadius;
+        float finalRadius =
+            mPtr->lightRadius < 0.0f ? mPtr->radius * 4.0f : mPtr->lightRadius;
         //Only draw mobs that have a light that'll render.
         if(
             hasFlag(mPtr->flags, MOB_FLAG_HIDDEN) ||
@@ -1445,7 +1441,7 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
         ) {
             continue;
         }
-
+        
         if(bBoxCheck(view.worldCorners, mPtr->center, finalRadius)) {
             float x = mPtr->center.x;
             float y = mPtr->center.y;
@@ -1453,7 +1449,7 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
             lightData.push_back(x);
             lightData.push_back(y);
             lightData.push_back(finalRadius * view.cam.zoom);
-
+            
             //Light color.
             lightData.push_back(lightColor.r * lightColor.a);
             lightData.push_back(lightColor.g * lightColor.a);
@@ -1470,24 +1466,24 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
         if(!pPtr->emitsLight) continue;
         float t = 1.0f - pPtr->time / pPtr->duration;
         ALLEGRO_COLOR finalColor = pPtr->lightColor.get(t);
-
+        
         float x = pPtr->center.x;
         float y = pPtr->center.y;
         al_transform_coordinates(&view.worldToWindowTransform, &x, &y);
         lightData.push_back(x);
         lightData.push_back(y);
         lightData.push_back(pPtr->lightRadius.get(t) * view.cam.zoom);
-
+        
         //Light color.
         lightData.push_back(finalColor.r * finalColor.a);
         lightData.push_back(finalColor.g * finalColor.a);
         lightData.push_back(finalColor.b * finalColor.a);
         lightCount++;
     }
-
+    
     //Bind the SSBO to the shader.
     if(lightCount > 0) {
-        GLuint ssbo = 0;     
+        GLuint ssbo = 0;
         glGenBuffers(1, &ssbo);
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo);
         glBufferData(
@@ -1498,20 +1494,18 @@ void GameplayState::drawLightingFilter(const Viewport& view, ALLEGRO_BITMAP* lig
         glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
     }
     al_set_shader_int("light_count", lightCount);
-
+    
     //Set the multiply blender.
     AllegroBlenderState prevState;
     prevState.save();
     al_set_blender(ALLEGRO_ADD, ALLEGRO_DEST_COLOR, ALLEGRO_ZERO);
-
     
     //Draw the buffer onto the main output.
     drawBitmap(lightingBuffer, view.windowRect.center, view.windowRect.size);
-
+    
     //Cleanup.
     prevState.load();
     al_use_shader(nullptr);
-    
 }
 
 
@@ -1906,7 +1900,7 @@ ALLEGRO_BITMAP* GameplayState::drawToBitmap(
         Vertex* vPtr = game.curArea->vertexes[v];
         updateMinMaxCoords(corners, v2p(vPtr));
     }
-
+    
     //Figure out the scale that will fit on the image.
     float areaW = corners.br.x - corners.tl.x + padding;
     float areaH = corners.br.y - corners.tl.y + padding;
@@ -1924,7 +1918,7 @@ ALLEGRO_BITMAP* GameplayState::drawToBitmap(
     
     //Create the bitmap.
     ALLEGRO_BITMAP* bmp = al_create_bitmap(finalBmpW, finalBmpH);
-
+    
     ALLEGRO_TRANSFORM t;
     al_identity_transform(&t);
     al_translate_transform(
@@ -1933,13 +1927,14 @@ ALLEGRO_BITMAP* GameplayState::drawToBitmap(
         -corners.tl.y + padding / 2.0f
     );
     al_scale_transform(&t, scale, scale);
+    
     Viewport v = Viewport();
     v.windowRect.size = Point(finalBmpW, finalBmpH);
     v.windowRect.center = v.windowRect.size / 2;
     v.worldCorners = corners;
     v.worldToWindowTransform = t;
     v.cam.zoom = scale;
-
+    
     //Begin drawing!
     doGameDrawing(bmp, &v, drawLighting);
     
@@ -2189,7 +2184,7 @@ void GameplayState::drawWorldComponents(
     } else {
         mobShadowStretch = (dayMinutes - 60 * 12) / (60 * 20 - 60 * 12);
     }
-
+    
     forIdx(c, components) {
         WorldComponent* cPtr = &components[c];
         
@@ -2228,7 +2223,7 @@ void GameplayState::drawWorldComponents(
                 drawSectorTexture(cPtr->sectorPtr, Point(), 1.0f, 1.0f);
             }
             if(mustDrawLiquid && cPtr->sectorPtr->liquid) {
-                float drainAlpha = cPtr->sectorPtr->liquid->getDrainAlpha();          
+                float drainAlpha = cPtr->sectorPtr->liquid->getDrainAlpha();
                 drawLiquid(
                     cPtr->sectorPtr,
                     cPtr->sectorPtr->liquid->hazard->associatedLiquid,
