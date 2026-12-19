@@ -118,13 +118,13 @@ void LeaderType::loadCatProperties(DataNode* file) {
         lRS, "light_particle_generator", "use \"antenna_light_particle_generator\"",
         antennaParticleGenIName, &lightPGNode
     );
-
-    lRS.set("knocked_down_duration", knockedDownDuration);
-    lRS.set("knocked_down_whistle_bonus", knockedDownWhistleBonus);
+    
     lRS.set("antenna_light", lightStr, &lightNode);
     lRS.set("antenna_light_color", antennaLightBmpTint);
     lRS.set("antenna_light_particle_color", antennaParticleTint);
     lRS.set("antenna_light_particle_generator", antennaParticleGenIName, &lightPGNode);
+    lRS.set("knocked_down_duration", knockedDownDuration);
+    lRS.set("knocked_down_whistle_bonus", knockedDownWhistleBonus);
     lRS.set("max_throw_height", maxThrowHeight);
     lRS.set("sleeping_status", sleepingStatusStr, &sleepingStatusNode);
     lRS.set("whistle_range", whistleRange);

@@ -130,18 +130,19 @@ void Liquid::changeSectorsHazard(Hazard* hPtr) {
 
 
 /**
- * @brief Returns the alpha the liquid should render at.
+ * @brief Returns the alpha the liquid should render at, based on how and if
+ * it is draining.
  */
-float Liquid::getDrainAlpha() {
+float Liquid::getDrainAlpha() const {
     switch(state) {
-        case LIQUID_STATE_DRAINING:
-            return 1.0f - (stateTime / LIQUID::DRAIN_DURATION);
-        case LIQUID_STATE_GONE:
-        case LIQUID_STATE_FROZEN:
-        case LIQUID_STATE_THAWING:
-            return 0.0f;
-        case LIQUID_STATE_NORMAL:
-            return 1.0f;
+    case LIQUID_STATE_DRAINING:
+        return 1.0f - (stateTime / LIQUID::DRAIN_DURATION);
+    case LIQUID_STATE_GONE:
+    case LIQUID_STATE_FROZEN:
+    case LIQUID_STATE_THAWING:
+        return 0.0f;
+    case LIQUID_STATE_NORMAL:
+        return 1.0f;
     }
     return 1.0f;
 }

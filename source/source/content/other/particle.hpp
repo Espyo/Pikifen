@@ -121,8 +121,8 @@ enum PARTICLE_BLEND_TYPE {
  */
 class ParticleEmission {
 
-    public:
-    
+public:
+
     //--- Public members ---
     
     //Shape for particles to emit from.
@@ -229,18 +229,18 @@ public:
     
     //Friction.
     float friction = 0.0f;
-
+    
     //Current color.
     KeyframeInterpolator<ALLEGRO_COLOR> color;
     
     //Should this particle emit light?
     bool emitsLight = false;
-
-    //Current light size, in diameter.
-    KeyframeInterpolator<float> lightRadius;
-
+    
     //Current light color. COLOR_BLACK for no light
     KeyframeInterpolator<ALLEGRO_COLOR> lightColor;
+    
+    //Current light radius.
+    KeyframeInterpolator<float> lightRadius;
     
     //How much the particle has been slowed since being created.
     Point totalFrictionApplied = Point(0.0f);
@@ -303,8 +303,8 @@ public:
     void tickAll(float deltaT);
     
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //This list works as follows:
@@ -405,8 +405,8 @@ public:
     void saveToDataNode(DataNode* node);
     
     
-    private:
-    
+private:
+
     //--- Private members ---
     
     //Time left before the next emission.

@@ -42,6 +42,7 @@
       <li>
         Other changes:
         <ul>
+          <li><span class="cl-c">Changed</span> the lighting system to be prettier, allowing particles and objects to light up the darkness. (Made by Helodity)</li>
           <li><span class="cl-c">Changed</span> the control handling system internally so it works better.</li>
         </ul>
       </li>
@@ -75,13 +76,13 @@
       <li>
         <a href="script.html">Scripting</a>:
         <ul>
-          <li><span class="cl-a">Added</span> script actions <code>set_light_color</code> and <code>set_light_radius</code>. (Thanks Helodity)</li>
+          <li><span class="cl-a">Added</span> some script actions: <code>set_light_color</code> and <code>set_light_radius</code>. (Made by Helodity)</li>
         </ul>
       </li>
       <li>
         <a href="mob_type.html">Mob type</a> properties:
         <ul>
-          <li><span class="cl-a">Added</span> some mob type properties: <code>light_color</code>, <code>light_radius</code>. (Thanks Helodity)</li>
+          <li><span class="cl-a">Added</span> some mob type properties: <code>light_color</code> and <code>light_radius</code>. (Made by Helodity)</li>
         </ul>
       </li>
     </ul>
@@ -99,9 +100,9 @@
       <li>
         <a href="mob_type.html">Mob type</a> properties:
         <ul>
-          <li><span class="cl-c">Changed</span> the <a href="mob_leader.html">leader</a> property <code>light_color</code> property to <code>antenna_light_color</code>. <code>light_color</code> is now used for general lights emitted by any mob.</li>
+          <li><span class="cl-c">Changed</span> the <a href="mob_leader.html">leader</a> property <code>light_color</code> to <code>antenna_light_color</code>. <code>light_color</code> is now used for general lights emitted by any mob.</li>
           <li><span class="cl-d">Deprecated</span> the <code>light</code>, <code>light_particle_color</code>, <code>light_particle_generator</code> leader properties. Please rename them to <code>antenna_light_bitmap</code>, <code>antenna_light_particle_color</code>, <code>antenna_light_particle_generator</code> respectively.</li>
-          <li><span class="cl-d">Deprecated</span> the <code>blackout_radius</code> property. Use <code>light_color</code> and <code>light_radius</code> properties instead.</li>
+          <li><span class="cl-d">Deprecated</span> the <code>blackout_radius</code> property. Use the <code>light_color</code> and <code>light_radius</code> properties and the new lighting system if you need a similar result.</li>
         </ul>
       </li>
       <li>
@@ -120,8 +121,8 @@
       <li>
         Base content:
         <ul>
-          <li><span class="cl-c">Changed</span> the name of the <code>smoke</code> particle generator to <code>pikmin_burning</code>.</li>
-          <li><span class="cl-r">Removed</span> the weather effects <code>Blackout (Pure)</code> and <code>Blackout (Slight)</code></li>
+          <li><span class="cl-c">Changed</span> the internal name of the <code>smoke</code> particle generator to <code>pikmin_burning</code>.</li>
+          <li><span class="cl-r">Removed</span> the weather effects <code>blackout_pure</code> and <code>blackout_slight</code></li>
         </ul>
       </li>
     </ul>

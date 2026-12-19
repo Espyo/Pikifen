@@ -20,7 +20,7 @@ base{
 	friction=1.0000
 	blend_type=1
 	emits_light=true
-	light_size{
+	light_radius{
 		0.0000=12.0000
 		1.0000=32.0000
 	}

@@ -1124,7 +1124,7 @@ void drawMobShadow(const Mob* m, float deltaZ, float shadowStretch) {
         shadowSize = m->rectangularDim * 1.1f;
     }
     float sunStrength = game.curArea->weatherCondition.getSunStrength();
-    //The sun strength impacts the visibility of shadows. 
+    //The sun strength impacts the visibility of shadows.
     //If there is no sun (or so little its essentially imperceptible), skip shadow rendering entirely.
     if(sunStrength < 0.001f) return;
     if(shadowStretch <= 0) return;
@@ -1396,7 +1396,7 @@ void drawSectorIce(
         av[v].u = vx;
         av[v].v = vy;
         av[v].z = 0;
-        av[v].color = COLOR_WHITE;
+        av[v].color = mapAlpha(alpha * 255);
     }
     
     for(size_t v = 0; v < nVertexes; v++) {
@@ -1576,11 +1576,11 @@ void drawSectorLighting(
     Sector* sPtr, const Point& where, float scale, float alpha
 ) {
     if(!sPtr) return;
-
+    
     AllegroBlenderState prevState;
     prevState.save();
-    al_set_blender(ALLEGRO_ADD, ALLEGRO_DEST_COLOR, ALLEGRO_ZERO); 
-
+    al_set_blender(ALLEGRO_ADD, ALLEGRO_DEST_COLOR, ALLEGRO_ZERO);
+    
     Sector* sourceSector[2] = {nullptr, nullptr};
     
     if(sPtr->fade) {
@@ -1598,10 +1598,10 @@ void drawSectorLighting(
     
     bool drawSector0 = true;
     if(!sourceSector[0]) drawSector0 = false;
-
+    
     size_t nVertexes = sPtr->triangles.size() * 3;
     ALLEGRO_VERTEX* av = new ALLEGRO_VERTEX[nVertexes];
-
+    
     for(size_t v = 0; v < nVertexes; v++) {
         const Triangle* tPtr = &sPtr->triangles[floor(v / 3.0)];
         Vertex* vPtr = tPtr->points[v % 3];
@@ -1637,7 +1637,7 @@ void drawSectorLighting(
                 brightness = sourceSector[1]->brightness;
             }
         }
-
+        
         av[v].x = vx - where.x;
         av[v].y = vy - where.y;
         av[v].u = vx;
@@ -1659,7 +1659,7 @@ void drawSectorLighting(
     );
     
     delete[] av;
-
+    
     prevState.load();
 }
 

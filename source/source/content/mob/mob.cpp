@@ -179,9 +179,9 @@ Mob::Mob(const Point& center, MobType* type, Angle angle) :
     itchTime(type->itchTime),
     statuses(this),
     anim(type->animDb),
-    physicalSpan(type->physicalSpan),
     lightColor(type->lightColor),
-    lightRadius(type->lightRadius) {
+    lightRadius(type->lightRadius),
+    physicalSpan(type->physicalSpan) {
     
     game.states.gameplay->nextMobId++;
     

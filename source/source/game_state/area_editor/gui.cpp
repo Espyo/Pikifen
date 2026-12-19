@@ -987,10 +987,10 @@ void AreaEditor::processGuiMenuBarEdit() {
         "will appear, allowing you to scale or rotate them together.\n"
         "Default: " + b2s(OPTIONS::AREA_ED_D::SEL_TRANS) + "."
     );
-
+    
     //Separator.
     ImGui::Separator();
-
+    
     //Increase grid interval button.
     if(ImGui::MenuItem("Increase grid interval", "Shift+Plus")) {
         gridIntervalIncreaseCmd(1.0f);
@@ -1364,7 +1364,6 @@ void AreaEditor::processGuiMobScriptVars(MobGen* mPtr) {
         vars.setValue("max_health", maxHealth);
     }
     varsInWidgets["max_health"] = true;
-
     
     //Now, dynamically create widgets for all properties this mob type has.
     
