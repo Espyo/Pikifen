@@ -1239,7 +1239,7 @@ void OptionsMenu::initGuiGraphicsPage() {
     warningText =
         new TextGuiItem(
         "The game will restart after leaving "
-        "the menu with your changes applied.",
+        "this menu to apply your changes.",
         game.sysContent.fntStandard, COLOR_WHITE, ALLEGRO_ALIGN_CENTER
     );
     warningText->visible = false;

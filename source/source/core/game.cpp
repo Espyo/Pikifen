@@ -687,7 +687,7 @@ void Game::shutdown() {
     destroyEventThings(mainTimer, eventQueue);
     destroyImGui();
     if(!game.shouldRestart){
-        //We are restarting, don't reinitialize Allegro
+        //We are restarting, don't reinitialize Allegro.
         destroyAllegro();
     }
 }
@@ -702,7 +702,7 @@ void Game::shutdown() {
 int Game::start() {
     bool is_restart = game.shouldRestart;
 
-    //If we are restarting, we may have already init'd Allegro
+    //If we are restarting, we have already initialized Allegro.
     if(!is_restart){
         //Allegro initializations.
         initAllegro();

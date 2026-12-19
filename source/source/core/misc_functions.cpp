@@ -1188,7 +1188,7 @@ bool saveMissionRecords(DataNode* fileNode) {
  *
  * @param showNotification Whether to show a system notification with
  * the result.
- * @param showNotification Whether to restart the game after a successful save.
+ * @param requireRestart Whether to restart the game after a successful save.
  */
 void saveOptions(bool showNotification, bool requireRestart) {
     if(game.options.advanced.expoMode) {
