@@ -561,11 +561,31 @@ void OptionsMenu::addNewShortcutItems(unsigned char idx) {
  * engine restart to take effect.
  */
 bool OptionsMenu::changesRequireRestart() {
-    return !game.options.advanced.expoMode &&
-        (al_get_display_height(game.display) != game.options.graphics.intendedWinH ||
-        al_get_display_width(game.display) != game.options.graphics.intendedWinW ||
-        hasFlag(al_get_display_flags(game.display), ALLEGRO_FULLSCREEN | ALLEGRO_FULLSCREEN_WINDOW) 
-            != game.options.graphics.intendedWinFullscreen);
+
+    //Expo mode, never restart.
+    if(game.options.advanced.expoMode) {
+        return false;
+    }
+
+    //Restart if target window size changed.
+    if(
+        al_get_display_height(game.display) != game.options.graphics.intendedWinH ||
+        al_get_display_width(game.display) != game.options.graphics.intendedWinW
+    ) {
+        return true;
+    }
+
+    //Restart if we want to be in fullscreen.
+    if(
+        hasFlag(
+            al_get_display_flags(game.display), 
+            ALLEGRO_FULLSCREEN | ALLEGRO_FULLSCREEN_WINDOW
+        ) != game.options.graphics.intendedWinFullscreen
+    ) {
+        return true;
+    }
+
+    return false;
 }
 
 
@@ -1213,7 +1233,7 @@ void OptionsMenu::initGuiGraphicsPage() {
     vsyncCheckbox->onActivate =
     [this, vsyncCheckbox] (float, float) {
         vsyncCheckbox->defActivateCode();
-        triggerRestartWarning();
+        updateRestartWarning();
     };
     vsyncCheckbox->onGetTooltip =
     [] () {

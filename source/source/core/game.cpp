@@ -166,8 +166,7 @@ void Game::globalDrawing() {
     }
     ImGui::Render();
     if(!skipDearImGuiFrame) {
-        ImDrawData* data = ImGui::GetDrawData();
-        ImGui_ImplAllegro5_RenderDrawData(data);
+        ImGui_ImplAllegro5_RenderDrawData(ImGui::GetDrawData());
     } else {
         skipDearImGuiFrame = false;
     }
@@ -725,10 +724,10 @@ void Game::shutdown() {
  * program with.
  */
 int Game::start() {
-    bool is_restart = game.shouldRestart;
+    bool isRestart = game.shouldRestart;
 
     //If we are restarting, we have already initialized Allegro.
-    if(!is_restart){
+    if(!isRestart){
         //Allegro initializations.
         initAllegro();
     }

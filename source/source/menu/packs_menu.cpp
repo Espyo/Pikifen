@@ -111,8 +111,8 @@ void PacksMenu::initGuiMain() {
         "Back", game.sysContent.fntStandard, game.config.guiColors.back
     );
     gui.backItem->onActivate =
-    bool needsRestart = changesRequireRestart();
     [this] (float, float) {
+        bool needsRestart = changesRequireRestart();
         game.options.packs.order = packOrder;
         game.options.packs.disabled = packsDisabled;
         saveOptions(false, needsRestart);

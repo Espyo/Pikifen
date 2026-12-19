@@ -264,9 +264,9 @@ vector<Inpution::Bind>& ControlsMediator::getBinds() {
  * @brief Resets the state to reinitialize.
  */
 void ControlsMediator::cleanup() {
-    releaseAll();
+    releaseEverything();
     playerActionTypes.clear();
-    binds().clear();
+    getBinds().clear();
 }
 
 
