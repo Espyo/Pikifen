@@ -1156,6 +1156,8 @@ void OptionsMenu::initGuiControlsPage() {
  * @brief Initializes the graphics options menu GUI.
  */
 void OptionsMenu::initGuiGraphicsPage() {
+    bool isInGameplay = game.getCurStateName() == game.states.gameplay->getName();
+
     //Back button.
     graphicsGui.backItem =
         new ButtonGuiItem(
@@ -1186,12 +1188,21 @@ void OptionsMenu::initGuiGraphicsPage() {
         fullscreenCheck->defActivateCode();
         updateRestartWarning();
     };
+    fullscreenCheck->onDrawP =
+    [fullscreenCheck, isInGameplay] (const DrawInfo & draw) {
+        DrawInfo newDraw = draw;
+        if(isInGameplay) {
+            newDraw.tint.a = 0.33f;
+        }
+        fullscreenCheck->defDrawCode(newDraw);
+    };
     fullscreenCheck->onGetTooltip =
     [] () {
         return
             "Show the game in fullscreen, or in a window? Default: " +
             b2s(OPTIONS::GRAPHICS_D::WIN_FULLSCREEN) + ".";
     };
+    fullscreenCheck->setInteractable(!isInGameplay);
     graphicsGui.addItemP(fullscreenCheck, "fullscreen");
     
     //Resolution picker.
@@ -1222,6 +1233,15 @@ void OptionsMenu::initGuiGraphicsPage() {
         return i2s(v.first) + "x" + i2s(v.second);
     };
     resolutionPicker->init();
+    resolutionPicker->onDrawP =
+    [this, isInGameplay] (const DrawInfo & draw) {
+        DrawInfo newDraw = draw;
+        if(isInGameplay) {
+            newDraw.tint.a = 0.33f;
+        }
+        resolutionPicker->defDrawCode(newDraw);
+    };
+    resolutionPicker->setInteractable(!isInGameplay);
     graphicsGui.addItemP(resolutionPicker, "resolution");
     
     //VSync checkbox.
@@ -1235,6 +1255,14 @@ void OptionsMenu::initGuiGraphicsPage() {
         vsyncCheckbox->defActivateCode();
         updateRestartWarning();
     };
+    vsyncCheckbox->onDrawP =
+    [vsyncCheckbox, isInGameplay] (const DrawInfo & draw) {
+        DrawInfo newDraw = draw;
+        if(isInGameplay) {
+            newDraw.tint.a = 0.33f;
+        }
+        vsyncCheckbox->defDrawCode(newDraw);
+    };
     vsyncCheckbox->onGetTooltip =
     [] () {
         return
@@ -1242,6 +1270,7 @@ void OptionsMenu::initGuiGraphicsPage() {
             "slight input delay. Default: " +
             b2s(OPTIONS::GRAPHICS_D::VSYNC) + ".";
     };
+    vsyncCheckbox->setInteractable(!isInGameplay);
     graphicsGui.addItemP(vsyncCheckbox, "vsync");
     
     //Camera shake multiplier picker.
@@ -2068,10 +2097,7 @@ void OptionsMenu::updateBindWarnings() {
  * @brief Updates the controls page.
  */
 void OptionsMenu::updateControlsPage() {
-    leaderCursorSpeedPicker->responsive =
-        !game.options.controls.mouseMovesLeaderCursor[0];
-    leaderCursorSpeedPicker->focusable =
-        !game.options.controls.mouseMovesLeaderCursor[0];
+    leaderCursorSpeedPicker->setInteractable(!game.options.controls.mouseMovesLeaderCursor[0]);
 }
 
 

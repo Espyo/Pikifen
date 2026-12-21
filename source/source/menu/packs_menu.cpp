@@ -105,6 +105,8 @@ void PacksMenu::changeInfo(int idx) {
  * @brief Initializes the main GUI.
  */
 void PacksMenu::initGuiMain() {
+    bool isInGameplay = game.getCurStateName() == game.states.gameplay->getName();
+
     //Back button.
     gui.backItem =
         new ButtonGuiItem(
@@ -192,11 +194,20 @@ void PacksMenu::initGuiMain() {
             }
             updateRestartWarning();
         };
+        check->onDrawP =
+        [check, isInGameplay] (const DrawInfo & draw) {
+            DrawInfo newDraw = draw;
+            if(isInGameplay) {
+                newDraw.tint.a = 0;
+            }
+            check->defDrawCode(newDraw);
+        };
         check->onFocused = [p, this] () { changeInfo((int) p); };
         check->onGetTooltip =
         [] () {
             return "Enable or disable this pack.";
         };
+        check->setInteractable(!isInGameplay);
         packsList->addChild(check);
         gui.addItemP(check);
         packChecks.push_back(check);
@@ -212,11 +223,15 @@ void PacksMenu::initGuiMain() {
                 )
             );
             upButton->onDrawP =
-            [upButton] (const DrawInfo & draw) {
-                upButton->defDrawCode(draw);
+            [upButton, isInGameplay] (const DrawInfo & draw) {
+                DrawInfo newDraw = draw;
+                if(isInGameplay) {
+                    newDraw.tint.a = 0;
+                }
+                upButton->defDrawCode(newDraw);
                 drawBitmapInBox(
-                    game.sysContent.bmpArrowUp, draw.center,
-                    draw.size * 0.80f, true, true, 0.0f, draw.tint
+                    game.sysContent.bmpArrowUp, newDraw.center,
+                    newDraw.size * 0.80f, true, true, 0.0f, newDraw.tint
                 );
             };
             upButton->onActivate =
@@ -238,6 +253,7 @@ void PacksMenu::initGuiMain() {
             [] () {
                 return "Move up on the list (make it be loaded earlier).";
             };
+            upButton->setInteractable(isInGameplay);
             packsList->addChild(upButton);
             gui.addItemP(upButton);
         }
@@ -253,11 +269,15 @@ void PacksMenu::initGuiMain() {
                 )
             );
             downButton->onDrawP =
-            [downButton] (const DrawInfo & draw) {
-                downButton->defDrawCode(draw);
+            [downButton, isInGameplay] (const DrawInfo & draw) {
+                DrawInfo newDraw = draw;
+                if(isInGameplay) {
+                    newDraw.tint.a = 0;
+                }
+                downButton->defDrawCode(newDraw);
                 drawBitmapInBox(
-                    game.sysContent.bmpArrowDown, draw.center,
-                    draw.size * 0.80f, true, true, 0.0f, draw.tint
+                    game.sysContent.bmpArrowDown, newDraw.center,
+                    newDraw.size * 0.80f, true, true, 0.0f, newDraw.tint
                 );
             };
             downButton->onActivate =
@@ -279,6 +299,7 @@ void PacksMenu::initGuiMain() {
             [] () {
                 return "Move down on the list (make it be loaded later).";
             };
+            downButton->setInteractable(isInGameplay);
             packsList->addChild(downButton);
             gui.addItemP(downButton);
         }
