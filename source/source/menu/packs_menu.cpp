@@ -29,11 +29,23 @@ const string GUI_FILE_NAME = "packs_menu";
 }
 
 
+/**
+ * @brief Returns whether the changes to packs requires a restart
+ */
 bool PacksMenu::changesRequireRestart(){
-    return
-        !game.options.advanced.expoMode &&
-        (game.options.packs.order != packOrder ||
-        game.options.packs.disabled != packsDisabled);
+    //Never restart in expoMode
+    if(game.options.advanced.expoMode) {
+        return false;
+    }
+
+    if(game.options.packs.order != packOrder) {
+        return true;
+    }
+    if(game.options.packs.disabled != packsDisabled) {
+        return true;
+    }
+
+    return false;
 }
 
 /**
