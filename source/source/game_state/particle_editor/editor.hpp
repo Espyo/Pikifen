@@ -117,8 +117,8 @@ private:
     bool useBg = false;
     
     struct {
-
-    public:
+    
+        public:
         
         //Selected pack.
         string pack;
