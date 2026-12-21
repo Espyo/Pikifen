@@ -3493,8 +3493,10 @@ void ScriptActionRunners::turnToTarget(ScriptActionInstRunData& data) {
     } case SCRIPT_ACTION_TURN_TYPE_FOCUSED_MOB_POSITION: {
         if(data.scriptVM->getRunnerScriptVM()->focusedMob) {
             data.scriptVM->getRunnerMob()->face(
-                getAngle(data.scriptVM->getRunnerMob()->center, 
-                        data.scriptVM->getRunnerScriptVM()->focusedMob->center), 
+                getAngle(
+                    data.scriptVM->getRunnerMob()->center, 
+                    data.scriptVM->getRunnerScriptVM()->focusedMob->center
+                ),
                 nullptr
             );
         }
