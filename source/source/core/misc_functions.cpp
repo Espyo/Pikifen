@@ -579,6 +579,20 @@ Mob* getClosestMobToMouseCursor(const Viewport& view, bool mustHaveHealth) {
     return closestMobToCursor;
 }
 
+/**
+ * @brief Returns the default flags for creating new bitmaps.
+ */
+int getDefaultBitmapFlags() {
+    int newBitmapFlags = ALLEGRO_NO_PREMULTIPLIED_ALPHA;
+    if(game.options.advanced.smoothScaling) {
+        enableFlag(newBitmapFlags, ALLEGRO_MAG_LINEAR);
+        enableFlag(newBitmapFlags, ALLEGRO_MIN_LINEAR);
+    }
+    if(game.options.advanced.mipmapsEnabled) {
+        enableFlag(newBitmapFlags, ALLEGRO_MIPMAP);
+    }
+    return newBitmapFlags;
+}
 
 /**
  * @brief Returns the engine's version as a string.

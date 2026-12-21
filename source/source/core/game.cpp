@@ -882,15 +882,8 @@ int Game::start() {
  */
 void* Game::loadStateThreaded(ALLEGRO_THREAD *thread, void *arg) {
     //Since we're on a new thread, we need to reset the bitmap flags.
-    int newBitmapFlags = ALLEGRO_NO_PREMULTIPLIED_ALPHA;
-    if(game.options.advanced.smoothScaling) {
-        enableFlag(newBitmapFlags, ALLEGRO_MAG_LINEAR);
-        enableFlag(newBitmapFlags, ALLEGRO_MIN_LINEAR);
-    }
-    if(game.options.advanced.mipmapsEnabled) {
-        enableFlag(newBitmapFlags, ALLEGRO_MIPMAP);
-    }
-    al_add_new_bitmap_flag(newBitmapFlags);
+    //Add to the existing flags, as we want to maintain any existing flags.
+    al_add_new_bitmap_flag(getDefaultBitmapFlags());
     
     GameState* curState = (GameState*) arg;
     curState->load();
