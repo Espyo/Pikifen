@@ -618,7 +618,6 @@ Misc. things (to be implemented whenever)
             Each Pikmin type needs to specify its own petal color
         If a Pikmin type has black as the color, the idle glow needs to... not be black
         Mob shadows could just be the sprite itself again, instead of a circle? (thanks Helodity)
-        A way for an area maker to specify sectors or regions that are out-of-bounds, but should still show up on the radar (darkened). This would help the player recognize parts of the area in the radar via landmarks
         Pitch the whistle by the swarm angle (or intensity)
         More music mixes
             Figure out how many variants can play simultaneously so that the engine can smoothly increase and decrease their volumes to blend.
