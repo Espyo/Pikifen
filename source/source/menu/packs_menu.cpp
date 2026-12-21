@@ -363,7 +363,8 @@ void PacksMenu::initGuiMain() {
     //Restart warning text.
     warningText =
         new TextGuiItem(
-        "Leaving this menu will restart the game with your changes applied.",
+        "The game will restart after leaving "
+        "this menu to apply your changes.",
         game.sysContent.fntStandard, COLOR_WHITE, ALLEGRO_ALIGN_LEFT
     );
     warningText->visible = false;
