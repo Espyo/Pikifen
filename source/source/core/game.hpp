@@ -345,7 +345,7 @@ private:
     ALLEGRO_EVENT_QUEUE* eventQueue = nullptr;
     
     //Thread for loading states asynchronously
-    ALLEGRO_THREAD* loadingThread;
+    ALLEGRO_THREAD* loadingThread = nullptr;
 
     //Timer for the main frame logic.
     ALLEGRO_TIMER* mainTimer = nullptr;

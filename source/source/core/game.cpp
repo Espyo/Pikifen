@@ -447,8 +447,9 @@ void Game::mainLoop() {
         
         if(isAllegroEventUserInput(ev)) {
             globalHandleAllegroInputEvent(ev);
-            if(curState->loaded)
+            if(curState->loaded) {
                 curState->handleAllegroInputEvent(ev);
+            }
             if(!skipEventForControlMediator) {
                 controls.handleAllegroInputEvent(ev);
             }
@@ -456,8 +457,9 @@ void Game::mainLoop() {
             
         } else {
             globalHandleAllegroOtherEvent(ev);
-            if (curState->loaded)
+            if (curState->loaded) {
                 curState->handleAllegroOtherEvent(ev);
+            }
             
         }
         
@@ -872,13 +874,14 @@ int Game::start() {
 
 
 /**
- * @brief Loads a state using multithreading
+ * @brief Loads a state. Meant to be run in a thread.
  *
  * @param thread Thread object to run on.
- * @param arg the state to load.
+ * @param arg Pointer to the state to load.
+ * @return nullptr.
  */
 void* Game::loadStateThreaded(ALLEGRO_THREAD *thread, void *arg) {
-    //Since we're on a new thread, we need to reset the bitmap flags
+    //Since we're on a new thread, we need to reset the bitmap flags.
     int newBitmapFlags = ALLEGRO_NO_PREMULTIPLIED_ALPHA;
     if(game.options.advanced.smoothScaling) {
         enableFlag(newBitmapFlags, ALLEGRO_MAG_LINEAR);
@@ -889,11 +892,11 @@ void* Game::loadStateThreaded(ALLEGRO_THREAD *thread, void *arg) {
     }
     al_add_new_bitmap_flag(newBitmapFlags);
     
-    GameState* curState = (GameState*)arg;
-    curState->load(); //Loads the state 
+    GameState* curState = (GameState*) arg;
+    curState->load();
     curState->loaded = true;
 
-    return NULL;
+    return nullptr;
 }
 
 
