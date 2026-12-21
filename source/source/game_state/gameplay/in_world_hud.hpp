@@ -172,7 +172,7 @@ public:
 
 private:
 
-    //--- Private Members ---
+    //--- Private members ---
 
     //How much the health wheel is filled. Gradually moves to the target amount.
     float healthVisibleRatio = 0.0f;

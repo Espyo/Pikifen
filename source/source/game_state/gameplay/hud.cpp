@@ -161,7 +161,7 @@ Hud::Hud() :
             
             if(healthShader) {
                 al_use_shader(healthShader);
-                al_set_shader_float("image_height", 1.0f); //Pieslice prims map UV to [-r, r], so we don't need to scale based on image size
+                al_set_shader_float("image_height", 1.0f); //Pieslice prims map UV to [-r, r], so we don't need to scale based on image size.
                 al_set_shader_float("area_time", game.timePassed);
                 al_set_shader_float("intensity", 0.3f);
                 al_set_shader_float("frequency", 0.9f);
@@ -207,7 +207,7 @@ Hud::Hud() :
             
             if(healthShader) {
                 al_use_shader(healthShader);
-                //Pieslice prims map UV to [-r, r], so we don't need to scale based on image size
+                //Pieslice prims map UV to [-r, r], so we don't need to scale based on image size.
                 al_set_shader_float("image_height", 1.0f);
                 al_set_shader_float("area_time", game.timePassed * 2);
                 al_set_shader_float("intensity", 0.13f);

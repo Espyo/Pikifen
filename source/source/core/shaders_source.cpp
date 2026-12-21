@@ -607,7 +607,7 @@ out vec4 frag_color;
 uniform float area_time;
 
 //Size the image is expected to appear on screen.
-//Scales the scanlines to keep them equally scaled
+//Scales the scanlines to keep them equally scaled.
 uniform float image_height; 
 
 //Multiply the general distortion by this much.
@@ -627,8 +627,8 @@ void main() {
 
     //Alpha ranges from [(1 - intensity) - 1]
     float alpha = sin((varying_texcoord.y * frequency * image_height) - area_time);    //-1 to 1
-    alpha = ((alpha + 1) / 2) * (intensity);                            // 0 to intensity
-    alpha = 1 - alpha;                                                  // (intensity - 1) to 1
+    alpha = ((alpha + 1) / 2) * (intensity);                            // 0 to intensity.
+    alpha = 1 - alpha;                                                  // (intensity - 1) to 1.
 
     vec4 final_pixel;
     if(al_use_tex) {

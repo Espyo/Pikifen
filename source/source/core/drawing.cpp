@@ -1066,7 +1066,7 @@ void drawLoadingScreen(
 }
 
 /**
- * @brief Draws a menu's background
+ * @brief Draws a menu's background.
  *
  * @param alpha Alpha of the background.
  */

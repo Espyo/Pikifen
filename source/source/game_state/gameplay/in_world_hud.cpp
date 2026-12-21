@@ -392,18 +392,18 @@ void InWorldMobStatus::drawHealthWheel(float radius, float yOffset, float alpha)
     ALLEGRO_SHADER* healthShader = game.shaders.getShader(SHADER_TYPE_SCANLINE);
     if(healthShader) {
         al_use_shader(healthShader);
-        al_set_shader_float("image_height", 1.0); //Pieslice prims map UV to [-r, r], so we don't need to scale based on image size
+        al_set_shader_float("image_height", 1.0); //Pieslice prims map UV to [-r, r], so we don't need to scale based on image size.
         al_set_shader_float("area_time", game.timePassed * 2);
         al_set_shader_float("intensity", 0.2f);
         al_set_shader_float("frequency", 2.0f);
     }
 
-    //Backing of the wheel
+    //Back of the wheel.
     al_draw_filled_circle(
         center.x, center.y, radius, multAlpha(CHART_COLOR, 0.5f * alpha)
     );
 
-    //Draw pieslice
+    //Draw pie-slice.
     drawHealthFill(
         Point(center.x, center.y),
         healthVisibleRatio,
@@ -411,7 +411,7 @@ void InWorldMobStatus::drawHealthWheel(float radius, float yOffset, float alpha)
         radius
     );
 
-    //Additive glow
+    //Additive glow.
     AllegroBlenderState prevBlender;
     prevBlender.save();
     al_set_blender(ALLEGRO_ADD, ALLEGRO_ALPHA, ALLEGRO_ONE);
