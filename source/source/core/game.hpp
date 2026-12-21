@@ -30,6 +30,9 @@
 #include "audio.hpp"
 #include "game_config.hpp"
 #include "hardware_mediator.hpp"
+#include "maker_toolkit/console.hpp"
+#include "maker_toolkit/display.hpp"
+#include "maker_toolkit/tools.hpp"
 #include "misc_structs.hpp"
 #include "modal_gui.hpp"
 #include "options.hpp"
@@ -53,7 +56,9 @@ extern const size_t MAX_CONSECUTIVE_SCRIPT_ACTIONS;
 /**
  * @brief List of all game states.
  */
-struct GameStateList {
+class GameStateList {
+
+public:
 
     //--- Public members ---
     
@@ -268,6 +273,8 @@ public:
     
     //Data for when the quick play feature is used in an editor.
     struct {
+
+    public:
     
         //--- Public members ---
         
@@ -290,6 +297,8 @@ public:
     
     //Engine debugging tools.
     struct {
+
+    public:
     
         //--- Public members ---
         
@@ -315,7 +324,7 @@ public:
     
     void changeState(
         GameState* newState,
-        bool unloadCurrent = true, bool loadNew = true
+        bool unloadCurrent = true
     );
     string getCurStateName() const;
     void unloadLoadedState(GameState* loadedState);
@@ -335,11 +344,20 @@ private:
     //Queue of Allegro events.
     ALLEGRO_EVENT_QUEUE* eventQueue = nullptr;
     
+    //Thread for loading states asynchronously
+    ALLEGRO_THREAD* loadingThread;
+
     //Timer for the main frame logic.
     ALLEGRO_TIMER* mainTimer = nullptr;
     
     //Is deltaT meant to be reset for the next frame?
     bool resetDeltaT = true;
+
+    //Used to calculate the time difference between the current and last frames.
+    double prevFrameStartTime = 0.0;
+    
+    //Is the control mediator meant to ignore the next Allegro event?
+    bool skipEventForControlMediator = false;
     
     
     //--- Private function declarations ---
@@ -348,10 +366,13 @@ private:
     void globalDrawing();
     void globalLogicPost();
     void globalLogicPre();
-    void globalHandleAllegroEvent(const ALLEGRO_EVENT& ev);
+    void globalHandleAllegroInputEvent(const ALLEGRO_EVENT& ev);
+    void globalHandleAllegroOtherEvent(const ALLEGRO_EVENT& ev);
     bool globalHandleSystemPlayerAction(const Inpution::Action& action);
+    void processFrame();
     void processSystemInfo();
-    
+    bool handleStateLoading();
+    static void *loadStateThreaded(ALLEGRO_THREAD *thread, void *arg);
 };
 
 

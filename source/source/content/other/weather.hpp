@@ -62,9 +62,6 @@ public:
     //Sun strength table for specific times of day, in minutes.
     vector<std::pair<int, unsigned char> > sunStrength;
     
-    //Blackout effect's strength table for specific times of day, in minutes.
-    vector<std::pair<int, unsigned char> > blackoutStrength;
-    
     //Fog -- distance at which everything is still fully visible.
     float fogNear = 0.0f;
     
@@ -84,10 +81,8 @@ public:
     Weather(
         const string& n, const vector<std::pair<int, ALLEGRO_COLOR> >& dl,
         const vector<std::pair<int, unsigned char> >& ss,
-        const vector<std::pair<int, unsigned char> >& bs,
         const PRECIPITATION_TYPE pt
     );
-    unsigned char getBlackoutStrength();
     ALLEGRO_COLOR getDaylightColor();
     ALLEGRO_COLOR getFogColor();
     float getSunStrength();

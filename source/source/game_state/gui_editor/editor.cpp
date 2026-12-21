@@ -78,7 +78,7 @@ GuiEditor::GuiEditor() :
     itemSelection.onSetInfo =
         [this] (
             size_t idx, const Point & newCenter,
-            const Point & newSize, float newAngle
+            const Point & newSize, Angle newAngle
     ) {
         allItems[idx]->rect.center = newCenter;
         allItems[idx]->rect.size = newSize;
@@ -385,7 +385,7 @@ void GuiEditor::deleteSelectedItems() {
         //Adjust the indexes of the next ones to process.
         itemIdxsToDelete.erase(itemIdxsToDelete.begin());
         forIdx(i, itemIdxsToDelete) {
-            adjustMisalignedIndex(
+            adjustMisalignedIdx(
                 itemIdxsToDelete[i], itemIdxToDelete, false
             );
         }
@@ -864,6 +864,7 @@ void GuiEditor::saveCmd(float inputValue) {
  * @return Whether it succeeded.
  */
 bool GuiEditor::saveGuiDef() {
+    contentMd.engineVersion = getEngineVersionString();
     GuiManager::writeItemDefsToDataFile(&fileNode, hardcodedItems, customItems);
     contentMd.saveMetadataToDataNode(&fileNode);
     
@@ -963,7 +964,7 @@ void GuiEditor::setupForNewGuiDef() {
     state = EDITOR_STATE_MAIN;
     
     //We could reset the camera directly, but if the player enters the editor
-    //via the auto start maker tool, processGui() won't have a chance
+    //via the auto-start maker tool, processGui() won't have a chance
     //to run before we load the file, and that function is what gives
     //us the canvas coordinates necessary for camera centering.
     //Let's flag the need for re-centering so it gets handled when possible.

@@ -29,7 +29,7 @@ using std::size_t;
 
 
 /**
- * @brief Constructs a new carrier spot struct object.
+ * @brief Constructs a new carrier spot class object.
  *
  * @param pos The spot's relative coordinates.
  */
@@ -44,7 +44,7 @@ CarrierSpot::CarrierSpot(const Point& pos) :
 
 
 /**
- * @brief Constructs a new carry info struct object.
+ * @brief Constructs a new carry info class object.
  *
  * @param m The mob this info belongs to.
  * @param destination Where to deliver the mob.
@@ -58,7 +58,7 @@ CarryInfo::CarryInfo(
     for(size_t c = 0; c < m->type->maxCarriers; c++) {
         Point p;
         if(m->type->customCarrySpots.empty()) {
-            float angle = TAU / m->type->maxCarriers * c;
+            Angle angle = TAU / m->type->maxCarriers * c;
             p =
                 Point(
                     cos(angle) *
@@ -207,9 +207,9 @@ bool CarryInfo::isFull() const {
  *
  * @param angle Angle to rotate to.
  */
-void CarryInfo::rotatePoints(float angle) {
+void CarryInfo::rotatePoints(Angle angle) {
     forIdx(s, spotInfo) {
-        float sAngle = angle + (TAU / m->type->maxCarriers * s);
+        Angle sAngle = angle + (TAU / m->type->maxCarriers * s);
         Point p(
             cos(sAngle) *
             (m->radius + game.config.pikmin.standardRadius),
@@ -226,9 +226,9 @@ void CarryInfo::rotatePoints(float angle) {
 
 
 /**
- * @brief Constructs a new circling info struct object.
+ * @brief Constructs a new circling info object.
  *
- * @param m Mob this circling info struct belongs to.
+ * @param m Mob this circling info belongs to.
  */
 CirclingInfo::CirclingInfo(Mob* m) :
     m(m) {
@@ -241,7 +241,7 @@ CirclingInfo::CirclingInfo(Mob* m) :
 
 
 /**
- * @brief Constructs a new delivery info struct object.
+ * @brief Constructs a new delivery info object.
  */
 DeliveryInfo::DeliveryInfo() :
     color(game.config.aestheticGen.carryingColorMove) {
@@ -253,9 +253,9 @@ DeliveryInfo::DeliveryInfo() :
 
 
 /**
- * @brief Constructs a new group info struct object.
+ * @brief Constructs a new group info object.
  *
- * @param leaderPtr Mob this group info struct belongs to.
+ * @param leaderPtr Mob this group info belongs to.
  */
 Group::Group(Mob* leaderPtr) :
     anchor(leaderPtr->center),
@@ -480,6 +480,8 @@ void Group::initSpots(Mob* affectedMobPtr) {
      * @brief Initial spot.
      */
     struct AlphaSpot {
+
+    public:
     
         //--- Public members ---
         
@@ -544,7 +546,7 @@ void Group::initSpots(Mob* affectedMobPtr) {
         //Finally, we can calculate where the other spots are.
         size_t nSpotsOnWheel = floor(TAU / angularDist);
         //Get a better angle. One that can evenly distribute the spots.
-        float angle = TAU / nSpotsOnWheel;
+        Angle angle = TAU / nSpotsOnWheel;
         
         for(unsigned s = 0; s < nSpotsOnWheel; s++) {
             alphaSpots.push_back(
@@ -808,7 +810,7 @@ Point HoldInfo::getFinalPos(float* outZ) const {
 
 
 /**
- * @brief Constructs a new parent info struct object.
+ * @brief Constructs a new parent info object.
  *
  * @param m The parent mob.
  */
@@ -823,9 +825,9 @@ Parent::Parent(Mob* m) :
 
 
 /**
- * @brief Constructs a new path info struct object.
+ * @brief Constructs a new path info object.
  *
- * @param m Mob this path info struct belongs to.
+ * @param m Mob this path info belongs to.
  * @param settings Settings about how the path should be followed.
  */
 Path::Path(
@@ -889,7 +891,7 @@ bool Path::isDirect() const {
 
 
 /**
- * @brief Constructs a new Pikmin nest struct object.
+ * @brief Constructs a new Pikmin nest object.
  *
  * @param mPtr Nest mob responsible.
  * @param type Type of nest.
@@ -949,7 +951,7 @@ bool PikminNest::callPikmin(Mob* mPtr, size_t typeIdx) {
             mPtr->getHitbox(legHoleBPIdx)->getCurPos(
                 mPtr->center, mPtr->bottomZ, mPtr->angle, &spawnZ
             );
-        float spawnAngle =
+        Angle spawnAngle =
             getAngle(mPtr->center, spawnCoords);
             
         //Create the Pikmin.
@@ -1189,7 +1191,7 @@ void PikminNestType::createColormap() {
     //Create the texture.
     ALLEGRO_BITMAP* oldTargetBmp = al_get_target_bitmap();
     int oldBmpFlags = al_get_new_bitmap_flags();
-    al_set_new_bitmap_flags(0); //Prevents automatic smoothing -- leads to gaps.
+    al_set_new_bitmap_flags(ALLEGRO_CONVERT_BITMAP); //Prevents automatic smoothing -- leads to gaps.
     int bitmapSize = pikTypes.size() * 50;
     menuColormap = al_create_bitmap(bitmapSize, 1);
     al_set_target_bitmap(menuColormap);
@@ -1227,13 +1229,13 @@ void PikminNestType::loadProperties(DataNode* file, MobType* mobType) {
     
     legBodyParts = semicolonListToVector(legsStr);
     if(pikTypesNode && legBodyParts.empty()) {
-        game.log.report(
+        game.log.write(
             LOG_LEVEL_ERROR,
             "A nest-like object type needs a list of leg body parts!",
             file
         );
     } else if(legsNode && legBodyParts.size() % 2 == 1) {
-        game.log.report(
+        game.log.write(
             LOG_LEVEL_ERROR,
             "A nest-like object type needs an even number of leg body parts!",
             legsNode
@@ -1244,7 +1246,7 @@ void PikminNestType::loadProperties(DataNode* file, MobType* mobType) {
     forIdx(t, pikTypesStrs) {
         string& str = pikTypesStrs[t];
         if(!isInMap(game.content.mobTypes.list.pikmin, str)) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown Pikmin type \"" + str + "\"!",
                 pikTypesNode
@@ -1274,9 +1276,9 @@ void PikminNestType::loadProperties(DataNode* file, MobType* mobType) {
 
 
 /**
- * @brief Constructs a new track ride info struct object.
+ * @brief Constructs a new track ride info object.
  *
- * @param m Mob this track info struct belongs to.
+ * @param m Mob this track info belongs to.
  * @param checkpoints List of checkpoints (body part indexes) to cross.
  * @param rideSpeed Speed to ride at, in ratio per second.
  */
@@ -1337,7 +1339,7 @@ float calculateMobPhysicalSpan(
  */
 Mob* createMob(
     MobCategory* category, const Point& center, MobType* type,
-    float angle, const string& varsStr,
+    Angle angle, const string& varsStr,
     std::function<void(Mob*)> codeAfterCreation,
     size_t firstStateOverride
 ) {
@@ -1375,7 +1377,7 @@ Mob* createMob(
             getSpawnInfoFromChildInfo(mPtr->type, &type->children[c]);
             
         if(!spawnInfo) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Object \"" + type->name + "\" tried to spawn a child with the "
                 "spawn name \"" + childInfo->spawnName + "\", but that name "
@@ -1412,7 +1414,7 @@ Mob* createMob(
                 pInfo->limbAnim.curAnim = animToUse;
                 pInfo->limbAnim.toStart();
             } else {
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "Object \"" + newMob->type->name + "\", child object of "
                     "object \"" + type->name + "\", tried to use animation \"" +
@@ -1669,7 +1671,7 @@ MobType::SpawnInfo* getSpawnInfoFromChildInfo(
  * @return Whether it's in reach.
  */
 bool isMobInReach(
-    MobType::Reach* reachTPtr, const Distance& distBetween, float angleDiff
+    MobType::Reach* reachTPtr, const Distance& distBetween, Angle angleDiff
 ) {
     bool inReach =
         (

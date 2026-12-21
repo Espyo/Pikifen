@@ -136,6 +136,8 @@ private:
      * @brief Represents a suggested texture.
      */
     struct TextureSuggestion {
+
+    public:
     
         //--- Public members ---
         
@@ -157,6 +159,8 @@ private:
      * @brief Represents a point in the current layout drawing.
      */
     struct LayoutDrawingNode {
+
+    public:
     
         //--- Public members ---
         
@@ -201,6 +205,8 @@ private:
      * @brief Info pertaining to a sector split operation.
      */
     struct SectorSplit {
+
+    public:
     
         //--- Public members ---
         
@@ -229,6 +235,8 @@ private:
     
     //Style of the different things to draw in the canvas.
     struct AreaEdCanvasStyle : CanvasStyle {
+
+    public:
     
         //Texture alpha, [0 - 1].
         float textureAlpha = 1.0f;
@@ -241,6 +249,9 @@ private:
         
         //Mob alpha, [0 - 1].
         float mobAlpha = 1.0f;
+        
+        //Decal alpha, [0 - 1].
+        float decalAlpha = 1.0f;
         
         //Tree shadow alpha, [0 - 1].
         float treeShadowAlpha = 1.0f;
@@ -318,7 +329,7 @@ private:
         EPT_BAD_SECTOR,
         
         //No leader mob found.
-        EPT_MISSING_LEADER,
+        EPT_NO_LEADER,
         
         //A texture is not found in the game content.
         EPT_UNKNOWN_TEXTURE,
@@ -341,9 +352,6 @@ private:
         //Pikmin amount goes over the limit.
         EPT_PIKMIN_OVER_LIMIT,
         
-        //Bridge mob missing a bridge sector.
-        EPT_SECTORLESS_BRIDGE,
-        
         //A path stop is all by itself.
         EPT_LONE_PATH_STOP,
         
@@ -358,6 +366,9 @@ private:
         
         //Bridge blocks the path from pile to it.
         EPT_PILE_BRIDGE_PATH,
+        
+        //Unknown decal image.
+        EPT_UNKNOWN_DECAL,
         
         //Unknown tree shadow image.
         EPT_UNKNOWN_SHADOW,
@@ -394,6 +405,9 @@ private:
         
         //No mission score criteria, but there should be some.
         EPT_NO_MISSION_SCORE_CRI,
+        
+        //No information for a certain area information field.
+        EPT_NO_AREA_INFO,
         
     };
     
@@ -471,6 +485,9 @@ private:
         //Drawing paths.
         EDITOR_SUB_STATE_PATH_DRAWING,
         
+        //Creating a new decal.
+        EDITOR_SUB_STATE_NEW_DECAL,
+        
         //Creating a new tree shadow.
         EDITOR_SUB_STATE_NEW_SHADOW,
         
@@ -515,6 +532,20 @@ private:
         
         //Edge info.
         LAYOUT_MODE_EDGES,
+        
+    };
+    
+    //Details editing panel modes.
+    enum DETAILS_MODE {
+    
+        //Data.
+        DETAILS_MODE_DATA,
+        
+        //Decals.
+        DETAILS_MODE_DECALS,
+        
+        //Tree shadows.
+        DETAILS_MODE_SHADOWS,
         
     };
     
@@ -611,8 +642,11 @@ private:
     //Mob type of the last mob placed.
     MobType* lastMobType = nullptr;
     
-    //Are we editing sectors or edges?
+    //Are we editing sectors, or edges?
     LAYOUT_MODE layoutMode = LAYOUT_MODE_SECTORS;
+    
+    //Are we editing data, decals, or tree shadows?
+    DETAILS_MODE detailsMode = DETAILS_MODE_DATA;
     
     //Picker info for the picker in the "load" dialog.
     Picker loadDialogPicker;
@@ -649,7 +683,7 @@ private:
     Point octeeDragStart;
     
     //Texture's original angle, when using on-canvas texture effect editing.
-    float octeeOrigAngle = 0.0f;
+    Angle octeeOrigAngle = 0.0f;
     
     //Texture's original offset, when using on-canvas texture effect editing.
     Point octeeOrigOffset;
@@ -730,6 +764,9 @@ private:
     //Pointer to the problematic sector, if any.
     Sector* problemSectorPtr = nullptr;
     
+    //Pointer to the problematic decal, if any.
+    Decal* problemDecalPtr = nullptr;
+    
     //Pointer to the problematic tree shadow, if any.
     TreeShadow* problemShadowPtr = nullptr;
     
@@ -787,6 +824,9 @@ private:
     //Selection manager for the path links.
     SelectionManager pathLinkSelection;
     
+    //Selection manager for the decals.
+    SelectionManager decalSelection;
+    
     //Selection manager for the tree shadows.
     SelectionManager shadowSelection;
     
@@ -805,14 +845,20 @@ private:
     //Selection controller for the paths state.
     SelectionController pathsSelCtrl;
     
-    //Selection controller for the details state.
-    SelectionController detailsSelCtrl;
+    //Selection controller for the details > decals state.
+    SelectionController decalsSelCtrl;
+    
+    //Selection controller for the details > shadows state.
+    SelectionController shadowsSelCtrl;
     
     //Selection controller for the gameplay state.
     SelectionController gameplaySelCtrl;
     
     //Selection controller for the review state.
     SelectionController reviewSelCtrl;
+    
+    //Keep the aspect ratio of the currently selected decal?
+    bool selectedDecalKeepAspectRatio = false;
     
     //Keep the aspect ratio of the currently selected shadow?
     bool selectedShadowKeepAspectRatio = false;
@@ -878,6 +924,8 @@ private:
     MISSION_PRESET missionPresetDialogPreset = MISSION_PRESET_CUSTOM;
     
     struct {
+
+    public:
     
         //Selected pack.
         string pack;
@@ -939,6 +987,7 @@ private:
     void deleteCurrentArea();
     void deleteEdge(Edge* ePtr);
     bool deleteSelectedEdges();
+    void deleteSelectedDecals();
     void deleteSelectedMobs();
     void deleteSelectedPathLinks();
     void deleteSelectedPathStops();
@@ -958,14 +1007,15 @@ private:
     void findProblemsInvalidIdxParamMissionScoreCri();
     void findProblemsLoneEdge();
     void findProblemsLonePathStop();
-    void findProblemsMissingLeader();
-    void findProblemsMissingTexture();
     void findProblemsMissionMultiplePauseEnds();
     void findProblemsMissionNoEnd();
     void findProblemsMobInsideWalls();
     void findProblemsMobLinksToSelf();
     void findProblemsMobStoredInLoop();
+    void findProblemsNoAreaInfo();
+    void findProblemsNoLeader();
     void findProblemsNoMissionScoreCri();
+    void findProblemsNoTexture();
     void findProblemsNoTimeLimitMissionEndCond();
     void findProblemsNoTimeLimitMissionHudItem();
     void findProblemsNoTimeLimitMissionScoreCri();
@@ -977,6 +1027,7 @@ private:
     void findProblemsPathStopsIntersecting();
     void findProblemsPikminOverLimit();
     void findProblemsTypelessMob();
+    void findProblemsUnknownDecal();
     void findProblemsUnknownTexture();
     void findProblemsUnknownTreeShadow();
     void findProblemsZeroPointMissionScoreCri();
@@ -997,8 +1048,8 @@ private:
         Vertex** clickedVertex, Edge** clickedEdge, Sector** clickedSector
     ) const;
     Edge* getClosestEdgeToAngle(
-        Vertex* vPtr, float angle, bool clockwise,
-        float* outClosestEdgeAngle
+        Vertex* vPtr, Angle angle, bool clockwise,
+        Angle* outClosestEdgeAngle
     ) const;
     bool getCommonSector(
         vector<Vertex*>& vertexes, vector<Edge*>& edges, Sector** result
@@ -1122,6 +1173,7 @@ private:
     void drawLineDist(
         const Point& focus, const Point& other, const string& prefix = ""
     );
+    void drawDecals(const AreaEdCanvasStyle& style);
     void drawMobs(const AreaEdCanvasStyle& style);
     void drawPaths(const AreaEdCanvasStyle& style);
     void drawRegions(const AreaEdCanvasStyle& style);
@@ -1144,6 +1196,7 @@ private:
     void copyPropertiesCmd(float inputValue);
     void deleteAreaCmd(float inputValue);
     void deleteCmd(float inputValue);
+    void deleteDecalCmd(float inputValue);
     void deleteEdgeCmd(float inputValue);
     void deleteMobCmd(float inputValue);
     void deletePathCmd(float inputValue);
@@ -1155,6 +1208,7 @@ private:
     void gridIntervalIncreaseCmd(float inputValue);
     void layoutDrawingCmd(float inputValue);
     void loadCmd(float inputValue);
+    void addNewDecalCmd(float inputValue);
     void addNewMobCmd(float inputValue);
     void addNewPathCmd(float inputValue);
     void addNewRegionCmd(float inputValue);
@@ -1197,6 +1251,7 @@ private:
     void processGuiPanelDetails();
     void processGuiPanelDetailsAmbiance();
     void processGuiPanelDetailsBackground();
+    void processGuiPanelDetailsDecals();
     void processGuiPanelDetailsShadows();
     void processGuiPanelEdge();
     void processGuiPanelEdgeShadow(Edge* ePtr);

@@ -1153,6 +1153,46 @@ void ParticleEditor::processGuiPanelGeneratorAppearance() {
         loadedGen.baseParticle.blendType =
             (PARTICLE_BLEND_TYPE) blendInt;
             
+        bool lightNode =
+            saveableTreeNode("light", "Lighting");
+        if(lightNode) {
+            if(
+                ImGui::Checkbox(
+                    "Emits light", &loadedGen.baseParticle.emitsLight
+                )
+            ) {
+                changesMgr.markAsChanged();
+            }
+            setTooltip(
+                "Have particles light up the terrain and objects around them."
+            );
+            
+            if(loadedGen.baseParticle.emitsLight) {
+                //Light color keyframe editor.
+                if(
+                    keyframeEditor(
+                        "Light color", loadedGen.baseParticle.lightColor,
+                        selectedLightColorKeyframe
+                    )
+                ) {
+                    changesMgr.markAsChanged();
+                }
+                
+                //Light radius keyframe editor.
+                if(
+                    keyframeEditor(
+                        "Light radius", loadedGen.baseParticle.lightRadius,
+                        selectedLightRadiusKeyframe
+                    )
+                ) {
+                    changesMgr.markAsChanged();
+                }
+            }
+            ImGui::TreePop();
+        }
+        
+        ImGui::Spacer();
+        
         ImGui::TreePop();
         
     }

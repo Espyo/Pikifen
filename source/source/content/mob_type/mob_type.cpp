@@ -194,7 +194,7 @@ void MobType::loadCatScriptDataPos(DataNode* file) {
             }
         }
         if(dyingStateIdx == INVALID) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown state \"" + dyingStateName + "\" "
                 "to set as the death state!",
@@ -215,7 +215,7 @@ void MobType::loadCatScriptDataPos(DataNode* file) {
             }
         }
         if(reviveStateIdx == INVALID) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown state \"" + reviveStateName + "\" "
                 "to set as the revive state!",
@@ -285,6 +285,12 @@ void MobType::loadFromDataNode(
     DataNode* inactiveLogicNode = nullptr;
     DataNode* peekNode = nullptr;
     
+    //DEPRECATED in 1.3.0 by "light_radius".
+    deprecatedReaderSetter(
+        tRS, "blackout_radius", "use \"light_radius\" and \"light_color\"",
+        lightRadius
+    );
+    
     tRS.set("acceleration", acceleration);
     tRS.set("appears_in_area_editor", appearsInAreaEditor);
     tRS.set(
@@ -296,7 +302,6 @@ void MobType::loadFromDataNode(
         areaEditorRecommendLinksTo
     );
     tRS.set("area_editor_tips", areaEditorTips, &areaEditorTipsNode);
-    tRS.set("blackout_radius", blackoutRadius);
     tRS.set("can_block_paths", canBlockPaths);
     tRS.set("can_free_move", canFreeMove);
     tRS.set(
@@ -320,6 +325,8 @@ void MobType::loadFromDataNode(
     tRS.set("inactive_logic", inactiveLogicStr, &inactiveLogicNode);
     tRS.set("itch_damage", itchDamage);
     tRS.set("itch_time", itchTime);
+    tRS.set("light_radius", lightRadius);
+    tRS.set("light_color", lightColor);
     tRS.set("main_color", mainColor);
     tRS.set("max_carriers", maxCarriers);
     tRS.set("max_health", maxHealth);
@@ -351,7 +358,7 @@ void MobType::loadFromDataNode(
         vector<string> points =
             semicolonListToVector(customCarrySpotsStr);
         if(points.size() != maxCarriers) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "The number of custom carry spots (" + i2s(points.size()) +
                 ") does not match the number of max carriers (" +
@@ -395,7 +402,7 @@ void MobType::loadFromDataNode(
         auto statusIt = game.content.statusTypes.list.find(statusName);
         
         if(hazardIt == game.content.hazards.list.end()) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown hazard \"" + vulnNode->name + "\"!",
                 vulnNode
@@ -405,7 +412,7 @@ void MobType::loadFromDataNode(
             !statusName.empty() &&
             statusIt == game.content.statusTypes.list.end()
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown status type \"" + statusName + "\"!",
                 vulnNode
@@ -427,7 +434,7 @@ void MobType::loadFromDataNode(
     auto sdIt = game.content.spikeDamageTypes.list.find(spikeDamageStr);
     if(spikeDamageNode) {
         if(sdIt == game.content.spikeDamageTypes.list.end()) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown spike damage type \"" + spikeDamageStr + "\"!",
                 spikeDamageNode
@@ -460,7 +467,7 @@ void MobType::loadFromDataNode(
             inactiveLogic =
                 INACTIVE_LOGIC_FLAG_TICKS | INACTIVE_LOGIC_FLAG_INTERACTIONS;
         } else {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Invalid inactive logic \"" + inactiveLogicStr + "\"!",
                 inactiveLogicNode
@@ -488,7 +495,7 @@ void MobType::loadFromDataNode(
         auto statusOverrideIt = game.content.statusTypes.list.find(statusName);
         
         if(sdvIt == game.content.spikeDamageTypes.list.end()) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown spike damage type \"" + vulNode->name + "\"!",
                 vulNode
@@ -498,7 +505,7 @@ void MobType::loadFromDataNode(
             !statusName.empty() &&
             statusOverrideIt == game.content.statusTypes.list.end()
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown status type \"" + statusName + "\"!",
                 vulNode
@@ -534,7 +541,7 @@ void MobType::loadFromDataNode(
             game.content.statusTypes.list.find(statusOverrideName);
             
         if(svIt == game.content.statusTypes.list.end()) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown status type \"" + vulNode->name + "\"!",
                 vulNode
@@ -544,7 +551,7 @@ void MobType::loadFromDataNode(
             !statusOverrideName.empty() &&
             statusOverrideIt == game.content.statusTypes.list.end()
         ) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Unknown status type \"" + statusOverrideName + "\"!",
                 vulNode
@@ -571,7 +578,7 @@ void MobType::loadFromDataNode(
         vector<string> rStrings = split(reachNode->value);
         
         if(rStrings.size() != 2 && rStrings.size() != 4) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "Reach \"" + newReach.name +
                 "\" isn't made up of 2 or 4 words!",
@@ -713,7 +720,7 @@ void MobType::loadFromDataNode(
         pRS.set("tooltip", newProp.tooltip);
         
         if(newProp.var.empty()) {
-            game.log.report(
+            game.log.write(
                 LOG_LEVEL_ERROR,
                 "You need to specify the area editor property's name!",
                 propNode
@@ -736,7 +743,7 @@ void MobType::loadFromDataNode(
             newProp.type == AEMP_TYPE_NR_LIST
         ) {
             if(listStr.empty() && listInternalStr.empty()) {
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "For this area editor property type, you need to specify "
                     "a list of values!", propNode
@@ -759,7 +766,7 @@ void MobType::loadFromDataNode(
                 newProp.displayValueList.size() !=
                 newProp.internalValueList.size()
             ) {
-                game.log.report(
+                game.log.write(
                     LOG_LEVEL_ERROR,
                     "The list of display values and the list of internal "
                     "values are different sizes!", propNode
@@ -911,7 +918,6 @@ void createSpecialMobTypes() {
         
     MobType* bridgeComponentType = customCategory->createType();
     bridgeComponentType->name = "Bridge component";
-    bridgeComponentType->blackoutRadius = 0;
     bridgeComponentType->peekUnderneathAlpha = 0.4f;
     bridgeComponentType->appearsInAreaEditor = false;
     bridgeComponentType->castsShadow = false;

@@ -24,7 +24,7 @@
  * @param angle Starting angle.
  */
 Decoration::Decoration(
-    const Point& center, DecorationType* type, float angle
+    const Point& center, DecorationType* type, Angle angle
 ) :
     Mob(center, type, angle),
     decType(type) {
@@ -77,7 +77,6 @@ void Decoration::drawMob() {
         &eff,
         SPRITE_BMP_EFFECT_FLAG_STANDARD |
         SPRITE_BMP_EFFECT_FLAG_STATUS |
-        SPRITE_BMP_EFFECT_FLAG_SECTOR_BRIGHTNESS |
         SPRITE_BMP_EFFECT_FLAG_HEIGHT |
         SPRITE_BMP_EFFECT_FLAG_DELIVERY |
         SPRITE_BMP_EFFECT_FLAG_PEEK_UNDERNEATH |

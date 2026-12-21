@@ -67,12 +67,11 @@ const size_t MAX_CONSECUTIVE_SCRIPT_ACTIONS = 1000;
  *
  * @param newState State to change to.
  * @param unloadCurrent If true, the current state is unloaded from memory.
- * @param loadNew If true, the new state is loaded to memory.
  * If you try to change to that state when it is not loaded,
  * things will go wrong.
  */
 void Game::changeState(
-    GameState* newState, bool unloadCurrent, bool loadNew
+    GameState* newState, bool unloadCurrent
 ) {
     if(curState && unloadCurrent) {
         curState->unload();
@@ -80,11 +79,6 @@ void Game::changeState(
     }
     
     curState = newState;
-    
-    if(loadNew) {
-        curState->load();
-        curState->loaded = true;
-    }
     
     //Because during the loading screens there is no activity, on the
     //next frame, the game will assume the time between that and the last
@@ -187,11 +181,11 @@ void Game::globalDrawing() {
 
 
 /**
- * @brief Handles an Allegro event.
+ * @brief Handles an Allegro event related to user input.
  *
  * @param ev Event to handle.
  */
-void Game::globalHandleAllegroEvent(const ALLEGRO_EVENT& ev) {
+void Game::globalHandleAllegroInputEvent(const ALLEGRO_EVENT& ev) {
     if(
         ev.type == ALLEGRO_EVENT_MOUSE_AXES ||
         ev.type == ALLEGRO_EVENT_MOUSE_WARPED ||
@@ -209,25 +203,6 @@ void Game::globalHandleAllegroEvent(const ALLEGRO_EVENT& ev) {
     } else if(ev.type == ALLEGRO_EVENT_MOUSE_ENTER_DISPLAY) {
         //Mouse cursor entered window.
         mouseCursor.onWindow = true;
-        
-    } else if(ev.type == ALLEGRO_EVENT_AUDIO_STREAM_FINISHED) {
-        //Audio stream finished.
-        audio.handleStreamFinished(
-            (ALLEGRO_AUDIO_STREAM*) (ev.any.source)
-        );
-        
-    } else if(ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
-        //Hitting the X on the game window.
-        isGameRunning = false;
-        
-    } else if(ev.type == ALLEGRO_EVENT_DISPLAY_SWITCH_OUT) {
-        //Switching to another window.
-        controls.releaseAll();
-        
-    } else if(ev.type == ALLEGRO_EVENT_DISPLAY_SWITCH_IN) {
-        //On Windows, when you tab out then back in, sometimes you'd see
-        //weird artifacts. This workaround fixes it.
-        al_resize_display(display, winW, winH);
         
     }
     
@@ -254,10 +229,82 @@ void Game::globalHandleAllegroEvent(const ALLEGRO_EVENT& ev) {
     }
     
     //Hardware mediator.
-    hardware.handleAllegroEvent(ev);
+    hardware.handleAllegroInputEvent(ev);
+    
+    //Maker console.
+    if(console.handleAllegroInputEvent(ev)) {
+        skipEventForControlMediator = true;
+    }
     
     //Dear ImGui.
     ImGui_ImplAllegro5_ProcessEvent((ALLEGRO_EVENT*) &ev);
+}
+
+
+/**
+ * @brief Handles an Allegro event not related to user input.
+ *
+ * @param ev Event to handle.
+ */
+void Game::globalHandleAllegroOtherEvent(const ALLEGRO_EVENT& ev) {
+    if(ev.type == ALLEGRO_EVENT_AUDIO_STREAM_FINISHED) {
+        //Audio stream finished.
+        audio.handleStreamFinished(
+            (ALLEGRO_AUDIO_STREAM*) (ev.any.source)
+        );
+        
+    } else if(ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
+        //Hitting the X on the game window.
+        isGameRunning = false;
+        
+    } else if(ev.type == ALLEGRO_EVENT_DISPLAY_SWITCH_OUT) {
+        //Switching to another window.
+        controls.releaseEverything();
+        
+    } else if(ev.type == ALLEGRO_EVENT_DISPLAY_SWITCH_IN) {
+        //On Windows, when you tab out then back in, sometimes you'd see
+        //weird artifacts. This workaround fixes it.
+        al_resize_display(display, winW, winH);
+        
+    }
+    
+    //Dear ImGui.
+    ImGui_ImplAllegro5_ProcessEvent((ALLEGRO_EVENT*) &ev);
+}
+
+
+/**
+ * @brief Handles loading the current state.
+ *
+ * @return Whether gameplay logic can run this frame.
+ */
+bool Game::handleStateLoading() {
+    //We need to load the current state. Start the loading thread.
+    if(!curState->loading && !curState->loaded) {
+        curState->loading = true;
+        loadingThread = al_create_thread(loadStateThreaded, curState);
+        al_start_thread(loadingThread);
+    }
+
+    //We have finished loading. Destroy the loading thread.
+    if(curState->loaded && curState->loading) {
+        curState->loading = false;
+        al_join_thread(loadingThread, NULL);
+        al_convert_memory_bitmaps();
+        al_destroy_thread(loadingThread);
+    }
+
+    //Currently loading. Draw a loading screen.
+    if(curState->loading) {
+        if(game.curArea == nullptr) {
+            drawLoadingScreen("", "", "", 1.0);
+        } else {
+            drawLoadingScreen(game.curArea->name, game.curArea->subtitle, game.curArea->maker, 1.0);
+        }
+        al_flip_display();
+        return false;
+    }
+    return true;
 }
 
 
@@ -330,18 +377,19 @@ void Game::globalLogicPost() {
  */
 void Game::globalLogicPre() {
     //Debug printing.
-    if(debug.showPlayerActions && !controls.actionQueue.empty()) {
+    vector<Inpution::Action> actions = controls.getActionQueue();
+    if(debug.showPlayerActions && !actions.empty()) {
         string str = "Actions: ";
-        forIdx(a, controls.actionQueue) {
+        forIdx(a, actions) {
             string actionName =
                 controls.getActionTypeById(
-                    (PLAYER_ACTION_TYPE) controls.actionQueue[a].actionTypeId
+                    (PLAYER_ACTION_TYPE) actions[a].actionTypeId
                 ).name;
             str += resizeString(actionName, 15);
             str += " ";
-            str += resizeString(f2s(controls.actionQueue[a].value), 3);
-            str += " F" + i2s(controls.actionQueue[a].flags);
-            if(a < controls.actionQueue.size() - 1) {
+            str += resizeString(f2s(actions[a].value), 3);
+            str += " F" + i2s(actions[a].flags);
+            if(a < actions.size() - 1) {
                 str += " | ";
             }
         }
@@ -349,11 +397,11 @@ void Game::globalLogicPre() {
     }
     
     //Player action handling.
-    for(size_t a = 0; a < controls.actionQueue.size();) {
-        if(makerTools.handleGeneralPlayerAction(controls.actionQueue[a])) {
-            eraseInVector(controls.actionQueue, a);
-        } else if(globalHandleSystemPlayerAction(controls.actionQueue[a])) {
-            eraseInVector(controls.actionQueue, a);
+    for(size_t a = 0; a < actions.size();) {
+        if(makerTools.handleGeneralPlayerAction(actions[a])) {
+            eraseInVector(actions, a);
+        } else if(globalHandleSystemPlayerAction(actions[a])) {
+            eraseInVector(actions, a);
         } else {
             a++;
         }
@@ -389,73 +437,83 @@ void Game::globalLogicPre() {
  * ticks frames of gameplay, etc.
  */
 void Game::mainLoop() {
-    //Used to calculate the time difference between the current and last frames.
-    double prevFrameStartTime = 0.0;
     ALLEGRO_EVENT ev;
     
-    //Main loop.
+    prevFrameStartTime = 0.0;
     al_start_timer(mainTimer);
+    
     while(isGameRunning) {
-        /*  ************************************************
-          *** | _ |                                  | _ | ***
-        *****  \_/           EVENT HANDLING           \_/  *****
-          *** +---+                                  +---+ ***
-            ************************************************/
-        
         al_wait_for_event(eventQueue, &ev);
         
-        globalHandleAllegroEvent(ev);
-        curState->handleAllegroEvent(ev);
-        controls.handleAllegroEvent(ev);
-        
-        switch(ev.type) {
-        case ALLEGRO_EVENT_TIMER: {
-            if(al_is_event_queue_empty(eventQueue)) {
-                double curFrameStartTime = al_get_time();
-                if(resetDeltaT) {
-                    //Failsafe.
-                    prevFrameStartTime =
-                        curFrameStartTime -
-                        1.0f / options.advanced.targetFps;
-                    resetDeltaT = false;
-                }
-                
-                float realDeltaT =
-                    curFrameStartTime - prevFrameStartTime;
-                statistics.runtime += realDeltaT;
-                
-                //Anti speed-burst cap.
-                deltaT = std::min(realDeltaT, 0.2f);
-                
-                timePassed += deltaT;
-                GameState* prevState = curState;
-                
-                controls.newFrame(deltaT);
-                globalLogicPre();
-                curState->doLogic();
-                globalLogicPost();
-                
-                if(curState == prevState) {
-                    //Only draw if we didn't change states in the meantime.
-                    curState->doDrawing();
-                    globalDrawing();
-                    al_flip_display();
-                } else {
-                    ImGui::EndFrame();
-                }
-                
-                double curFrameEndTime = al_get_time();
-                curFrameProcessTime =
-                    curFrameEndTime - curFrameStartTime;
-                    
-                prevFrameStartTime = curFrameStartTime;
-                
+        if(isAllegroEventUserInput(ev)) {
+            globalHandleAllegroInputEvent(ev);
+            if(curState->loaded)
+                curState->handleAllegroInputEvent(ev);
+            if(!skipEventForControlMediator) {
+                controls.handleAllegroInputEvent(ev);
             }
-            break;
+            skipEventForControlMediator = false;
+            
+        } else {
+            globalHandleAllegroOtherEvent(ev);
+            if (curState->loaded)
+                curState->handleAllegroOtherEvent(ev);
             
         }
+        
+        if(ev.type == ALLEGRO_EVENT_TIMER) {
+            processFrame();
         }
     }
+}
+
+
+/**
+ * @brief Processes one frame of gameplay.
+ */
+void Game::processFrame() {
+    if(!al_is_event_queue_empty(eventQueue)) return;
+    
+    double curFrameStartTime = al_get_time();
+    if(resetDeltaT) {
+        //Failsafe.
+        prevFrameStartTime =
+            curFrameStartTime -
+            1.0f / options.advanced.targetFps;
+        resetDeltaT = false;
+    }
+    
+    float realDeltaT =
+        curFrameStartTime - prevFrameStartTime;
+    statistics.runtime += realDeltaT;
+    
+    //Anti speed-burst cap.
+    deltaT = std::min(realDeltaT, 0.2f);
+    
+    timePassed += deltaT;
+    GameState* prevState = curState;
+    
+    if(handleStateLoading()) {
+        controls.newFrame(deltaT);
+        globalLogicPre();
+        curState->doLogic();
+        globalLogicPost();
+                    
+        if(curState == prevState && curState->loaded) {
+            //Only draw if we didn't change states in the meantime.
+            curState->doDrawing();
+            globalDrawing();
+            al_flip_display();
+        } else {
+            ImGui::EndFrame();
+        }
+    }
+    
+    double curFrameEndTime = al_get_time();
+    curFrameProcessTime =
+        curFrameEndTime - curFrameStartTime;
+        
+    prevFrameStartTime = curFrameStartTime;
 }
 
 
@@ -471,8 +529,8 @@ void Game::processSystemInfo() {
     
     //Make sure that speed changes don't affect the FPS calculation.
     double realDeltaT = deltaT;
-    if(makerTools.changeSpeed) {
-        realDeltaT /= makerTools.changeSpeedMultiplier;
+    if(makerTools.changingSpeed) {
+        realDeltaT /= makerTools.changedSpeedMultiplier;
     }
     
     framerateHistory.push_back(curFrameProcessTime);
@@ -746,10 +804,6 @@ int Game::start() {
     loadMiscGraphics();
     loadMiscSounds();
     
-    //Draw the basic loading screen.
-    drawLoadingScreen("", "", "", 1.0);
-    al_flip_display();
-    
     //Init Dear ImGui.
     initDearImGui();
     
@@ -814,6 +868,32 @@ int Game::start() {
     }
     
     return 0;
+}
+
+
+/**
+ * @brief Loads a state using multithreading
+ *
+ * @param thread Thread object to run on.
+ * @param arg the state to load.
+ */
+void* Game::loadStateThreaded(ALLEGRO_THREAD *thread, void *arg) {
+    //Since we're on a new thread, we need to reset the bitmap flags
+    int newBitmapFlags = ALLEGRO_NO_PREMULTIPLIED_ALPHA;
+    if(game.options.advanced.smoothScaling) {
+        enableFlag(newBitmapFlags, ALLEGRO_MAG_LINEAR);
+        enableFlag(newBitmapFlags, ALLEGRO_MIN_LINEAR);
+    }
+    if(game.options.advanced.mipmapsEnabled) {
+        enableFlag(newBitmapFlags, ALLEGRO_MIPMAP);
+    }
+    al_add_new_bitmap_flag(newBitmapFlags);
+    
+    GameState* curState = (GameState*)arg;
+    curState->load(); //Loads the state 
+    curState->loaded = true;
+
+    return NULL;
 }
 
 

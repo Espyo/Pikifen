@@ -35,6 +35,8 @@ public:
     //Is it currently loaded?
     bool loaded = false;
     
+    //Is it currently loading?
+    bool loading = false;
     
     //--- Public function declarations ---
     
@@ -42,7 +44,8 @@ public:
     virtual ~GameState() = default;
     virtual void load() = 0;
     virtual void unload() = 0;
-    virtual void handleAllegroEvent(ALLEGRO_EVENT& ev) = 0;
+    virtual void handleAllegroInputEvent(ALLEGRO_EVENT& ev) = 0;
+    virtual void handleAllegroOtherEvent(ALLEGRO_EVENT& ev) = 0;
     virtual void doLogic() = 0;
     virtual void doDrawing() = 0;
     virtual string getName() const = 0;

@@ -74,7 +74,9 @@ extern const unsigned char DEF_DIFFICULTY;
  * a wall on the landing site part of TIS.
  * It's also used when checking sectors in a certain spot.
  */
-struct Blockmap {
+class Blockmap {
+
+public:
 
     //--- Public members ---
     
@@ -113,7 +115,9 @@ struct Blockmap {
  * but it doesn't have the data of a LIVING mob. This only holds its
  * position and type data, plus some other tiny things.
  */
-struct MobGen {
+class MobGen {
+
+public:
 
     //--- Public members ---
     
@@ -124,7 +128,7 @@ struct MobGen {
     Point center;
     
     //Angle.
-    float angle = 0.0f;
+    Angle angle = 0.0f;
     
     //String representation of the script vars.
     string varsStr;
@@ -143,7 +147,7 @@ struct MobGen {
     
     explicit MobGen(
         const Point& center = Point(),
-        MobType* type = nullptr, float angle = 0, const string& vars = ""
+        MobType* type = nullptr, Angle angle = 0, const string& vars = ""
     );
     void clone(MobGen* destination, bool includePosition = true) const;
     
@@ -151,10 +155,49 @@ struct MobGen {
 
 
 /**
- * @brief Info about the shadows cast onto the area by a tree
- * (or whatever the game maker desires).
+ * @brief Represents a texture imprinted onto the floor.
  */
-struct TreeShadow {
+class Decal {
+
+public:
+
+    //--- Public members ---
+    
+    //Internal name of the decal texture.
+    string bmpName;
+    
+    //Decal texture.
+    ALLEGRO_BITMAP* bitmap = nullptr;
+    
+    //Positional data.
+    Pose2d pose;
+    
+    //Tint color.
+    ALLEGRO_COLOR tint = COLOR_WHITE;
+    
+    //Bounding box. Cache for performance.
+    RectCorners bbox;
+    
+    //Floor sector. Cache for performance.
+    Sector* floorSector = nullptr;
+    
+    
+    //--- Public function declarations ---
+    
+    ~Decal();
+    void draw(float alphaMultiplier = 1.0f) const;
+    void compile();
+    
+};
+
+
+/**
+ * @brief Info about the shadows cast onto the area by a tree
+ * (or whatever the area maker desires).
+ */
+class TreeShadow {
+
+public:
 
     //--- Public members ---
     
@@ -178,7 +221,7 @@ struct TreeShadow {
     
     explicit TreeShadow(
         const Point& center = Point(), const Point& size = Point(100.0f),
-        float angle = 0, const ALLEGRO_COLOR& tint = COLOR_WHITE,
+        Angle angle = 0, const ALLEGRO_COLOR& tint = COLOR_WHITE,
         const string& bmpName = "", const Point& sway = Point(1.0f)
     );
     ~TreeShadow();
@@ -189,7 +232,9 @@ struct TreeShadow {
 /**
  * @brief A rectangular region within the area. Used for all sorts of purposes.
  */
-struct AreaRegion {
+class AreaRegion {
+
+public:
 
     //--- Public members ---
     
@@ -205,7 +250,9 @@ struct AreaRegion {
 /**
  * @brief A reminder that the area maker jotted down in the area.
  */
-struct AreaMakerReminder {
+class AreaMakerReminder {
+
+public:
 
     //--- Public members ---
     
@@ -224,7 +271,9 @@ struct AreaMakerReminder {
  * This structure is so that the sectors know how to communicate with
  * the edges, the edges with the vertexes, etc.
  */
-struct Area : public Content {
+class Area : public Content {
+
+public:
 
     //--- Public members ---
     
@@ -252,6 +301,9 @@ struct Area : public Content {
     //List of path links for use in the area editor.
     vector<EditorPathLink> editorPathLinks;
     
+    //List of decals.
+    vector<Decal*> decals;
+    
     //List of tree shadows.
     vector<TreeShadow*> treeShadows;
     
@@ -263,7 +315,7 @@ struct Area : public Content {
     
     //Internal name of the background bitmap.
     string bgBmpName;
-
+    
     //Background texture transformation.
     Transform2d bgBmpTrans;
     
@@ -344,6 +396,7 @@ struct Area : public Content {
     void connectEdgeToVertex(Edge* ePtr, Vertex* vPtr, size_t endpoint);
     void connectSectorEdges(Sector* sPtr);
     void connectVertexEdges(Vertex* vPtr);
+    size_t findDecalIdx(const Decal* dPtr) const;
     size_t findEdgeIdx(const Edge* ePtr) const;
     size_t findMobGenIdx(const MobGen* mPtr) const;
     size_t findEditorPathLinkIdx(const EditorPathLink* elPtr) const;
@@ -392,8 +445,8 @@ struct Area : public Content {
     void setupEditorPathLinks();
     
     
-    protected:
-    
+protected:
+
     //--- Protected function declarations ---
     
     void loadOldMissionSystem(DataNode* node);

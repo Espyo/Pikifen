@@ -105,7 +105,8 @@ public:
     
     void load() override;
     void unload() override;
-    void handleAllegroEvent(ALLEGRO_EVENT& ev) override;
+    void handleAllegroInputEvent(ALLEGRO_EVENT& ev) override;
+    void handleAllegroOtherEvent(ALLEGRO_EVENT& ev) override;
     void doLogic() override;
     void doDrawing() override;
     string getName() const override;
@@ -119,6 +120,8 @@ private:
      * @brief Represents a Pikmin in the game's wordmark.
      */
     struct WordmarkPikmin {
+
+    public:
     
         //--- Public members ---
         
@@ -126,7 +129,7 @@ private:
         Point center;
         
         //Current angle.
-        float angle = 0.0f;
+        Angle angle = 0.0f;
         
         //Forward movement speed.
         float speed = 0.0f;

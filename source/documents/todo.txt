@@ -2,7 +2,7 @@
 
 
 Current tasks (tasks being worked on, but not yet committed)
-    
+
 
 Next tasks (roughly sorted most important first)
     --- Problems to fix ---
@@ -10,92 +10,85 @@ Next tasks (roughly sorted most important first)
     --- 1.2.0 ---
     
     --- 1.3.0 ---
-    Create an area that's good for people to pick up and play
-        It should be easy to play in, and showcase a lot of action right off the bat
-            You start with 30 or so Pikmin, and there are many nearby harmless and easy enemies
-            Respawning Pellet Posies
-            Onions immediately generate a new seed when you run out of Pikmin
-            No time limit
-            Easy elemental obstacles
-        It should be small and compact, so the player can, with little effort, see many Pikmin carrying many things around
-            Piles help a lot with this
-            Make good use of verticality so it's easy to drop down ledges to reach places, but Pikmin have to climb up the pathways to carry things
-        It should be a bit of a vertical slice of the engine
-            Maybe try to have at least one mob of each category
-        Concept
-            Experience: Easy, approachable, and diverse, and getting to see the pretty Pikmin walking around
-            Gimmicks: Loads of situations where Pikmin are carrying things back and forth, maybe have at least one mob of each category
-            Objective: Grow 100 Pikmin, bonus points for recovered treasures, no time limit or time bonus
-            Pikmin types: Reds, since they're the basics, Purples and Whites so players can balance their object collection needs
-            Difficulty: Easy to reach 100 Pikmin, still easy to get platinum (all treasures)
-            Theme: Sandy, maybe some greenery here and there
-            Landmarks: Sand castle with the base on top, Puffy Blowhog arena
-            Obstacles: Fire geysers due to the dryness, ceramic bridges so there's a lot of carrying
-            Textures: Sands, rocks, maybe dry leaves
-        Misc
-            Start with normal Pikmin near you, but also have one or two sprouts
-            Have a 20-pellet behind a paper bag
-            Have a gate blocking something
-            Have geysers on the sand castle so players can easily make it back to the base
-            Ceramic bridges here and there
-            Buried White and Purple Pikmin, next to White and Purple Candypop Buds; only Reds can be grown
-            Healthy selection of eggs, all dropping nectar
-            Healthy selection of pellet posies
-            A spicy spiderwort somewhere?
-            Nuggets and chocolate bars
-            Have a cardboard box somewhere?
-            Have a bomb rock tucked in the corner?
-            Have a climbing stick somewhere?
-            Enemies: Crumbugs, Dwarf Reds, loads of Female Sheargrubs, Puffy Blowhog?, White Spectralids
-    Update Dear ImGui to 1.93.0
+    Tutorial improvements
+        Ditch Tutorial Meadow and create a series of one minute short and sweet tutorial stages, like the training stages in Dandori Academy
+            Expo mode should ask if the user wants to play the tutorial stages when they hit Play on the main menu, just like if an options file is not detected
+        Maybe create an area that's good for people to pick up and play
+            It should be easy to play in, and showcase a lot of action right off the bat
+                You start with 30 or so Pikmin, and there are many nearby harmless and easy enemies
+                Respawning Pellet Posies
+                Onions immediately generate a new seed when you run out of Pikmin
+                No time limit
+                Easy elemental obstacles
+            It should be small and compact, so the player can, with little effort, see many Pikmin carrying many things around
+                Piles help a lot with this
+                Make good use of verticality so it's easy to drop down ledges to reach places, but Pikmin have to climb up the pathways to carry things
+            It should be a bit of a vertical slice of the engine
+                Maybe try to have at least one mob of each category
+            Concept
+                Experience: Easy, approachable, and diverse, and getting to see the pretty Pikmin walking around
+                Gimmicks: Loads of situations where Pikmin are carrying things back and forth, maybe have at least one mob of each category
+                Objective: Grow 100 Pikmin, bonus points for recovered treasures, no time limit or time bonus
+                Pikmin types: Reds, since they're the basics, Purples and Whites so players can balance their object collection needs
+                Difficulty: Easy to reach 100 Pikmin, still easy to get platinum (all treasures)
+                Theme: Sandy, maybe some greenery here and there
+                Landmarks: Sand castle with the base on top, Puffy Blowhog arena
+                Obstacles: Fire geysers due to the dryness, ceramic bridges so there's a lot of carrying
+                Textures: Sands, rocks, maybe dry leaves
+            Misc
+                Start with normal Pikmin near you, but also have one or two sprouts
+                Have a 20-pellet behind a paper bag
+                Have a gate blocking something
+                Have geysers on the sand castle so players can easily make it back to the base
+                Ceramic bridges here and there
+                Buried White and Purple Pikmin, next to White and Purple Candypop Buds; only Reds can be grown
+                Healthy selection of eggs, all dropping nectar
+                Healthy selection of pellet posies
+                A spicy spiderwort somewhere?
+                Nuggets and chocolate bars
+                Have a cardboard box somewhere?
+                Have a bomb rock tucked in the corner?
+                Have a climbing stick somewhere?
+                Enemies: Crumbugs, Dwarf Reds, loads of Female Sheargrubs, Puffy Blowhog?, White Spectralids
+        Maybe the signs in stuff like Tutorial Meadow could have a preview that is just a summary of what it teaches, half a dozen of words, and if you interact it shows the whole thing
+    Winged Pikmin can fly over walls, and when they need to descend they can ignore collision
+        This is because getMovementEdgeIntersections is what's responsible for returning the edges that are being touched, which is important to figure out tallestSector, but ignores edges if they're underneath the mob. Without tallestSector, Winged Pikmin can go through walls so long as it's not at the mob's center. This may be fixed by having getMovementEdgeIntersections always return the intersections, use those to update tallestSector, and then have the rest of the logic that checks proper edge COLLISION and does stepping and whatnot be its own thing
+        Also, Winged Pikmin can sometimes get stuck because of this, like when trying to deliver to a ship that's a bit higher than the reception point. Adding a step-worth bit of leeway to maxVertDistDiff might solve it, or it might break things
+    Update Dear ImGui to 1.93.1
         > Made AddCallback() user data default to Null for convenience.
         > DragXXX, SliderXXX, InputScalar: with ImGuiItemFlags_LiveEditOnInputScalar now defaulting to being disabled: inputting a value with the keyboard doesn't write intermediate values to the backing variable.
         > Windows/Tables settings entries can now record the last used date in YYYYMMDD format, allowing tools to run to e.g. delete entries that haven't been used in X months. (#9460) / Added bool io.ConfigIniSettingsSaveLastUsedDate to disable saving that info
         AddPrimitiveNameHere() functions now render slightly differently, but it should be fine
+    Upgrade to AStyle 3.6.29
+        https://github.com/Espyo/Pikifen/compare/master...Helodity:Pikifen:astyle Helodity's branch added some extra rules too
     https://github.com/Espyo/Pikifen/compare/master...Helodity:Pikifen:pack-loading-restart
     Maker tool improvements
-        Add a proper maker console
-            Helpful so you can see error logs, script prints, etc.
-            The ability to write commands that trigger maker tools, with parameters too
-            If you're writing a command, there should be an exception for the console's key, since you probably want to toggle it, not type the \ character
-            As you're writing a command, a list of the five or so most relevant commands should show up, the one closest to the bottom (input) should be the one that's filled in when tab is pressed. This sorting should pick the most relevant first, and should be fuzzy (so "tlp" should find "TeLePort", "am" should suggest "frAMe_advance" before it suggests "Area_iMage"). For arguments, it should suggest the default if nothing's been typed yet, and hitting tab should auto-place the default
-            Page up and page down to scroll the output, up and down for input history, tab to auto-complete
-                If you're not at the bottom, new commands shouldn't scroll the view down, and deleting old commands shouldn't scroll the view up
-                Save the history in options.txt?
-            Add general commands
-                help
-                clear
-                alias
-            Printing something to the console should receive an argument that specifies whether that gets shown in the "console preview" and added to the console's output for later viewing (errors, script prints) or if it is just shown in the preview (mob inspector, area inspector)
-            Move somewhere the logic that is common between this system and the existing script action parsing/running system
-            Maybe the button-based maker tool activations could be made into commands sent to the console, and the player could add custom binds so they could customize calling the maker tools to be however they want
-            Warnings? For things like leaders needing certain animations, but since they don't exist, the idling animation will be used instead. Or for usages of deprecated stuff
-                Maybe a maker tool that makes it so the next time you reload an area, it checks for warnings and prints those to the console as errors
-        A tool to spawn any type of mob?
-        New Pikmin maker tool should probably spawn them in Pikmin order, not alphabetical
+        The button-based maker tool activations could be made into commands sent to the console, and the player could add custom binds so they could customize calling the maker tools to be however they want
         The free camera maker tool should definitely be its own item, including the ability to pause and unpause gameplay, control the zoom level, and toggle the HUD
-    GUI improvements
-        GUI items and GUI manager need to be split into a generic usage library, where the Pikifen variants inherit from them
-        Make it possible for GUI items to have children items, or to have a family of group items under a tag. This allows custom items to follow the same alpha, visibility, responsiveness, etc. attributes of the hardcoded ones they're related to
-            For HUD items like the Pikmin counter, make the text itself be the item, and have the bubble and the label be their own items (thanks Helodity)
-                https://github.com/Espyo/Pikifen/pull/111
-            Move the "x" and all the "/" to custom items
-        Every annex menu should look different. The area menu is self-contained, so it can probably look radically different, but the others can be accessed from the pause menu, so at most they should have some stickers
+    Loading stuff
+        Content manager should load and unload different parts of the content (manifests, data, graphics) through flags, not a level enum (basic, editor, full) with arbitrary cut-off points    
         Better loading screen
             Make the elements be controlled with a GUI definition
             Animate it
                 When loading stuff, the loading functions could receive a callback as an argument. Then, for every one piece of content they load, they call the callback. The callback would be a function that checks if it's time to draw a frame, and if not, quits out. If it is meant to draw a frame, it just draws it
                 See how Allegro's ex_loading_thread.c does it
-                https://github.com/Helodity/Pikifen/commit/e2a5e3b982142474ff55ca60cc36fab21605115d
+                https://github.com/Helodity/Pikifen/commit/e2a5e3b982142474ff55ca60cc36fab21605115d and https://github.com/Helodity/Pikifen/tree/multithreaded-loading
             Area names and subtitles could have custom colors like https://cdn.discordapp.com/attachments/212795100818833408/1095572527583080488/image.png (thanks Captain Salty)
+    GUI improvements
         https://github.com/Helodity/Pikifen/tree/button-revamp
-    Editor improvements
-        The grid options in editors should go in the menu, not the options dialog (thanks Neo)
-        Add a shortcut for toggling the transformation widget (thanks Neo)
-        Review panel checks for whether the area has tags, a thumbnail, etc.
+        A mode for DumbGui where items are activated when an input is held down (default, current) or when it's held down and then released (the focused item must be the same in both moments)
     Controls improvements
+        Inpution -- A way to ignore inputs if the application is not focused (mostly for joysticks)
+        Editor shortcuts have to be able to be processed while typing, but only if they involve Ctrl
+        Do I need to block certain states from receiving input events if others already received them? If so, here's a potential hierarchy
+            Hardware mediator - always
+            Console
+            Modal's text input
+            Dear ImGui editor text input
+            Maker tools
+            Current state's menu
+            Current state proper
         Consider having different control managers, one for the system things, one for gameplay, one for editor shortcuts
-        Controls should support multiple players, including a "none" player for things like maker tools, screenshot, etc.
         Controls menus
             Split into sub-menus by types of actions: leader control, cursor control, Pikmin management, menu basics, gameplay advanced, menu advanced
                 Something like the cursor control sub-menu could contain the "controlled with mouse" checkbox. If the checkbox is on, the binds are invisible or disabled. Maybe also do the same for the cursor speed picker?
@@ -112,42 +105,62 @@ Next tasks (roughly sorted most important first)
             Customizable controls overall, including double-clicking any of the mouse buttons
             Allow the GUI to be navigable via keyboard or joystick (this is a setting in Dear ImGui), and make it so the canvas can also be somewhat controlled, like the radar. Plus a button to switch which one is in focus
             If I can't figure this out, then before entering an editor it should detect if the last input was keyboard and mouse. If not, it should show a modal warning the player they'll want a keyboard and mouse to continue
+        Implement the SDL controller database file
         [NEEDS BRAINSTORMING] Look into the "Next maturity" controls -- does the way they work make sense? Why can't you switch without holding a Pikmin?
-        Every code that checks for which mouse button is being pressed should compare with ALLEGRO_MOUSE_BUTTON_* instead of a magic number
         An option to add specific/all/unbound actions to the inventory, like dismiss, next leader, etc.
         If the player has the same input bound to different actions, there should be a warning... Except a lot of them are okay to have, like movement + leader cursor movement, menu movement + radar panning, etc.
         Pressing left or right on a modal with a text input will just move the caret, but HOLDING will make the repeat events trigger
+            I think I'll have to remove the repeater logic from Inpution, and move it to the GUI
     Visual improvements
-        https://github.com/Helodity/Pikifen/tree/graphic-revamp
-        Use a screenshot for the title screen
+        GUI tweaks
+            The entire UI should bet more on blues, particularly cyan, I think
+                Text in GUI items should be white with just a hint of blue, even when the item is not focused
+                Recolor the GUI bubble textures to have some blue highlights? Maybe blue at bottom to indicate a reflected sky, and maybe a tiny dash of green at the top for reflected grass?
+                The results menu should probably have a blue background, not yellow
+            Add particles to basically all menus
+                The result menu's icons could probably be particles
+                The idea should be that no menu, when the mouse cursor is hidden, should look like the game froze
+                Add a custom item type for particles, and make the particle generator scale with the size of the item
+            Animate the mission results screen. Basically, reveal one thing at a time
+                Add sounds for an item's run-up ticking, an item's run-up finishing, and a ka-ching for getting a medal
+                Add particles to the medal
+            Animate the area selection menu by making each area button be revealed in sequence
+            For HUD items like the Pikmin counter, make the text itself be the item, and have the bubble and the label be their own items (thanks Helodity)
+            Every annex menu should look different. The area menu is self-contained, so it can probably look radically different, but the others can be accessed from the pause menu, so at most they should have some stickers
+            Shinier HUD https://github.com/Espyo/Pikifen/pull/111
+            Use a screenshot for the title screen
             The left side should be all organic, and the right side should have some DEV Lab stuff. The bottom should probably be something special but not attention-grabbing, the top should give space for the Pikmin to form the letters, and the topmost pixels should probably help the disclaimer text and version number readable, but not call attention
             Maybe the play and the make sides could have their own backgrounds, and once you flip to either of those pages the backgrounds slides in
             Bring back the zoom in and GUI fade
+            Particles for every time the player activates a GUI item, and/or whenever they click? Same for editors
+            Upscale fonts and other things that are really crusty and low-res
+                Currently, text in buttons and such does not grow past its font size. This makes it look small if the window is a large resolution
+            A better standard font?
+        Better resolution and quality sprites
+            Sprites need more shading for more depth; highlights help too (thanks Neo)
+            https://github.com/Helodity/Pikifen/tree/graphic-revamp
         Cursor trail improvements
             In-game, it should be the leader's cursor that has the trail. In menus, it should be the mouse cursor
             If the trail gets temporarily interrupted, like when you switch to a different leader, or when the mouse cursor goes off-window, it should know to split the trail, instead of trying to connect it between the two break spots
-        Particles for every time the player activates a GUI item, and/or whenever they click? Same for editors
-            Better resolution and quality
         Particles
             Splash particles for going in water
-            [NEEDS BRAINSTORMING] Particles should have a "emits light?" property, right?
             Particles floating in the wind
             A background detail: those little floaty white things you see in forests
             Ceiling water droplets
             Pikmin and enemy spirits shouldn't be hardcoded; also maybe add a way for different types to use different generators?
-        Sprites need more shading for more depth; highlights help too (thanks Neo)
+            Swirl of particles like the healing particles, but for when you collect a spray nectar
         God rays -- beams of light shining between the leaves; they should spin with the sun, and sometimes fade out to non-existence
         Mob shadows should depend on the mob's radius AND height
-        Upscale fonts and other things that are really crusty and low-res
-            Currently, text in buttons and such does not grow past its font size. This makes it look small if the window is a large resolution
         Upon taking damage, the screen should shake and temporarily turn red (thanks Neo)
     Update the inhale sound https://freesound.org/people/Sadiquecat/sounds/817257/ (thanks Neo)
     Areas should be able to include "decals", in the same vein as tree shadows. These are a lightweight way to add leaves, rocks, pebbles, sticks, small plants, cobwebs, etc. to the area's terrain without using sectors or objects
         Add the previously mentioned ones to the base content
-    Content manager should load and unload different parts of the content (manifests, data, graphics) through flags, not a level enum (basic, editor, full) with arbitrary cut-off points
+            Add some to DEV Lab
+        When placing a new one in the area editor, it should use the same properties as the previously-placed one
+        Add other editor niceties like mobs have, like duplication
     The camera (at least for editors and radar) should control where it wants to go based on the specified rectangle corners. Then, every frame, it interpolates between the currently-visible corners and the intended corners and change the X, Y, and zoom to match. This should allow smoothly zooming in and out in editors while keeping the point under the mouse fixed
         Also add logic to release the mouse while moving the camera to make it slide and lose speed over time
-    Maybe the signs in Tutorial Meadow could have a preview that is just a summary of what it teaches, half a dozen of words, and if you interact it shows the whole thing
+    Rename the "print" script action to "log", and allow it to choose between logging info, a warning, or an error. Instead of telling people they should only use this for debugging, they should be encouraged to use it for other things: print out an unexpected state or something that went wrong with the script so players can warn the maker about it, print out a warning or error message if somebody places a mob in an area with unacceptable script var values, etc.
     Dwarf Red Bulborbs should scream to wake up nearby Red Bulborbs
 
     --- 2.0.0 ---
@@ -418,7 +431,7 @@ Next tasks (roughly sorted most important first)
     Weather improvements
         Add a weather editor
         [NEEDS BRAINSTORMING] Maybe call it ambiance?
-        [NEEDS BRAINSTORMING] All parameters (wind, blackout, precipitation, etc.) should be configurable in a single minutes table
+        [NEEDS BRAINSTORMING] All parameters (wind, precipitation, etc.) should be configurable in a single minutes table
         Make it possible to have a weighted random distribution table for what other weather conditions it can change to as time goes by
             Example: 80% clear, 20% overcast, set to pick every hour. It could make it so it's clear at 3PM and 4PM, but starts getting overcast between 4 and 5, and uses the overcast weather at 5PM
         Wind
@@ -437,8 +450,6 @@ Next tasks (roughly sorted most important first)
             Snow, wind, leaves, embers
         Thunder flashes
             Maybe have an option to make the flash much weaker, because of seizures?
-        Types of blackout
-            Only the leaders, only leaders + Pikmin, everything but leaders + Pikmin, etc.
         Mist
             See if that clashes with fog, or if it can be its own thing
         Vignette
@@ -448,11 +459,10 @@ Next tasks (roughly sorted most important first)
         Add the relevant particles to the base content's weather
         Set the entire area to a hazard during a part of the day (e.g. rain that drowns non-Blue Pikmin)
         Set the direction of the sun -- indoor lighting likely uses a fixed light direction
-        A way to control what parts of the area use what weather -- that way, a cave can use a blackout, or stay out of rain
         You should be able to tint water -- for instance, at sunset, making the water look a bit more pink
         A way to specify an ambiance sound effect that loops
             Add sounds to the base content for wind, leaves rustling, birds, frogs, etc.
-        As a day progresses, mob shadows should become invisible long before sunlight ends. IRL, during twilight there are no shadows, but there's still overall visibility. That said, for gameplay purposes there should probably always be a shadow, even if faint
+        As a day progresses, mob shadows should become invisible long before sunlight ends. IRL, during twilight there are no shadows, but there's still overall visibility. That said, for gameplay purposes there should probably always be a shadow, even if faint. Moonlight should also cast a shadow.
     Replay
         A vector of "abstract" objects
             A parameter with info if they're an obstacle, Pikmin, leader, enemy, or treasure (reflects how they're drawn)
@@ -499,6 +509,7 @@ Next tasks (roughly sorted most important first)
                     Is given a number, and they can only advance forward
                     Has rules for what makes it advance forward, like if the player got 1000 Sparklium, or if flag abc_def is true, etc.
                     Specifies what happens when this moment is reached, like playing a cutscene, setting a flag, etc.
+                    Maybe a summary of how the story is at that point? Good for if you drop the game, come back after some weeks, and can't remember the story beats; they'd show in a pause menu or the save file selection menu or something
             Catalogs (e.g. Piklopedia, Treasure Hoard)
                 A file, likely game_data/<pack>/misc/catalogs.txt is responsible for:
                     Which catalogs exist, as well as their icons, unlock criteria, etc.
@@ -607,10 +618,6 @@ Misc. things (to be implemented whenever)
             Each Pikmin type needs to specify its own petal color
         If a Pikmin type has black as the color, the idle glow needs to... not be black
         Mob shadows could just be the sprite itself again, instead of a circle? (thanks Helodity)
-        Animate the mission results screen. Basically, reveal one thing at a time
-            Add sounds for an item's run-up ticking, an item's run-up finishing, and a ka-ching for getting a medal
-            Add particles to the medal
-        A way for an area maker to specify sectors or regions that are out-of-bounds, but should still show up on the radar (darkened). This would help the player recognize parts of the area in the radar via landmarks
         Pitch the whistle by the swarm angle (or intensity)
         More music mixes
             Figure out how many variants can play simultaneously so that the engine can smoothly increase and decrease their volumes to blend.
@@ -624,25 +631,28 @@ Misc. things (to be implemented whenever)
         Cursor
             The mouse cursor, i.e. the spinning flower, should always show where the OS mouse cursor is, 100% of the time.
             Cursor snap [PIKMIN 4]
-                Off: normal behavior
-                On: if the cursor is close to an object (or hitbox?), it automatically moves there. If that thing moves far enough away, the cursor unsnaps. There should be some indicator of the cursor's "real, under-the-hood" position and the cursor's "snapped, final" position; the line connecting to the leader should go to the snap position
-                Options to set the radius
+                When on, if the cursor is close to an object (or hitbox?), it automatically moves there. If that thing moves far enough away, the cursor unsnaps. There should be some indicator of the cursor's "real, under-the-hood" position and the cursor's "snapped, final" position; the line connecting to the leader should go to the snap position
+                An option to turn it on or off
+                An option to set the radius
             Lock-on [PIKMIN 3] [PIKMIN 4]
                 A button that locks the leader cursor in place
                 If on the floor, it just locks the leader cursor there
                 If on an enemy, it locks to that position (hitbox + offset) of the enemy, like its back, and follows it
                 While locked, movement on the mouse or gyro (if gyro is ever added) is ignored -- this allows the player to recenter their peripheral
-                An option in the options for it to either lock with holding the button, or toggling
                 Throwing or charging (or dismissing) Pikmin onto a locked-on target should make them work exclusively on that
+                An option in the options for it to either lock with holding the button, or toggling
+                An option to control what happens when tapping the whistle input while locked-on: drop the lock-on, whistle, or both
             Throw locking? [PIKMIN 4]
                 When you're throwing Pikmin at something, the game momentarily stops you from throwing more if you already threw the required amount
+                An option to control how long to wait before it lets you throw more
         Charge
-            Allow the player to pick between full-squad charging or standby type charging; hitting the button again within a time limit charges the full squad however
+            An option to pick between full-squad charging or standby type charging; hitting the button again within a time limit charges the full squad however
                 Make the second charge sound higher pitched to indicate this
-            Allow the player to pick between placing only the minimum amount of Pikmin necessary onto the task (P4) or maximum (P3); hitting charge again should use the maximum
+            An option to pick between placing only the minimum amount of Pikmin necessary onto the task (P4) or maximum (P3); hitting charge again should use the maximum
             Glow Pikmin Glowmob
-        Half-whistle
-            Options for whether whistling workers brings them to you right away, brings the excess to you while keeping the bare minimum in the confirming state, or put all whistled Pikmin in the confirming state (whistling any Pikmin in the confirming state always brings them to you)
+        Soft whistle
+            An option for whether whistling workers brings them to you right away, brings the excess to you while keeping the bare minimum in the confirming state, or put all whistled Pikmin in the confirming state (whistling any Pikmin in the confirming state always brings them to you)
+            When a Pikmin in the confirming state should decide if it's been whistled enough, it should use a number that increases up to a threshold. Employ some heuristics for how the number should increase, like if the cursor is actively moving, add only half of the typical value or so
         Water depth (thanks ThyCheshireCat)
             Either way, consider giving water surfaces their own Z. Not just for drawing, but for the purposes of considering something submerged, too
         Enemies could have individual territories -- a circle that can be anywhere (detached from the mob) and have any radius, and the mob has to be confined to that
@@ -652,6 +662,7 @@ Misc. things (to be implemented whenever)
         Add more items to the inventory, like Pikmin 4's lightning, pikpik carrots, Glow Seeds, etc.
         Hiding spots
             A "huddle" group mode, where all the Pikmin in the group are huddled very close to the leader. This will be useful for hiding spots and for lily pad stations. Dismissing in this state should dismiss on-spot instead of into separated groups
+            Vignette on the corners of the screen
     Audio
         Weird limitations
             If Pikmin are already carrying something elsewhere in the area, far away, the Pikmin told to carry something here will rarely play their sound, because the others are already doing it. Likewise, I think only a few geysers in DEV Lab actually play a sound. I can't make 0-volume sounds not play, otherwise stuff like geysers that are far away at spawn will never play sounds...
@@ -702,6 +713,7 @@ Misc. things (to be implemented whenever)
         All of these can be toggled on or off in a mission, and can be unlocked in Story Mode
             In the mission select menu, probably show this as icons, and only for the collected ones, so it's not a wall of text
             In Story Mode, allow players to turn any one off
+            Napsack should probably be off by default
         A way to increase the Pikmin limit, like flarlic [PIKMIN 4]
         The ability for leaders to throw other leaders
         Call all idle Pikmin to you [PIKMIN 4]
@@ -750,7 +762,7 @@ Misc. things (to be implemented whenever)
             Make sectors et al have a member of the "reference" type, which is used to refer to another sector, edge, etc.? This would probably make the organization between pointers and indexes more foolproof
             Show mobs as sprites of the mob proper. In mob editing mode, also show a circle around them to help make it clear what their radius and angle are
             Add regression-testing in-game
-            Show a preview of the object's position and size when you duplicate one or are about to place it (thanks GuyWhoLikesCats)
+            Show a preview of the object/decal's position and size when you duplicate one or are about to place it (thanks GuyWhoLikesCats)
             When you want to pick a song, a dialog should appear listing all of them, separating the area songs from the other ones, and also showing the tags and credits
             A way to toggle the selection transformation widget via a button press (thanks Helodity)
             A way to change the area type between simple and mission
@@ -767,6 +779,7 @@ Misc. things (to be implemented whenever)
         Generic tools, accessible in all editors, like a distance visualizer (which just shows a texture, a leader silhouette, and a circle around it controlled by a slider)?
         Resizable text inputs? https://github.com/ocornut/imgui/issues/7081#issuecomment-2081167909
         An option to toggle the grid visibility
+        All editors should have undo/redo
         Smooth scrolling in Dear ImGui https://github.com/ocornut/imgui/issues/2462 (thanks Nataly171)
         Maybe the color scheme editor can just make use of some dark tones, some light tones, and one accent color, like how MuseScore does it
         Aesthetic
@@ -794,6 +807,7 @@ Misc. things (to be implemented whenever)
                     As the cursor moves, the icon for the thing wobbles around, as if fixed to an anchor at the mouse
     Ideas of area regions
         Radar limits -- any sector beyond this rectangle does not show up on the radar. Alternatively, any sector INSIDE the rectangle doesn't show up
+        Radar out of bounds -- any sector inside is out-of-bounds, but should still show up on the radar (darkened). This would help the player recognize parts of the area in the radar via landmarks
         Indoors/Outdoors -- used to control if precipitation can fall in here
     Area background improvements
         Support for backgrounds that don't tile -- what if you want a background that's a tree trunk, because you're on branches? It shouldn't tile, nor should the maker be forced to use a workaround where they have thousands of pixels of blank space for padding
@@ -802,6 +816,7 @@ Misc. things (to be implemented whenever)
     Gameplay notifications
         Useful for making characters talk mid-mission, via scripting
         Also useful for stating that an obstacle was destroyed and stuff like that [PIKMIN 4]
+        If a leader is mid-Go Here and isn't making progress, they should stop and a notification should appear
     Reorganize tree shadows - they should be building blocks that area makers can mix and match so people don't have to paint their own texture just to get a different pattern going
     Areas should have an option that controls whether Onions should pop new seeds when an extinction happen or if they should let the extinction happen. But for this to make sense, they have to list which Pikmin type are crucial and which are just bonuses, right?
     The leader and Pikmin FSMs are pretty messy with the whole active/inactive, not holding/holding thing
@@ -818,10 +833,6 @@ Misc. things (to be implemented whenever)
         Save the best 3 or 5 or 20 records in each mission
         Some way to import your friends' records (and dates) in missions
         Mission records could save the time the player took, which is good for people who want to compare milliseconds, without interfering with the main, less-granular point-based scores. Each mission should specify whether a higher time is better or worse, and the time can be used to resolve score ties when deciding a new high score (thanks Helodity)
-    Calculate the entirety of the scene's lighting in a lightmap, that gets overlaid in the end
-        Apply fog, blackout, sector darkness, etc. on this
-        Check if this would have a large performance impact
-        This would allow mobs to cast light, which would just lighten up that zone of the lightmap
     Base content to add
         Enemies
             Burrowing Snagret
@@ -878,6 +889,8 @@ Misc. things (to be implemented whenever)
         And mission sequences, where you have to beat a mission before playing the next in the sequence? Or have unlock criteria, like a mission only unlocking if another one is cleared, or if another one has a platinum medal, or if the player beat that other one with no Pikmin deaths (thanks Helodity)
     Code cleanup
         Switch angles to vectors?
+        Rename particle's "size" to radius?
+            Size might not exactly correlate to the radius like it does for lights
     Change some things to an entity component system
         Bouncers, interactables, scales, and more could just be normal mobs but with the corresponding components
         A defeated enemy becoming a carriable corpse, as well as any mob becoming carriable, could also be a component
@@ -899,9 +912,6 @@ Small tasks (for when I'm feeling lazy)
         Document the code with comments
         Use #pragma region in header files?
         Remove parameter names in function declarations?
-        Standardize classes and structs -- there's barely any rhyme or reason for me choosing one or the other
-            Maybe place a public:, protected:, or private: tag before ALL sections of the class as relevant?
-            Maybe structs should be POD, everything else should be classes
         Templated function that iterates through a vector's indexes, and if the lambda returns true, deletes the element?
     Cleanup
         Remove magic numbers and magic strings (make numbers and strings into constants)
@@ -910,6 +920,11 @@ Small tasks (for when I'm feeling lazy)
         Prettier switch cases -- contiguous cases should still have the opening and closing braces for consistency, and the break;s of each case should be outside their braces
         Organize named enums better. Maybe using some smart macros. Some use EnumNameDatabase, some use readEnumProp, some do things their own way by themselves
             Largely fixed in Feb 06, but ideally there'd be a function or macro or something for custom enums, like those needed when iterating through a mob type's sounds to match string names, or the custom inactive logic property enum in MobType::loadFromDataNode. Basically, search the project for '== "' and see what could be improved
+        Split class members and functions in header files into sub-categories, like Inpution's header
+    Some things still store center and size separately, and they should be a Rect instead
+    Make use of the fmt library?
+    String util ideas from https://docs.godotengine.org/en/stable/classes/class_string.html
+    Replace the lambda in timers with if(tick())
     Add GDB pretty printers for things other than mobs?
     
     
@@ -929,6 +944,7 @@ Tasks for later on (I might never implement these)
         The ability for players 2 - 4 to hop in and out of gameplay at will. Probably only for Story Mode?
         The ability to play with 0 players, so you can just spectate the area. Might be a bit weird to be able to control the camera and open the pause menu to leave when there technically shouldn't be any player available for those inputs
         The ability for Blue Pikmin to rescue drowning Pikmin
+        The ability for Pikmin to carry something towards a leader marked with a flag icon on them. If the carrier Pikmin are within X units of the final destination (Onion, ship, whatever), they'd stop following the leader and go there instead
         Nighttime (what enemies can spawn at night, their changes, etc.)
             Change the HUD icon to a moon
         Random enemy spawning
@@ -961,6 +977,7 @@ Tasks for later on (I might never implement these)
     Petrified enemies should break open when defeated
         Maybe define loot tables somewhere, like "standard", "boss", "weakling", etc. Enemy types use the "standard" one by default (which one is the default should be specified somewhere), but can choose a different one
             Maybe individual enemy instances in an area can also specify their own loot table?
+    Story mode save files and/or missions could have small badges near them if you managed to complete them with 0 Pikmin throws, or 0 damage, or 0 retries from the pause menu, etc. These would have no impact whatsoever, and would just serve as confirmation of self-imposed challenges. A bit like A Hat in Time's badges in the PC version. Might be irrelevant if these can just be kept track of and compared against in the lifetime statistics
     Editors
         Area editor
             [NEEDS BRAINSTORMING] Instead of a single-click selecting a sector, make it a double-click? This way you can still create a selection rectangle when you're inside the sector
@@ -995,6 +1012,7 @@ Tasks for later on (I might never implement these)
     Blood (optional, of course)
     HUD element for a digital clock?
     Hidden medallions for story mode campaigns. The maker specifies the requirements for a medallion, like completing with fewer than X throws, fewer than X Pikmin born, etc.
+    Leader data files could have a property where you specify a list of animation names to be used for choosing a boredom animation (suggested by Helodity)
     Pikmin that finish delivering a resource and are thinking of returning to a pile should check if other Pikmin aren't already returning to that pile. If there are already enough to bring the remainder back, this Pikmin shouldn't bother going [PIKMIN 4]
     Aesthetic details
         Enemies should have a cloud of breath in cold areas (GitHub issue #10)
@@ -1011,6 +1029,7 @@ Tasks for later on (I might never implement these)
     Multiplayer competitive ideas
         A mode where each team's marble is out in the open in their base, but you can throw Pikmin at piles of twigs, shards of iron, etc. found in the area. They carry it (like bomb rocks), and when thrown in the room where the marble is, they start working with the materials they have and build a solid block there. Creating complex mazes and traps with the blocks is what stops the enemy team from gathering the marble so easily.
         A mode where you're tasked to make your Pikmin squad match an exact, randomly-generated listing, like 5 Red Pikmin, 8 Blue Pikmin, and 1 Glow Pikmin?
+        Random quests? If you punch an enemy, or kill two of your Pikmin, or collect a cherry, etc. you get rewarded with a 2 cherries or something
     Observation spot
         An interactable that makes the camera zoom out a lot for a few seconds, so you can get a good overview of the surrounding location
         Visually it should probably look like some animated particle marker thing, but subtle and hopefully not too video-gamey
@@ -1066,6 +1085,9 @@ Tasks for later on (I might never implement these)
             Sin, cosine
             Degrees to radians and vice-versa
             Bitmask set, unset, test, and all of the boolean logic operations
+        Maker tools
+            Add a "log" maker tool, which works just like the "log" (formerly "print") script action. Maybe add other maker tools that are just the same as some of the utility script actions
+        Scrollbars could be changed so that grabbing their handle off-center allows dragging from that point of the handle, instead of forcing the handle's center to scroll to the mouse cursor
     Specific requested features
         An attribute for Pikmin types that makes it possible to throw them farther/closer than standard
 
@@ -1081,6 +1103,7 @@ Difficult tasks (things I don't know how to tackle yet)
         Collision checks with walls don't happen while falling. On the structure at DEV Lab at 1465, 370, if you're on one of the higher sectors and try to fall into the upside-down V, you only collide with the upside-down V's walls (and hence, you only land on it) if you're holding a direction to move horizontally. Not holding anything makes you slip right through those walls and fall to the floor below
         If you go from holding a modifier (Alt) to not holding it, while dragging a handle of a transformation widget, it won't go back to how it should be and will instead consider that moment as the new norm
         Mobs shrinking or increasing in size because of their height should be limited -- fall too much and your dimensions turn negative
+        The input history for the console should probably be saved, but when? When you quit the area? That might not be good enough. Every time you issue a command? Sounds wrong
     Weird known issues
         Whenever a sound effect fades out or in, you can hear crackling in the discrete steps that the engine changes its volume (once per frame). Unless I move each sound to its own mixer and apply post-processing, I don't think this has a solution...
         Regarding true fullscreen crashing when a operative system message box appears -- remove all native message boxes, and implement my own, or come up with alternative ways to supply the information
@@ -1090,4 +1113,5 @@ Difficult tasks (things I don't know how to tackle yet)
     If a hazard vulnerability is set to 0 but has a replacement, it should apply the replacement anyway... Except the hazard/damage/status/replacement logic is a bit intertwined and it's not so simple. For now, makers can just make the damage multiplier be like 0.001 or something
     If you have 100 Red Pikmin with you, go to the Master Onion, put 100 inside and pull 100 Blue Pikmin outside, when you confirm the dialog only the Red Pikmin will go in, and the Blue Pikmin won't know that they need to show up afterwards. This would have to be solved with a complex queuing system... Plus, what happens if the Red Pikmin that are meant to go in get whistled? Or only some of them? What if they get killed by a bomb rock? What if them dying tripped an extinction and now the Onion also wants to spit out a new seed? (Thanks Piksol)
     Mobs with large sprites, like the monstera, can visibly be seen vanishing from the edge of the camera
+    ContentTypeManager::fillManifests makes the OS freeze while it's doing it. Any way I could improve this...?
     

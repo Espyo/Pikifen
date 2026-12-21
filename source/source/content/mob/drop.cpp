@@ -23,7 +23,7 @@
  * @param type Drop type this mob belongs to.
  * @param angle Starting angle.
  */
-Drop::Drop(const Point& center, DropType* type, float angle) :
+Drop::Drop(const Point& center, DropType* type, Angle angle) :
     Mob(center, type, angle),
     droType(type),
     dosesLeft(droType->totalDoses) {
@@ -48,7 +48,6 @@ void Drop::drawMob() {
         &eff,
         SPRITE_BMP_EFFECT_FLAG_STANDARD |
         SPRITE_BMP_EFFECT_FLAG_STATUS |
-        SPRITE_BMP_EFFECT_FLAG_SECTOR_BRIGHTNESS |
         SPRITE_BMP_EFFECT_FLAG_HEIGHT |
         SPRITE_BMP_EFFECT_FLAG_DELIVERY |
         SPRITE_BMP_EFFECT_FLAG_PEEK_UNDERNEATH |

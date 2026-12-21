@@ -38,7 +38,7 @@ const float STEP_HEIGHT = 10;
  * @param type Bridge type this mob belongs to.
  * @param angle Starting angle.
  */
-Bridge::Bridge(const Point& center, BridgeType* type, float angle) :
+Bridge::Bridge(const Point& center, BridgeType* type, Angle angle) :
     Mob(center, type, angle),
     briType(type),
     startPos(center) {
@@ -242,7 +242,6 @@ void Bridge::drawComponent(Mob* m) {
     BitmapEffect eff;
     m->getSpriteBitmapEffects(
         nullptr, nullptr, 0.0f, &eff,
-        SPRITE_BMP_EFFECT_FLAG_SECTOR_BRIGHTNESS |
         SPRITE_BMP_EFFECT_FLAG_PEEK_UNDERNEATH |
         (m->type->useDamageSquashAndStretch ? SPRITE_BMP_EFFECT_FLAG_DAMAGE : 0)
     );
