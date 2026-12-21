@@ -67,12 +67,11 @@ const size_t MAX_CONSECUTIVE_SCRIPT_ACTIONS = 1000;
  *
  * @param newState State to change to.
  * @param unloadCurrent If true, the current state is unloaded from memory.
- * @param loadNew If true, the new state is loaded to memory.
  * If you try to change to that state when it is not loaded,
  * things will go wrong.
  */
 void Game::changeState(
-    GameState* newState, bool unloadCurrent, bool loadNew
+    GameState* newState, bool unloadCurrent
 ) {
     if(curState && unloadCurrent) {
         curState->unload();
@@ -80,11 +79,6 @@ void Game::changeState(
     }
     
     curState = newState;
-    
-    if(loadNew) {
-        curState->load();
-        curState->loaded = true;
-    }
     
     //Because during the loading screens there is no activity, on the
     //next frame, the game will assume the time between that and the last
@@ -280,6 +274,41 @@ void Game::globalHandleAllegroOtherEvent(const ALLEGRO_EVENT& ev) {
 
 
 /**
+ * @brief Handles loading the current state.
+ *
+ * @return Whether gameplay logic can run this frame.
+ */
+bool Game::handleStateLoading() {
+    //We need to load the current state. Start the loading thread.
+    if(!curState->loading && !curState->loaded) {
+        curState->loading = true;
+        loadingThread = al_create_thread(loadStateThreaded, curState);
+        al_start_thread(loadingThread);
+    }
+
+    //We have finished loading. Destroy the loading thread.
+    if(curState->loaded && curState->loading) {
+        curState->loading = false;
+        al_join_thread(loadingThread, NULL);
+        al_convert_memory_bitmaps();
+        al_destroy_thread(loadingThread);
+    }
+
+    //Currently loading. Draw a loading screen.
+    if(curState->loading) {
+        if(game.curArea == nullptr) {
+            drawLoadingScreen("", "", "", 1.0);
+        } else {
+            drawLoadingScreen(game.curArea->name, game.curArea->subtitle, game.curArea->maker, 1.0);
+        }
+        al_flip_display();
+        return false;
+    }
+    return true;
+}
+
+
+/**
  * @brief Handles a system player action, if possible.
  *
  * @param action The action.
@@ -418,7 +447,9 @@ void Game::mainLoop() {
         
         if(isAllegroEventUserInput(ev)) {
             globalHandleAllegroInputEvent(ev);
-            curState->handleAllegroInputEvent(ev);
+            if(curState->loaded) {
+                curState->handleAllegroInputEvent(ev);
+            }
             if(!skipEventForControlMediator) {
                 controls.handleAllegroInputEvent(ev);
             }
@@ -426,7 +457,9 @@ void Game::mainLoop() {
             
         } else {
             globalHandleAllegroOtherEvent(ev);
-            curState->handleAllegroOtherEvent(ev);
+            if (curState->loaded) {
+                curState->handleAllegroOtherEvent(ev);
+            }
             
         }
         
@@ -462,18 +495,20 @@ void Game::processFrame() {
     timePassed += deltaT;
     GameState* prevState = curState;
     
-    controls.newFrame(deltaT);
-    globalLogicPre();
-    curState->doLogic();
-    globalLogicPost();
-    
-    if(curState == prevState) {
-        //Only draw if we didn't change states in the meantime.
-        curState->doDrawing();
-        globalDrawing();
-        al_flip_display();
-    } else {
-        ImGui::EndFrame();
+    if(handleStateLoading()) {
+        controls.newFrame(deltaT);
+        globalLogicPre();
+        curState->doLogic();
+        globalLogicPost();
+                    
+        if(curState == prevState && curState->loaded) {
+            //Only draw if we didn't change states in the meantime.
+            curState->doDrawing();
+            globalDrawing();
+            al_flip_display();
+        } else {
+            ImGui::EndFrame();
+        }
     }
     
     double curFrameEndTime = al_get_time();
@@ -771,10 +806,6 @@ int Game::start() {
     loadMiscGraphics();
     loadMiscSounds();
     
-    //Draw the basic loading screen.
-    drawLoadingScreen("", "", "", 1.0);
-    al_flip_display();
-    
     //Init Dear ImGui.
     initDearImGui();
     
@@ -839,6 +870,26 @@ int Game::start() {
     }
     
     return 0;
+}
+
+
+/**
+ * @brief Loads a state. Meant to be run in a thread.
+ *
+ * @param thread Thread object to run on.
+ * @param arg Pointer to the state to load.
+ * @return nullptr.
+ */
+void* Game::loadStateThreaded(ALLEGRO_THREAD *thread, void *arg) {
+    //Since we're on a new thread, we need to reset the bitmap flags.
+    //Add to the existing flags, as we want to maintain any existing flags.
+    al_add_new_bitmap_flag(getDefaultBitmapFlags());
+    
+    GameState* curState = (GameState*) arg;
+    curState->load();
+    curState->loaded = true;
+
+    return nullptr;
 }
 
 
