@@ -265,7 +265,7 @@ void PacksMenu::initGuiMain() {
             [] () {
                 return "Move up on the list (make it be loaded earlier).";
             };
-            upButton->setInteractable(isInGameplay);
+            upButton->setInteractable(!isInGameplay);
             packsList->addChild(upButton);
             gui.addItemP(upButton);
         }
@@ -311,7 +311,7 @@ void PacksMenu::initGuiMain() {
             [] () {
                 return "Move down on the list (make it be loaded later).";
             };
-            downButton->setInteractable(isInGameplay);
+            downButton->setInteractable(!isInGameplay);
             packsList->addChild(downButton);
             gui.addItemP(downButton);
         }
