@@ -557,6 +557,39 @@ void OptionsMenu::addNewShortcutItems(unsigned char idx) {
 
 
 /**
+ * @brief Returns whether changes have been made that need an
+ * engine restart to take effect.
+ */
+bool OptionsMenu::changesRequireRestart() {
+
+    //Expo mode, never restart.
+    if(game.options.advanced.expoMode) {
+        return false;
+    }
+
+    //Restart if target window size changed.
+    if(
+        al_get_display_height(game.display) != game.options.graphics.intendedWinH ||
+        al_get_display_width(game.display) != game.options.graphics.intendedWinW
+    ) {
+        return true;
+    }
+
+    //Restart if we want to be in fullscreen.
+    if(
+        hasFlag(
+            al_get_display_flags(game.display), 
+            ALLEGRO_FULLSCREEN | ALLEGRO_FULLSCREEN_WINDOW
+        ) != game.options.graphics.intendedWinFullscreen
+    ) {
+        return true;
+    }
+
+    return false;
+}
+
+
+/**
  * @brief Chooses the input for a given action type's bind.
  * If the bind index is greater than the number of existing binds for this
  * action type, then a new one gets created.
@@ -1123,6 +1156,8 @@ void OptionsMenu::initGuiControlsPage() {
  * @brief Initializes the graphics options menu GUI.
  */
 void OptionsMenu::initGuiGraphicsPage() {
+    bool isInGameplay = game.getCurStateName() == game.states.gameplay->getName();
+
     //Back button.
     graphicsGui.backItem =
         new ButtonGuiItem(
@@ -1151,7 +1186,15 @@ void OptionsMenu::initGuiGraphicsPage() {
     fullscreenCheck->onActivate =
     [this, fullscreenCheck] (float, float) {
         fullscreenCheck->defActivateCode();
-        triggerRestartWarning();
+        updateRestartWarning();
+    };
+    fullscreenCheck->onDrawP =
+    [fullscreenCheck, isInGameplay] (const DrawInfo & draw) {
+        DrawInfo newDraw = draw;
+        if(isInGameplay) {
+            newDraw.tint.a = 0.33f;
+        }
+        fullscreenCheck->defDrawCode(newDraw);
     };
     fullscreenCheck->onGetTooltip =
     [] () {
@@ -1159,6 +1202,7 @@ void OptionsMenu::initGuiGraphicsPage() {
             "Show the game in fullscreen, or in a window? Default: " +
             b2s(OPTIONS::GRAPHICS_D::WIN_FULLSCREEN) + ".";
     };
+    fullscreenCheck->setInteractable(!isInGameplay);
     graphicsGui.addItemP(fullscreenCheck, "fullscreen");
     
     //Resolution picker.
@@ -1183,12 +1227,21 @@ void OptionsMenu::initGuiGraphicsPage() {
     resolutionPicker->afterChange = [this] () {
         game.options.graphics.intendedWinW = curResolutionOption.first;
         game.options.graphics.intendedWinH = curResolutionOption.second;
-        triggerRestartWarning();
+        updateRestartWarning();
     };
     resolutionPicker->valueToString = [] (const std::pair<int, int>& v) {
         return i2s(v.first) + "x" + i2s(v.second);
     };
     resolutionPicker->init();
+    resolutionPicker->onDrawP =
+    [this, isInGameplay] (const DrawInfo & draw) {
+        DrawInfo newDraw = draw;
+        if(isInGameplay) {
+            newDraw.tint.a = 0.33f;
+        }
+        resolutionPicker->defDrawCode(newDraw);
+    };
+    resolutionPicker->setInteractable(!isInGameplay);
     graphicsGui.addItemP(resolutionPicker, "resolution");
     
     //VSync checkbox.
@@ -1200,7 +1253,15 @@ void OptionsMenu::initGuiGraphicsPage() {
     vsyncCheckbox->onActivate =
     [this, vsyncCheckbox] (float, float) {
         vsyncCheckbox->defActivateCode();
-        triggerRestartWarning();
+        updateRestartWarning();
+    };
+    vsyncCheckbox->onDrawP =
+    [vsyncCheckbox, isInGameplay] (const DrawInfo & draw) {
+        DrawInfo newDraw = draw;
+        if(isInGameplay) {
+            newDraw.tint.a = 0.33f;
+        }
+        vsyncCheckbox->defDrawCode(newDraw);
     };
     vsyncCheckbox->onGetTooltip =
     [] () {
@@ -1209,6 +1270,7 @@ void OptionsMenu::initGuiGraphicsPage() {
             "slight input delay. Default: " +
             b2s(OPTIONS::GRAPHICS_D::VSYNC) + ".";
     };
+    vsyncCheckbox->setInteractable(!isInGameplay);
     graphicsGui.addItemP(vsyncCheckbox, "vsync");
     
     //Camera shake multiplier picker.
@@ -1227,8 +1289,8 @@ void OptionsMenu::initGuiGraphicsPage() {
     //Warning text.
     warningText =
         new TextGuiItem(
-        "Please leave this menu and then restart for the "
-        "changes to take effect.",
+        "The game will restart after leaving "
+        "this menu to apply your changes.",
         game.sysContent.fntStandard, COLOR_WHITE, ALLEGRO_ALIGN_CENTER
     );
     warningText->visible = false;
@@ -1510,7 +1572,7 @@ void OptionsMenu::initGuiTopPage() {
     );
     topGui.backItem->onActivate =
     [this] (float, float) {
-        saveOptions(true);
+        saveOptions(true, warningText->visible);
         leave();
     };
     topGui.backItem->onGetTooltip =
@@ -1969,11 +2031,15 @@ void OptionsMenu::tick(float deltaT) {
 
 
 /**
- * @brief Triggers the restart warning.
+ * @brief Updates the visibility of the restart warning.
  */
-void OptionsMenu::triggerRestartWarning() {
-    if(!warningText->visible) {
-        warningText->visible = true;
+void OptionsMenu::updateRestartWarning() {
+    //These options require a restart to apply, so only check these.
+    //Never restart in expo mode.
+    bool shouldBeVisible = changesRequireRestart();
+
+    if(warningText->visible != shouldBeVisible) {
+        warningText->visible = shouldBeVisible;
         warningText->startJuiceAnimation(
             GuiItem::JUICE_TYPE_GROW_TEXT_ELASTIC_MEDIUM
         );
@@ -2031,10 +2097,7 @@ void OptionsMenu::updateBindWarnings() {
  * @brief Updates the controls page.
  */
 void OptionsMenu::updateControlsPage() {
-    leaderCursorSpeedPicker->responsive =
-        !game.options.controls.mouseMovesLeaderCursor[0];
-    leaderCursorSpeedPicker->focusable =
-        !game.options.controls.mouseMovesLeaderCursor[0];
+    leaderCursorSpeedPicker->setInteractable(!game.options.controls.mouseMovesLeaderCursor[0]);
 }
 
 

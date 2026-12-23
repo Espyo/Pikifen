@@ -82,6 +82,16 @@ void destroyEventThings(
     al_destroy_event_queue(eventQueue);
     al_destroy_timer(mainTimer);
     al_destroy_display(game.display);
+    al_set_new_display_flags(0);
+}
+
+
+/**
+ * @brief Destroys Dear ImGui's context.
+ */
+void destroyImGui() {
+    ImGui_ImplAllegro5_Shutdown();
+    ImGui::DestroyContext();
 }
 
 
@@ -101,6 +111,8 @@ void destroyMisc() {
         delete game.missionEndCondTypes[e];
     }
     game.missionEndCondTypes.clear();
+
+    game.controls.reset();
 }
 
 
@@ -1000,9 +1012,9 @@ void initErrorBitmap() {
 
 
 /**
- * @brief Initializes some essential things.
+ * @brief Initializes signal handlers.
  */
-void initEssentials() {
+void initSignalHandlers() {
     //Signal handlers.
     signal(SIGFPE,  signalHandler);
     signal(SIGILL,  signalHandler);
@@ -1759,6 +1771,10 @@ void initMisc() {
     game.editorsView.boxMargin = GAMEPLAY::CAMERA_BOX_MARGIN;
     
     game.controls.setGameState(CONTROLS_GAME_STATE_MENUS);
+
+    //Reset variables that could have been changed from restarting.
+    game.shouldRestart = false;
+    game.isGameRunning = true;
 }
 
 

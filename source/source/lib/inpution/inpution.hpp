@@ -269,6 +269,7 @@ public:
     bool releaseInput(const InputSource& inputSource);
     bool releaseInputs(ActionTypeId actionTypeId, int playerNrFilter);
     bool resetStates();
+    bool reset();
     
     //- Auxiliary -
     

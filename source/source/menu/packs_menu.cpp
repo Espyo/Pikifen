@@ -30,6 +30,25 @@ const string GUI_FILE_NAME = "packs_menu";
 
 
 /**
+ * @brief Returns whether the changes to packs requires a restart
+ */
+bool PacksMenu::changesRequireRestart(){
+    //Never restart in expoMode
+    if(game.options.advanced.expoMode) {
+        return false;
+    }
+
+    if(game.options.packs.order != packOrder) {
+        return true;
+    }
+    if(game.options.packs.disabled != packsDisabled) {
+        return true;
+    }
+
+    return false;
+}
+
+/**
  * @brief Changes the info that's being shown about the currently-selected
  * pack.
  *
@@ -98,6 +117,8 @@ void PacksMenu::changeInfo(int idx) {
  * @brief Initializes the main GUI.
  */
 void PacksMenu::initGuiMain() {
+    bool isInGameplay = game.getCurStateName() == game.states.gameplay->getName();
+
     //Back button.
     gui.backItem =
         new ButtonGuiItem(
@@ -105,9 +126,10 @@ void PacksMenu::initGuiMain() {
     );
     gui.backItem->onActivate =
     [this] (float, float) {
+        bool needsRestart = changesRequireRestart();
         game.options.packs.order = packOrder;
         game.options.packs.disabled = packsDisabled;
-        saveOptions();
+        saveOptions(false, needsRestart);
         leave();
     };
     gui.backItem->onGetTooltip =
@@ -182,13 +204,22 @@ void PacksMenu::initGuiMain() {
             } else {
                 packsDisabled.push_back(packOrder[p]);
             }
-            triggerRestartWarning();
+            updateRestartWarning();
+        };
+        check->onDrawP =
+        [check, isInGameplay] (const DrawInfo & draw) {
+            DrawInfo newDraw = draw;
+            if(isInGameplay) {
+                newDraw.tint.a = 0;
+            }
+            check->defDrawCode(newDraw);
         };
         check->onFocused = [p, this] () { changeInfo((int) p); };
         check->onGetTooltip =
         [] () {
             return "Enable or disable this pack.";
         };
+        check->setInteractable(!isInGameplay);
         packsList->addChild(check);
         gui.addItemP(check);
         packChecks.push_back(check);
@@ -204,11 +235,15 @@ void PacksMenu::initGuiMain() {
                 )
             );
             upButton->onDrawP =
-            [upButton] (const DrawInfo & draw) {
-                upButton->defDrawCode(draw);
+            [upButton, isInGameplay] (const DrawInfo & draw) {
+                DrawInfo newDraw = draw;
+                if(isInGameplay) {
+                    newDraw.tint.a = 0;
+                }
+                upButton->defDrawCode(newDraw);
                 drawBitmapInBox(
-                    game.sysContent.bmpArrowUp, draw.center,
-                    draw.size * 0.80f, true, true, 0.0f, draw.tint
+                    game.sysContent.bmpArrowUp, newDraw.center,
+                    newDraw.size * 0.80f, true, true, 0.0f, newDraw.tint
                 );
             };
             upButton->onActivate =
@@ -222,7 +257,7 @@ void PacksMenu::initGuiMain() {
                 packBullets[p - 1]->startJuiceAnimation(
                     GuiItem::JUICE_TYPE_GROW_TEXT_MEDIUM
                 );
-                triggerRestartWarning();
+                updateRestartWarning();
                 populatePacksList();
             };
             upButton->onFocused = [p, this] () { changeInfo((int) p); };
@@ -230,6 +265,7 @@ void PacksMenu::initGuiMain() {
             [] () {
                 return "Move up on the list (make it be loaded earlier).";
             };
+            upButton->setInteractable(!isInGameplay);
             packsList->addChild(upButton);
             gui.addItemP(upButton);
         }
@@ -245,11 +281,15 @@ void PacksMenu::initGuiMain() {
                 )
             );
             downButton->onDrawP =
-            [downButton] (const DrawInfo & draw) {
-                downButton->defDrawCode(draw);
+            [downButton, isInGameplay] (const DrawInfo & draw) {
+                DrawInfo newDraw = draw;
+                if(isInGameplay) {
+                    newDraw.tint.a = 0;
+                }
+                downButton->defDrawCode(newDraw);
                 drawBitmapInBox(
-                    game.sysContent.bmpArrowDown, draw.center,
-                    draw.size * 0.80f, true, true, 0.0f, draw.tint
+                    game.sysContent.bmpArrowDown, newDraw.center,
+                    newDraw.size * 0.80f, true, true, 0.0f, newDraw.tint
                 );
             };
             downButton->onActivate =
@@ -263,7 +303,7 @@ void PacksMenu::initGuiMain() {
                 packBullets[p + 1]->startJuiceAnimation(
                     GuiItem::JUICE_TYPE_GROW_TEXT_MEDIUM
                 );
-                triggerRestartWarning();
+                updateRestartWarning();
                 populatePacksList();
             };
             downButton->onFocused = [p, this] () { changeInfo((int) p); };
@@ -271,6 +311,7 @@ void PacksMenu::initGuiMain() {
             [] () {
                 return "Move down on the list (make it be loaded later).";
             };
+            downButton->setInteractable(!isInGameplay);
             packsList->addChild(downButton);
             gui.addItemP(downButton);
         }
@@ -355,8 +396,8 @@ void PacksMenu::initGuiMain() {
     //Restart warning text.
     warningText =
         new TextGuiItem(
-        "You may need to leave this menu and then restart for some of "
-        "the changes to take effect.",
+        "The game will restart after leaving "
+        "this menu to apply your changes.",
         game.sysContent.fntStandard, COLOR_WHITE, ALLEGRO_ALIGN_LEFT
     );
     warningText->visible = false;
@@ -438,11 +479,14 @@ void PacksMenu::populatePacksList() {
 
 
 /**
- * @brief Triggers the restart warning.
+ * @brief Updates the visibility of the restart warning.
  */
-void PacksMenu::triggerRestartWarning() {
-    if(!warningText->visible) {
-        warningText->visible = true;
+void PacksMenu::updateRestartWarning() {
+    bool shouldBeVisible = 
+        changesRequireRestart();
+       
+    if(shouldBeVisible != warningText->visible) {
+        warningText->visible = shouldBeVisible;
         warningText->startJuiceAnimation(
             GuiItem::JUICE_TYPE_GROW_TEXT_ELASTIC_MEDIUM
         );

@@ -261,6 +261,15 @@ vector<Inpution::Bind>& ControlsMediator::getBinds() {
 
 
 /**
+ * @brief Fully reset the controls state, for restarting the game.
+ */
+void ControlsMediator::reset() {
+    mgr.reset();
+    playerActionTypes.clear();
+}
+
+
+/**
  * @brief Finds the first registered control bind for player 1 that matches
  * the requested action. Returns an empty bind if none is found.
  *

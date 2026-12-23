@@ -99,6 +99,8 @@ private:
     void changeInfo(int idx);
     void initGuiMain();
     void populatePacksList();
-    void triggerRestartWarning();
+    void updateRestartWarning();
+
+    bool changesRequireRestart();
     
 };

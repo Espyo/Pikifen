@@ -452,9 +452,10 @@ public:
         const Inpution::InputSource& inputSource, bool nowOnly
     );
     void stopIgnoringActions();
-    
+  
     //- Specific features -
     
+    void reset();
     void reinsertAction(const Inpution::Action& action);
     void releaseEverything();
     void releaseInput(const Inpution::InputSource& inputSource);
@@ -462,7 +463,7 @@ public:
     void setOptions(const Inpution::ManagerOptions& options);
     
     //- Auxiliary -
-    
+
     bool actionTypesShareInputSource(
         const vector<PLAYER_ACTION_TYPE> actionTypes
     ) const;
