@@ -596,6 +596,19 @@ bool Manager::resetStates() {
 
 
 /**
+ * @brief Entirely resets the manager's state, including options and binds.
+ *
+ * @return Whether it succeeded.
+ */
+bool Manager::reset() {
+    //Hardware manager is fully reset in resetStates();
+    resetStates();
+    translator.reset();
+    options = ManagerOptions();
+}
+
+
+/**
  * @brief Sets which game state to use from here on out, given its name. An
  * empty string is the default game state name when no game state is specified.
  * Changing to a different game state is useful when you want the previous

@@ -261,12 +261,11 @@ vector<Inpution::Bind>& ControlsMediator::getBinds() {
 
 
 /**
- * @brief Resets the state to reinitialize.
+ * @brief Fully reset the controls state, for restarting the game.
  */
-void ControlsMediator::cleanup() {
-    releaseEverything();
+void ControlsMediator::reset() {
+    mgr.reset();
     playerActionTypes.clear();
-    getBinds().clear();
 }
 
 

@@ -455,7 +455,7 @@ public:
   
     //- Specific features -
     
-    void cleanup();
+    void reset();
     void reinsertAction(const Inpution::Action& action);
     void releaseEverything();
     void releaseInput(const Inpution::InputSource& inputSource);

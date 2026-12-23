@@ -112,7 +112,7 @@ void destroyMisc() {
     }
     game.missionEndCondTypes.clear();
 
-    game.controls.cleanup();
+    game.controls.reset();
 }
 
 
