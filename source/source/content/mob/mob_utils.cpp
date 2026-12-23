@@ -1335,17 +1335,23 @@ float calculateMobPhysicalSpan(
  * @param firstStateOverride If this is INVALID, use the first state
  * index defined in the mob's FSM struct, or the standard first state index.
  * Otherwise, use this.
+ * @param z Initial z position of the mob. If LARGE_FLOAT, create the mob on the floor. 
  * @return The new mob.
  */
 Mob* createMob(
     MobCategory* category, const Point& center, MobType* type,
     Angle angle, const string& varsStr,
     std::function<void(Mob*)> codeAfterCreation,
-    size_t firstStateOverride
+    size_t firstStateOverride, const float z
 ) {
     //Create the mob from the category.
     Mob* mPtr = category->createMob(center, type, angle);
     
+    //Set the z position if necessary.
+    if(z == LARGE_FLOAT) {
+        mPtr->bottomZ = z;
+    }
+
     //Immediate post-creation logic, if any.
     if(codeAfterCreation) {
         codeAfterCreation(mPtr);
