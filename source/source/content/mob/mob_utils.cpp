@@ -1348,8 +1348,7 @@ Mob* createMob(
     Mob* mPtr = category->createMob(center, type, angle);
     
     //Set the z position if necessary.
-    //Use slight padding for floating point inaccuracies.
-    if((z - 1.0f) <= LARGE_FLOAT) {
+    if(z == LARGE_FLOAT) {
         mPtr->bottomZ = z;
     }
 
