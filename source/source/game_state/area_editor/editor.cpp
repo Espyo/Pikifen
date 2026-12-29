@@ -2868,9 +2868,19 @@ void AreaEditor::load() {
     vector<CONTENT_TYPE> {
         CONTENT_TYPE_PARTICLE_GEN,
         CONTENT_TYPE_STATUS_TYPE,
+    },
+    CONTENT_LOAD_LEVEL_BASIC
+    );
+    game.content.loadAll(
+    vector<CONTENT_TYPE> {
+        CONTENT_TYPE_LIQUID,
+    },
+    CONTENT_LOAD_LEVEL_EDITOR
+    );
+    game.content.loadAll(
+    vector<CONTENT_TYPE> {
         CONTENT_TYPE_SPIKE_DAMAGE_TYPE,
         CONTENT_TYPE_GLOBAL_ANIMATION,
-        CONTENT_TYPE_LIQUID,
         CONTENT_TYPE_SPRAY_TYPE,
         CONTENT_TYPE_HAZARD,
         CONTENT_TYPE_MOB_ANIMATION,

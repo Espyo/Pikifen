@@ -545,7 +545,7 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
         }
     }
 
-    if(level >= CONTENT_LOAD_LEVEL_FULL) {
+    if(level >= CONTENT_LOAD_LEVEL_EDITOR) {
         if(overlayTextureNode) {
             overlayTextureBmp =
                 game.content.bitmaps.list.get(
