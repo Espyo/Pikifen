@@ -9,9 +9,9 @@ distortion_amount = 14 4
 distortion_density = 2
 radar_color = 32 64 180
 shine_color = 255 255 255 255
-shine_max_threshold = 0.95
+shine_max_threshold = 0.9
 shine_min_threshold = 0.75
 
 maker = Espyo
-version = 1.0.0
+version = 1.1.0
 engine_version = 1.0.0

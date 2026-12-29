@@ -742,7 +742,7 @@ void drawLiquid(
         al_set_shader_float_vector("liquid_tex_tint", 4, &overlayTint[0], 1);
     }
     al_set_shader_float("area_time", time * lPtr->animSpeed);
-    al_set_shader_float("alpha", drainAlpha);
+    al_set_shader_float("fill_level", drainAlpha);
     al_set_shader_float_vector("sector_scroll", 2, &sectorScroll[0], 1);
     al_set_shader_float("shine_min_threshold", lPtr->shineMinThreshold);
     al_set_shader_float("shine_max_threshold", lPtr->shineMaxThreshold);
