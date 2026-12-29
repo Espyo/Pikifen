@@ -174,7 +174,17 @@ public:
     //Whether it can be chilled and frozen.
     bool canFreeze = false;
 
-    //TODO, also add a frozen texture bitmap.
+    //When it freezes, continuously applies this status to all mobs in
+    //the liquid. nullptr to not apply any status.
+    StatusType* freezeMobStatus = nullptr;
+
+    //Texture to display when frozen.
+    ALLEGRO_BITMAP* frozenTextureBmp = nullptr;
+
+    //Texture to display when frozen, but cracking.
+    ALLEGRO_BITMAP* frozenCrackedTextureBmp = nullptr;
+
+    //Texture to place above the liquid. Get's distorted with the floor.
     ALLEGRO_BITMAP* overlayTextureBmp = nullptr;
 
     //Speed the overlay texture scrolls at.
@@ -185,10 +195,6 @@ public:
 
     //Color of the overlay texture.
     ALLEGRO_COLOR overlayTint = COLOR_WHITE;
-    
-    //When it freezes, continuously applies this status to all mobs in
-    //the liquid. nullptr to not apply any status.
-    StatusType* freezeMobStatus = nullptr;
     
     
     //--- Public function declarations ---

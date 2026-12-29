@@ -513,14 +513,20 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
     //Standard data.
     ReaderSetter lRS(node);
     string freezeMobStatusStr;
+    string frozenTextureStr;
+    string frozenCrackedTextureStr;
     string overlayTextureStr;
     DataNode* freezeMobStatusNode = nullptr;
+    DataNode* frozenTextureNode = nullptr;
+    DataNode* frozenCrackedTextureNode = nullptr;
     DataNode* overlayTextureNode = nullptr;
 
     lRS.set("animation_speed", animSpeed);
     lRS.set("body_color", bodyColor);
     lRS.set("can_freeze", canFreeze);
     lRS.set("freeze_mob_status", freezeMobStatusStr, &freezeMobStatusNode);
+    lRS.set("frozen_texture", frozenTextureStr, &frozenTextureNode);
+    lRS.set("frozen_cracking_texture", frozenCrackedTextureStr, &frozenCrackedTextureNode);
     lRS.set("distortion_amount", distortionAmount);
     lRS.set("distortion_density", distortionDensity);
     lRS.set("overlay_texture", overlayTextureStr, &overlayTextureNode);
@@ -550,6 +556,20 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
             overlayTextureBmp =
                 game.content.bitmaps.list.get(
                     overlayTextureStr, overlayTextureNode
+                );
+        }
+    }
+    if(level >= CONTENT_LOAD_LEVEL_FULL) {
+        if(frozenTextureNode) {
+            frozenTextureBmp =
+                game.content.bitmaps.list.get(
+                    frozenTextureStr, frozenTextureNode
+                );
+        }
+        if(frozenCrackedTextureNode) {
+            frozenCrackedTextureBmp =
+                game.content.bitmaps.list.get(
+                    frozenCrackedTextureStr, frozenCrackedTextureNode
                 );
         }
     }

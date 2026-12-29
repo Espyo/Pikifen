@@ -2239,7 +2239,9 @@ void GameplayState::drawWorldComponents(
             }
             if(mustDrawIce) {
                 drawSectorIce(
-                    cPtr->sectorPtr, Point(), 1.0f, LIQUID::FREEZING_ALPHA,
+                    cPtr->sectorPtr, 
+                    cPtr->sectorPtr->liquid->hazard->associatedLiquid,
+                    Point(), 1.0f, LIQUID::FREEZING_ALPHA,
                     frozenThawEffectAlpha, frozenFlashEffectAlpha, cracked
                 );
             }

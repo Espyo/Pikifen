@@ -1387,6 +1387,7 @@ void drawPlayerActionInputSourceIcon(
  * @brief Draws a sector as an ice sheet.
  *
  * @param sPtr Pointer to the sector.
+ * @param lPtr Pointer to the sector's liquid type.
  * @param where X and Y offset.
  * @param scale Scale the sector by this much.
  * @param alpha Draw the texture at this alpha [0 - 1].
@@ -1397,7 +1398,7 @@ void drawPlayerActionInputSourceIcon(
  * @param cracked If true, use the cracked texture.
  */
 void drawSectorIce(
-    Sector* sPtr, const Point& where, float scale, float alpha,
+    Sector* sPtr, LiquidType* lPtr, const Point& where, float scale, float alpha,
     float thawEffectAlpha, float flashEffectAlpha, bool cracked
 ) {
     if(!sPtr) return;
@@ -1432,8 +1433,8 @@ void drawSectorIce(
     al_draw_prim(
         av, nullptr,
         cracked ?
-        game.sysContent.bmpFrozenLiquidCracked :
-        game.sysContent.bmpFrozenLiquid,
+        lPtr->frozenCrackedTextureBmp :
+        lPtr->frozenTextureBmp,
         0, (int) nVertexes, ALLEGRO_PRIM_TRIANGLE_LIST
     );
     
