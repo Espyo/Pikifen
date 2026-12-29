@@ -738,6 +738,7 @@ void drawLiquid(
         };
         al_set_shader_int_vector("liquid_bmp_size", 2, &overlayTexSize[0], 1);
         al_set_shader_float_vector("liquid_bmp_scroll_speed", 2, &overlayScrollSpeed[0], 1);
+        al_set_shader_float("liquid_tex_scale", lPtr->overlayScale);
         al_set_shader_float_vector("liquid_tex_tint", 4, &overlayTint[0], 1);
     }
     al_set_shader_float("area_time", time * lPtr->animSpeed);

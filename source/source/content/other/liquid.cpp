@@ -524,6 +524,7 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
     lRS.set("distortion_amount", distortionAmount);
     lRS.set("distortion_density", distortionDensity);
     lRS.set("overlay_texture", overlayTextureStr, &overlayTextureNode);
+    lRS.set("overlay_scale", overlayScale);
     lRS.set("overlay_scroll_speed", overlayScrollSpeed);
     lRS.set("overlay_tint", overlayTint);
     lRS.set("radar_color", radarColor);

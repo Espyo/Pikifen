@@ -272,6 +272,9 @@ uniform sampler2D liquid_tex;
 //Color of the water's surface.
 uniform vec4 liquid_tex_tint;
 
+//Color of the water's surface.
+uniform float liquid_tex_scale;
+
 //Dimensions of the liquid texture.
 uniform ivec2 liquid_bmp_size;
 
@@ -481,8 +484,8 @@ void main() {
     //Put the texture over top. This uses normal blending.
     if(has_liquid_tex) {
         vec2 coords = vec2 (
-            (world_coords.x + final_noise_value.x - area_time * liquid_bmp_scroll_speed.x) / float(liquid_bmp_size.x),
-            (world_coords.y + final_noise_value.y - area_time * liquid_bmp_scroll_speed.y) / float(liquid_bmp_size.y)
+            (world_coords.x + final_noise_value.x - area_time * liquid_bmp_scroll_speed.x) / (float(liquid_bmp_size.x) * liquid_tex_scale),
+            (world_coords.y + final_noise_value.y - area_time * liquid_bmp_scroll_speed.y) / (float(liquid_bmp_size.y) * liquid_tex_scale)
         );
         vec4 overlay_tex = texture(liquid_tex, fract(coords));
         overlay_tex.r *= liquid_tex_tint.r;

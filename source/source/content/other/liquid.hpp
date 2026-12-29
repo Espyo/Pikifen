@@ -180,6 +180,9 @@ public:
     //Speed the overlay texture scrolls at.
     Point overlayScrollSpeed = Point(0.0f, 3.0f);
 
+    //Overlay texture scale.
+    float overlayScale = 1.0f;
+
     //Color of the overlay texture.
     ALLEGRO_COLOR overlayTint = COLOR_WHITE;
     
