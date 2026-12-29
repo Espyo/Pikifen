@@ -98,10 +98,10 @@
          id="stop970" /></linearGradient><linearGradient
        id="Olimar_glove-2"
        inkscape:label="Olimar_wrist"><stop
-         style="stop-color:#ba1a1a;stop-opacity:1;"
+         style="stop-color:#d12a2a;stop-opacity:1;"
          offset="0"
          id="stop274" /><stop
-         style="stop-color:#ba1a1a;stop-opacity:1;"
+         style="stop-color:#d12a2a;stop-opacity:1;"
          offset="0.66666567"
          id="stop275" /><stop
          style="stop-color:#2c2c2c;stop-opacity:1;"
@@ -7842,8 +7842,8 @@
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
      inkscape:zoom="1.2391205"
-     inkscape:cx="264.70389"
-     inkscape:cy="119.43956"
+     inkscape:cx="349.4414"
+     inkscape:cy="162.21183"
      inkscape:document-units="px"
      inkscape:current-layer="layer2"
      showgrid="true"
