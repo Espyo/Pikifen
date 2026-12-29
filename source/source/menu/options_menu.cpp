@@ -562,26 +562,26 @@ void OptionsMenu::addNewShortcutItems(unsigned char idx) {
  */
 bool OptionsMenu::changesRequireRestart() {
 
-    //Expo mode, never restart.
     if(game.options.advanced.expoMode) {
+        //Expo mode, never restart.
         return false;
     }
 
-    //Restart if target window size changed.
     if(
         al_get_display_height(game.display) != game.options.graphics.intendedWinH ||
         al_get_display_width(game.display) != game.options.graphics.intendedWinW
     ) {
+        //Restart if target window size changed.
         return true;
     }
 
-    //Restart if we want to be in fullscreen.
     if(
         hasFlag(
             al_get_display_flags(game.display), 
             ALLEGRO_FULLSCREEN | ALLEGRO_FULLSCREEN_WINDOW
         ) != game.options.graphics.intendedWinFullscreen
     ) {
+        //Restart if fullscreen settings changed.
         return true;
     }
 
@@ -1287,13 +1287,21 @@ void OptionsMenu::initGuiGraphicsPage() {
     graphicsGui.addItemP(camShakeMultPicker, "cam_shake_mult");
     
     //Warning text.
+
+    string warningTextContents = 
+        "The game will restart after leaving "
+        "this menu to apply your changes.";
+    if(isInGameplay) {
+        warningTextContents =
+            "Some settings are unavailable "
+            "unless you are in the main menu.";
+    }
     warningText =
         new TextGuiItem(
-        "The game will restart after leaving "
-        "this menu to apply your changes.",
+        warningTextContents,
         game.sysContent.fntStandard, COLOR_WHITE, ALLEGRO_ALIGN_CENTER
     );
-    warningText->visible = false;
+    warningText->visible = isInGameplay;
     graphicsGui.addItemP(warningText, "restart_warning");
     
     //Tooltip text.
@@ -1572,7 +1580,7 @@ void OptionsMenu::initGuiTopPage() {
     );
     topGui.backItem->onActivate =
     [this] (float, float) {
-        saveOptions(true, warningText->visible);
+        saveOptions(true, changesRequireRestart());
         leave();
     };
     topGui.backItem->onGetTooltip =
@@ -2034,9 +2042,9 @@ void OptionsMenu::tick(float deltaT) {
  * @brief Updates the visibility of the restart warning.
  */
 void OptionsMenu::updateRestartWarning() {
-    //These options require a restart to apply, so only check these.
-    //Never restart in expo mode.
-    bool shouldBeVisible = changesRequireRestart();
+    //Visible if we need to restart or show a tooltip for why options are disabled.
+    bool shouldBeVisible = changesRequireRestart() || 
+        game.getCurStateName() == game.states.gameplay->getName();
 
     if(warningText->visible != shouldBeVisible) {
         warningText->visible = shouldBeVisible;

@@ -605,6 +605,7 @@ bool Manager::reset() {
     resetStates();
     translator.reset();
     options = ManagerOptions();
+    return true;
 }
 
 

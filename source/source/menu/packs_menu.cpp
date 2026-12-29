@@ -394,13 +394,20 @@ void PacksMenu::initGuiMain() {
     gui.addItemP(packVersionText, "pack_version");
     
     //Restart warning text.
+    string warningTextContents = 
+        "The game will restart after leaving "
+        "this menu to apply your changes.";
+    if(isInGameplay) {
+        warningTextContents =
+            "Changing packs is unavailable "
+            "unless you are in the main menu.";
+    }
     warningText =
         new TextGuiItem(
-        "The game will restart after leaving "
-        "this menu to apply your changes.",
+        warningTextContents,
         game.sysContent.fntStandard, COLOR_WHITE, ALLEGRO_ALIGN_LEFT
     );
-    warningText->visible = false;
+    warningText->visible = isInGameplay;
     gui.addItemP(warningText, "restart_warning");
     
     //Open folder button.
@@ -482,8 +489,8 @@ void PacksMenu::populatePacksList() {
  * @brief Updates the visibility of the restart warning.
  */
 void PacksMenu::updateRestartWarning() {
-    bool shouldBeVisible = 
-        changesRequireRestart();
+    bool shouldBeVisible = changesRequireRestart() || 
+        game.getCurStateName() == game.states.gameplay->getName();
        
     if(shouldBeVisible != warningText->visible) {
         warningText->visible = shouldBeVisible;
