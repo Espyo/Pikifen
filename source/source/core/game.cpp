@@ -279,23 +279,23 @@ void Game::globalHandleAllegroOtherEvent(const ALLEGRO_EVENT& ev) {
  * @return Whether gameplay logic can run this frame.
  */
 bool Game::handleStateLoading() {
-    //We need to load the current state. Start the loading thread.
     if(!curState->loading && !curState->loaded) {
+        //We need to load the current state. Start the loading thread.
         curState->loading = true;
         loadingThread = al_create_thread(loadStateThreaded, curState);
         al_start_thread(loadingThread);
     }
 
-    //We have finished loading. Destroy the loading thread.
     if(curState->loaded && curState->loading) {
+        //We have finished loading. Destroy the loading thread.
         curState->loading = false;
         al_join_thread(loadingThread, NULL);
         al_convert_memory_bitmaps();
         al_destroy_thread(loadingThread);
     }
 
-    //Currently loading. Draw a loading screen.
     if(curState->loading) {
+        //Currently loading. Draw a loading screen.
         if(game.curArea == nullptr) {
             drawLoadingScreen("", "", "", 1.0);
         } else {
