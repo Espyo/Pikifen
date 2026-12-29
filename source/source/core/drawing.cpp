@@ -667,7 +667,9 @@ void drawLiquid(
         lPtr->overlayScrollSpeed.y
     };
     
-    //TODO Uncomment when liquids use foam edges.
+    //TODO Implement shader-side foam rendering.
+    //This was previously functional in the initial pull request, but was taken out
+    //since general sector shadows were not shader side.
     /*
      * We need to get a list of edges that the shader needs to check,
      * this can extend to other sectors whenever a liquid occupies more
@@ -736,8 +738,8 @@ void drawLiquid(
             al_get_bitmap_width(lPtr->overlayTextureBmp),
             al_get_bitmap_height(lPtr->overlayTextureBmp)
         };
-        al_set_shader_int_vector("liquid_bmp_size", 2, &overlayTexSize[0], 1);
-        al_set_shader_float_vector("liquid_bmp_scroll_speed", 2, &overlayScrollSpeed[0], 1);
+        al_set_shader_int_vector("liquid_tex_size", 2, &overlayTexSize[0], 1);
+        al_set_shader_float_vector("liquid_tex_scroll_speed", 2, &overlayScrollSpeed[0], 1);
         al_set_shader_float("liquid_tex_scale", lPtr->overlayScale);
         al_set_shader_float_vector("liquid_tex_tint", 4, &overlayTint[0], 1);
     }

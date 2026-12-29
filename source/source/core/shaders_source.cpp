@@ -276,10 +276,10 @@ uniform vec4 liquid_tex_tint;
 uniform float liquid_tex_scale;
 
 //Dimensions of the liquid texture.
-uniform ivec2 liquid_bmp_size;
+uniform ivec2 liquid_tex_size;
 
 //Scroll speed of the liquid texture.
-uniform vec2 liquid_bmp_scroll_speed;
+uniform vec2 liquid_tex_scroll_speed;
 
 
 
@@ -413,7 +413,7 @@ void main() {
     //--- Basics ---
     vec2 world_coords = floor_tex_to_world_coords(varying_texcoord) - sector_scroll * area_time;
 
-    //Calculate simplex noise effects.
+    //Calculate simplex noise effects. Uses a variety of magic numbers that make the input variables make more sense.
     float raw_noise_value = simplex_noise(world_coords, 0.002 * distortion_scale, vec2(1.3, 1.7), 0.3);
     vec2 final_noise_value = vec2(raw_noise_value, raw_noise_value);
 
@@ -441,8 +441,8 @@ void main() {
     if(has_liquid_tex) {
         //We need to get texture coordinates, but they need to be in respect of this texture, not the floor texture. 
         vec2 coords = vec2 (
-            (world_coords.x + final_noise_value.x - area_time * liquid_bmp_scroll_speed.x) / (float(liquid_bmp_size.x) * liquid_tex_scale),
-            (world_coords.y + final_noise_value.y - area_time * liquid_bmp_scroll_speed.y) / (float(liquid_bmp_size.y) * liquid_tex_scale)
+            (world_coords.x + final_noise_value.x - area_time * liquid_tex_scroll_speed.x) / (float(liquid_tex_size.x) * liquid_tex_scale),
+            (world_coords.y + final_noise_value.y - area_time * liquid_tex_scroll_speed.y) / (float(liquid_tex_size.y) * liquid_tex_scale)
         );
         //Sample and tint texture.
         vec4 overlay_tex = multVec4(texture(liquid_tex, fract(coords)), liquid_tex_tint);
