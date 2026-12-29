@@ -1191,7 +1191,9 @@ void PikminNestType::createColormap() {
     //Create the texture.
     ALLEGRO_BITMAP* oldTargetBmp = al_get_target_bitmap();
     int oldBmpFlags = al_get_new_bitmap_flags();
-    al_set_new_bitmap_flags(0); //Prevents automatic smoothing -- leads to gaps.
+    //Clear any preset flags, as the smoothing they add leads to gaps.
+    //Since this function should only run on a separate thread, we need to add ALLEGRO_CONVERT_BITMAP
+    al_set_new_bitmap_flags(ALLEGRO_CONVERT_BITMAP);
     int bitmapSize = pikTypes.size() * 50;
     menuColormap = al_create_bitmap(bitmapSize, 1);
     al_set_target_bitmap(menuColormap);

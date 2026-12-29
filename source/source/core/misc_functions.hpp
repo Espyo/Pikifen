@@ -101,6 +101,7 @@ ALLEGRO_BITMAP* getBackBufferOpaqueCopy();
 Mob* getClosestMobToMouseCursor(
     const Viewport& view, bool mustHaveHealth = false
 );
+int getDefaultBitmapFlags();
 void getEdgeOffsetEdgeInfo(
     Edge* ePtr, Vertex* endVertex, unsigned char endIdx,
     Angle edgeProcessAngle,
