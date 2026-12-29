@@ -513,13 +513,16 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
     //Standard data.
     ReaderSetter lRS(node);
     string freezeMobStatusStr;
+    string overlayTextureStr;
     DataNode* freezeMobStatusNode = nullptr;
-    
+    DataNode* overlayTextureNode = nullptr;
+
     lRS.set("animation_speed", animSpeed);
     lRS.set("body_color", bodyColor);
     lRS.set("can_freeze", canFreeze);
     lRS.set("freeze_mob_status", freezeMobStatusStr, &freezeMobStatusNode);
     lRS.set("distortion_amount", distortionAmount);
+    lRS.set("overlay_texture", overlayTextureStr, &overlayTextureNode);
     lRS.set("radar_color", radarColor);
     lRS.set("shine_color", shineColor);
     lRS.set("shine_max_threshold", shineMaxThreshold);
@@ -535,6 +538,15 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
                 "Unknown status type \"" + freezeMobStatusStr + "\"!",
                 freezeMobStatusNode
             );
+        }
+    }
+
+    if(level >= CONTENT_LOAD_LEVEL_FULL) {
+        if(overlayTextureNode) {
+            overlayTextureBmp =
+                game.content.bitmaps.list.get(
+                    overlayTextureStr, overlayTextureNode
+                );
         }
     }
 }

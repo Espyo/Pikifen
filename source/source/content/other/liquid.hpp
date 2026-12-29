@@ -170,6 +170,9 @@ public:
     
     //Whether it can be chilled and frozen.
     bool canFreeze = false;
+
+    //TODO, also add a frozen texture bitmap.
+    ALLEGRO_BITMAP* overlayTextureBmp = nullptr;
     
     //When it freezes, continuously applies this status to all mobs in
     //the liquid. nullptr to not apply any status.

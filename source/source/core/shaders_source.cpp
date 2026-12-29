@@ -241,23 +241,34 @@ uniform float shine_max_threshold;
 //Alpha of the liquid [0 - 1].
 uniform float alpha;
 
-//Translation of the floor texture underneath the water.
+//Translation of the floor texture underneath the liquid.
 uniform vec2 tex_translation;
 
-//Scale of the floor texture underneath the water.
+//Scale of the floor texture underneath the liquid.
 uniform vec2 tex_scale;
 
-//Rotation of the floor texture underneath the water.
+//Rotation of the floor texture underneath the liquid.
 uniform float tex_rotation;
 
 //How far the sector has scrolled by.
 uniform vec2 sector_scroll;
 
-//The Allegro texture for the floor underneath the water.
+//The Allegro texture for the floor underneath the liquid.
 uniform sampler2D al_tex;
 
 //Dimensions of the floor texture.
 uniform ivec2 bmp_size;
+
+//Whether to render the liquid texture.
+uniform bool has_liquid_tex;
+
+//The Allegro texture for the liquid's texture.
+//Expected to have tiling set.
+uniform sampler2D liquid_tex;
+
+//Dimensions of the liquid texture.
+uniform ivec2 liquid_bmp_size;
+
 
 
 /*
@@ -398,7 +409,7 @@ vec2 rotate(vec2 xy, float rotation) {
 }
 
 //Converts texture coordinates to world coordinates.
-vec2 tex_to_world_coords(vec2 xy) {
+vec2 floor_tex_to_world_coords(vec2 xy) {
     vec2 result = xy;
     result += tex_translation;
     result *= tex_scale;
@@ -407,13 +418,13 @@ vec2 tex_to_world_coords(vec2 xy) {
 }
 
 //Converts world coordinates to texture coordinates.
-vec2 world_to_tex_coords(vec2 xy) {
-    vec2 result =
+vec2 world_to_floor_tex_coords(vec2 xy, vec2 size) {
+    vec2 rotatedCoords = rotate(xy, tex_rotation);
+    return
         vec2(
-            (varying_texcoord.x + xy.x) / float(bmp_size.x),
-            (-varying_texcoord.y + xy.y) / float(bmp_size.y)
+            (varying_texcoord.x + rotatedCoords.x) / float(size.x),
+            (-varying_texcoord.y + rotatedCoords.y) / float(size.y)
         );
-    return result;
 }
 
 /*
@@ -426,9 +437,9 @@ void main() {
     //--- Basics ---
 
     //Define some variables that'll be used throughout the shader.
-    vec2 world_coords = tex_to_world_coords(varying_texcoord);
+    vec2 world_coords = floor_tex_to_world_coords(varying_texcoord);
     vec2 noise_func_step = vec2(1.3, 1.7);
-    float noise_func_scale = 0.01;
+    float noise_func_scale = 0.002;
 
     //Calculate simplex noise effects.
     float raw_noise_value = simplex_noise(world_coords - sector_scroll * area_time, noise_func_scale, noise_func_step, 0.3);
@@ -438,10 +449,9 @@ void main() {
     final_noise_value.x *= alpha;
     final_noise_value.y *= distortion_amount.y;
     final_noise_value.y *= alpha;
-    final_noise_value = rotate(final_noise_value, tex_rotation);
 
     //Now that we have the noise value, let's fetch the texture coords.
-    vec2 target_tex_coords = world_to_tex_coords(final_noise_value);
+    vec2 target_tex_coords = world_to_floor_tex_coords(final_noise_value * 0.5f, bmp_size);
 
     //Get our base texture, and tint it with the sector's tint.
     vec4 final_pixel = texture(al_tex, target_tex_coords);
@@ -458,6 +468,20 @@ void main() {
     final_pixel.r = final_pixel.r + (surface_color.r - final_pixel.r) * liq_alpha;
     final_pixel.g = final_pixel.g + (surface_color.g - final_pixel.g) * liq_alpha;
     final_pixel.b = final_pixel.b + (surface_color.b - final_pixel.b) * liq_alpha;
+
+    //Put the texture over top. This uses normal blending.
+    if(has_liquid_tex) {
+        vec2 coords = vec2 (
+            (world_coords.x + final_noise_value.x) / float(liquid_bmp_size.x),
+            (world_coords.y + final_noise_value.y - area_time * 2) / float(liquid_bmp_size.y)
+        );
+        vec4 overlay_tex = texture(liquid_tex, fract(coords));
+
+        final_pixel.r = overlay_tex.r * overlay_tex.a + final_pixel.r * (1 - overlay_tex.a);
+        final_pixel.g = overlay_tex.g * overlay_tex.a + final_pixel.g *  (1 - overlay_tex.a);
+        final_pixel.b = overlay_tex.b * overlay_tex.a + final_pixel.b *  (1 - overlay_tex.a);
+        final_pixel.a = overlay_tex.a + (1 - overlay_tex.a) * final_pixel.a;
+    }
 
 
     //--- Random caustic shines ---
@@ -500,7 +524,6 @@ void main() {
     final_pixel.g = final_pixel.g + (shine_color.g - final_pixel.g) * shine_scale;
     final_pixel.b = final_pixel.b + (shine_color.b - final_pixel.b) * shine_scale;
 
-    // TODO: remove these two lines when edge foam becomes shader-side.
     frag_color = final_pixel;
 }
 

@@ -719,6 +719,15 @@ void drawLiquid(
     //Set up the shader.
     ALLEGRO_SHADER* liqShader = game.shaders.getShader(SHADER_TYPE_LIQUID);
     al_use_shader(liqShader);
+    al_set_shader_bool("has_liquid_tex", lPtr->overlayTextureBmp != nullptr);
+    if(lPtr->overlayTextureBmp) {
+        al_set_shader_sampler("liquid_tex", lPtr->overlayTextureBmp, 1);
+        int overlay_tex_size[2] = {
+            al_get_bitmap_width(lPtr->overlayTextureBmp),
+            al_get_bitmap_height(lPtr->overlayTextureBmp)
+        };
+        al_set_shader_int_vector("liquid_bmp_size", 2, &overlay_tex_size[0], 1);
+    }
     al_set_shader_float("area_time", time * lPtr->animSpeed);
     al_set_shader_float("alpha", drainAlpha);
     al_set_shader_float_vector("sector_scroll", 2, &sectorScroll[0], 1);
