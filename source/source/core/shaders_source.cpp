@@ -226,6 +226,9 @@ uniform float area_time;
 //Multiply the general distortion by this much.
 uniform vec2 distortion_amount;
 
+//Multiply the noise scale by this much.
+uniform float distortion_scale;
+
 //Color of the water's surface.
 uniform vec4 surface_color;
 
@@ -266,8 +269,14 @@ uniform bool has_liquid_tex;
 //Expected to have tiling set.
 uniform sampler2D liquid_tex;
 
+//Color of the water's surface.
+uniform vec4 liquid_tex_tint;
+
 //Dimensions of the liquid texture.
 uniform ivec2 liquid_bmp_size;
+
+//Scroll speed of the liquid texture.
+uniform vec2 liquid_bmp_scroll_speed;
 
 
 
@@ -439,7 +448,7 @@ void main() {
     //Define some variables that'll be used throughout the shader.
     vec2 world_coords = floor_tex_to_world_coords(varying_texcoord);
     vec2 noise_func_step = vec2(1.3, 1.7);
-    float noise_func_scale = 0.002;
+    float noise_func_scale = 0.002 * distortion_scale;
 
     //Calculate simplex noise effects.
     float raw_noise_value = simplex_noise(world_coords - sector_scroll * area_time, noise_func_scale, noise_func_step, 0.3);
@@ -472,10 +481,14 @@ void main() {
     //Put the texture over top. This uses normal blending.
     if(has_liquid_tex) {
         vec2 coords = vec2 (
-            (world_coords.x + final_noise_value.x) / float(liquid_bmp_size.x),
-            (world_coords.y + final_noise_value.y - area_time * 2) / float(liquid_bmp_size.y)
+            (world_coords.x + final_noise_value.x - area_time * liquid_bmp_scroll_speed.x) / float(liquid_bmp_size.x),
+            (world_coords.y + final_noise_value.y - area_time * liquid_bmp_scroll_speed.y) / float(liquid_bmp_size.y)
         );
         vec4 overlay_tex = texture(liquid_tex, fract(coords));
+        overlay_tex.r *= liquid_tex_tint.r;
+        overlay_tex.g *= liquid_tex_tint.g;
+        overlay_tex.b *= liquid_tex_tint.b;
+        overlay_tex.a *= liquid_tex_tint.a;
 
         final_pixel.r = overlay_tex.r * overlay_tex.a + final_pixel.r * (1 - overlay_tex.a);
         final_pixel.g = overlay_tex.g * overlay_tex.a + final_pixel.g *  (1 - overlay_tex.a);

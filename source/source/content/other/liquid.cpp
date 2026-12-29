@@ -522,7 +522,10 @@ void LiquidType::loadFromDataNode(DataNode* node, CONTENT_LOAD_LEVEL level) {
     lRS.set("can_freeze", canFreeze);
     lRS.set("freeze_mob_status", freezeMobStatusStr, &freezeMobStatusNode);
     lRS.set("distortion_amount", distortionAmount);
+    lRS.set("distortion_density", distortionDensity);
     lRS.set("overlay_texture", overlayTextureStr, &overlayTextureNode);
+    lRS.set("overlay_scroll_speed", overlayScrollSpeed);
+    lRS.set("overlay_tint", overlayTint);
     lRS.set("radar_color", radarColor);
     lRS.set("shine_color", shineColor);
     lRS.set("shine_max_threshold", shineMaxThreshold);

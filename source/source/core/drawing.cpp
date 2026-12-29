@@ -656,6 +656,16 @@ void drawLiquid(
         lPtr->shineColor.b,
         lPtr->shineColor.a
     };
+    float overlayTint[4] = {
+        lPtr->overlayTint.r,
+        lPtr->overlayTint.g,
+        lPtr->overlayTint.b,
+        lPtr->overlayTint.a
+    };
+    float overlayScrollSpeed[2] = {
+        lPtr->overlayScrollSpeed.x,
+        lPtr->overlayScrollSpeed.y
+    };
     
     //TODO Uncomment when liquids use foam edges.
     /*
@@ -722,11 +732,13 @@ void drawLiquid(
     al_set_shader_bool("has_liquid_tex", lPtr->overlayTextureBmp != nullptr);
     if(lPtr->overlayTextureBmp) {
         al_set_shader_sampler("liquid_tex", lPtr->overlayTextureBmp, 1);
-        int overlay_tex_size[2] = {
+        int overlayTexSize[2] = {
             al_get_bitmap_width(lPtr->overlayTextureBmp),
             al_get_bitmap_height(lPtr->overlayTextureBmp)
         };
-        al_set_shader_int_vector("liquid_bmp_size", 2, &overlay_tex_size[0], 1);
+        al_set_shader_int_vector("liquid_bmp_size", 2, &overlayTexSize[0], 1);
+        al_set_shader_float_vector("liquid_bmp_scroll_speed", 2, &overlayScrollSpeed[0], 1);
+        al_set_shader_float_vector("liquid_tex_tint", 4, &overlayTint[0], 1);
     }
     al_set_shader_float("area_time", time * lPtr->animSpeed);
     al_set_shader_float("alpha", drainAlpha);
@@ -734,6 +746,7 @@ void drawLiquid(
     al_set_shader_float("shine_min_threshold", lPtr->shineMinThreshold);
     al_set_shader_float("shine_max_threshold", lPtr->shineMaxThreshold);
     al_set_shader_float_vector("distortion_amount", 2, &distortionAmount[0], 1);
+    al_set_shader_float("distortion_scale", lPtr->distortionDensity);
     al_set_shader_float_vector("surface_color", 4, &liquidTint[0], 1);
     al_set_shader_float_vector("shine_color", 4, &shineColor[0], 1);
     
