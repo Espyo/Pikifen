@@ -446,12 +446,12 @@ void main() {
         );
         //Sample and tint texture.
         vec4 overlay_tex = multVec4(texture(liquid_tex, fract(coords)), liquid_tex_tint);
+        overlay_tex.a *= fill_level;
 
         //Normal Blending
         final_pixel.r = overlay_tex.r * overlay_tex.a + final_pixel.r * (1 - overlay_tex.a);
         final_pixel.g = overlay_tex.g * overlay_tex.a + final_pixel.g *  (1 - overlay_tex.a);
         final_pixel.b = overlay_tex.b * overlay_tex.a + final_pixel.b *  (1 - overlay_tex.a);
-        final_pixel.a = overlay_tex.a + (1 - overlay_tex.a) * final_pixel.a;
     }
 
 
