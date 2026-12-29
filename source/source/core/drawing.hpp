@@ -162,7 +162,7 @@ void drawSectorTexture(
     Sector* sPtr, const Point& where, float scale, float alpha
 );
 void drawSectorIce(
-    Sector* sPtr, const Point& where, float scale, float alpha,
+    Sector* sPtr, LiquidType* lPtr, const Point& where, float scale, float alpha,
     float thawEffectAlpha, float flashEffectAlpha, bool cracked
 );
 void drawSectorEdgeOffsets(

@@ -158,6 +158,9 @@ public:
     
     //Maximum displacement amount.
     Point distortionAmount = Point(14.0f, 4.0f);
+
+    //How quickly distortion changes over distance.
+    float distortionDensity = 1.0f;
     
     //Noise threshold for how much of the liquid will have no shines.
     float shineMinThreshold = 0.5f;
@@ -170,10 +173,28 @@ public:
     
     //Whether it can be chilled and frozen.
     bool canFreeze = false;
-    
+
     //When it freezes, continuously applies this status to all mobs in
     //the liquid. nullptr to not apply any status.
     StatusType* freezeMobStatus = nullptr;
+
+    //Texture to display when frozen.
+    ALLEGRO_BITMAP* frozenTextureBmp = nullptr;
+
+    //Texture to display when frozen, but cracking.
+    ALLEGRO_BITMAP* frozenCrackedTextureBmp = nullptr;
+
+    //Texture to place above the liquid. Get's distorted with the floor.
+    ALLEGRO_BITMAP* overlayTextureBmp = nullptr;
+
+    //Speed the overlay texture scrolls at.
+    Point overlayScrollSpeed = Point(0.0f, 3.0f);
+
+    //Overlay texture scale.
+    float overlayScale = 1.0f;
+
+    //Color of the overlay texture.
+    ALLEGRO_COLOR overlayTint = COLOR_WHITE;
     
     
     //--- Public function declarations ---

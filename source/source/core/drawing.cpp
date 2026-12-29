@@ -656,8 +656,20 @@ void drawLiquid(
         lPtr->shineColor.b,
         lPtr->shineColor.a
     };
+    float overlayTint[4] = {
+        lPtr->overlayTint.r,
+        lPtr->overlayTint.g,
+        lPtr->overlayTint.b,
+        lPtr->overlayTint.a
+    };
+    float overlayScrollSpeed[2] = {
+        lPtr->overlayScrollSpeed.x,
+        lPtr->overlayScrollSpeed.y
+    };
     
-    //TODO Uncomment when liquids use foam edges.
+    //TODO Implement shader-side foam rendering.
+    //This was previously functional in the initial pull request, but was taken out
+    //since general sector shadows were not shader side.
     /*
      * We need to get a list of edges that the shader needs to check,
      * this can extend to other sectors whenever a liquid occupies more
@@ -719,12 +731,25 @@ void drawLiquid(
     //Set up the shader.
     ALLEGRO_SHADER* liqShader = game.shaders.getShader(SHADER_TYPE_LIQUID);
     al_use_shader(liqShader);
+    al_set_shader_bool("has_liquid_tex", lPtr->overlayTextureBmp != nullptr);
+    if(lPtr->overlayTextureBmp) {
+        al_set_shader_sampler("liquid_tex", lPtr->overlayTextureBmp, 1);
+        int overlayTexSize[2] = {
+            al_get_bitmap_width(lPtr->overlayTextureBmp),
+            al_get_bitmap_height(lPtr->overlayTextureBmp)
+        };
+        al_set_shader_int_vector("liquid_tex_size", 2, &overlayTexSize[0], 1);
+        al_set_shader_float_vector("liquid_tex_scroll_speed", 2, &overlayScrollSpeed[0], 1);
+        al_set_shader_float("liquid_tex_scale", lPtr->overlayScale);
+        al_set_shader_float_vector("liquid_tex_tint", 4, &overlayTint[0], 1);
+    }
     al_set_shader_float("area_time", time * lPtr->animSpeed);
-    al_set_shader_float("alpha", drainAlpha);
+    al_set_shader_float("fill_level", drainAlpha);
     al_set_shader_float_vector("sector_scroll", 2, &sectorScroll[0], 1);
     al_set_shader_float("shine_min_threshold", lPtr->shineMinThreshold);
     al_set_shader_float("shine_max_threshold", lPtr->shineMaxThreshold);
     al_set_shader_float_vector("distortion_amount", 2, &distortionAmount[0], 1);
+    al_set_shader_float("distortion_scale", lPtr->distortionDensity);
     al_set_shader_float_vector("surface_color", 4, &liquidTint[0], 1);
     al_set_shader_float_vector("shine_color", 4, &shineColor[0], 1);
     
@@ -1362,6 +1387,7 @@ void drawPlayerActionInputSourceIcon(
  * @brief Draws a sector as an ice sheet.
  *
  * @param sPtr Pointer to the sector.
+ * @param lPtr Pointer to the sector's liquid type.
  * @param where X and Y offset.
  * @param scale Scale the sector by this much.
  * @param alpha Draw the texture at this alpha [0 - 1].
@@ -1372,7 +1398,7 @@ void drawPlayerActionInputSourceIcon(
  * @param cracked If true, use the cracked texture.
  */
 void drawSectorIce(
-    Sector* sPtr, const Point& where, float scale, float alpha,
+    Sector* sPtr, LiquidType* lPtr, const Point& where, float scale, float alpha,
     float thawEffectAlpha, float flashEffectAlpha, bool cracked
 ) {
     if(!sPtr) return;
@@ -1407,8 +1433,8 @@ void drawSectorIce(
     al_draw_prim(
         av, nullptr,
         cracked ?
-        game.sysContent.bmpFrozenLiquidCracked :
-        game.sysContent.bmpFrozenLiquid,
+        lPtr->frozenCrackedTextureBmp :
+        lPtr->frozenTextureBmp,
         0, (int) nVertexes, ALLEGRO_PRIM_TRIANGLE_LIST
     );
     

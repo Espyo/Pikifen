@@ -74,6 +74,12 @@
         </ul>
       </li>
       <li>
+        <a href="hazard.html#liquid">Liquid type</a> properties:
+        <ul>
+          <li><span class="cl-a">Added</span> some liquid properties: <code>distortion_density</code>, <code>overlay_texture</code>, <code>overlay_scroll_speed</code>, <code>overlay_tint</code>, and <code>overlay_scale</code>. (Made by Helodity)</li>
+        </ul>
+      </li>
+      <li>
         <a href="script.html">Scripting</a>:
         <ul>
           <li><span class="cl-a">Added</span> some script actions: <code>set_light_color</code> and <code>set_light_radius</code>. (Made by Helodity)</li>
@@ -104,6 +110,12 @@
           <li><span class="cl-c">Changed</span> the <a href="mob_leader.html">leader</a> property <code>light_color</code> to <code>antenna_light_color</code>. <code>light_color</code> is now used for general lights emitted by any mob.</li>
           <li><span class="cl-d">Deprecated</span> the <code>light</code>, <code>light_particle_color</code>, <code>light_particle_generator</code> leader properties. Please rename them to <code>antenna_light_bitmap</code>, <code>antenna_light_particle_color</code>, <code>antenna_light_particle_generator</code> respectively.</li>
           <li><span class="cl-d">Deprecated</span> the <code>blackout_radius</code> property. Use the <code>light_color</code> and <code>light_radius</code> properties and the new lighting system if you need a similar result.</li>
+        </ul>
+      </li>
+      <li>
+        <a href="hazard.html#liquid">Liquid</a>:
+        <ul>
+          <li><span class="cl-c">Changed</span> how shines are calculated. To get a similar amount of shine, reduce <code>shine_min_threshold</code> a bit.</li>
         </ul>
       </li>
       <li>

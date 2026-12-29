@@ -5,12 +5,15 @@ animation_speed = 1
 body_color = 0 0 16 96
 can_freeze = true
 freeze_mob_status = frozen_enemy
+frozen_texture = textures/ice
+frozen_cracking_texture = textures/ice_cracked
 distortion_amount = 14 4
+distortion_density = 4
 radar_color = 32 64 180
 shine_color = 255 255 255 255
-shine_max_threshold = 0.95
+shine_max_threshold = 0.9
 shine_min_threshold = 0.75
 
 maker = Espyo
-version = 1.0.0
+version = 1.1.0
 engine_version = 1.0.0
