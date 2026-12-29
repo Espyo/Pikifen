@@ -844,7 +844,7 @@ Mob* createMob(
     MobCategory* category, const Point& pos, MobType* type,
     Angle angle, const string& varsStr,
     std::function<void(Mob*)> codeAfterCreation = nullptr,
-    size_t firstStateOverride = INVALID
+    size_t firstStateOverride = INVALID, const float z = LARGE_FLOAT
 );
 Mob* createMob(MobGen* gen);
 void deleteMob(Mob* m, bool completeDestruction = false);
