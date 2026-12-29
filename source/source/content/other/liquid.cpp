@@ -399,7 +399,7 @@ void Liquid::tick(float deltaT) {
         }
         
         //Update chill fraction.
-        bool mustShowFraction = chillAmount > 0.0f || cursorPos.x != FLT_MAX;
+        bool mustShowFraction = state != LIQUID_STATE_GONE && (chillAmount > 0.0f || cursorPos.x != FLT_MAX);
         
         if(mustShowFraction && !chillFraction) {
             chillFraction = new InWorldFraction();
