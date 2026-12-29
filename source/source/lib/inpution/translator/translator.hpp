@@ -129,6 +129,7 @@ public:
     bool areBindRequirementsMet(
         const Bind& bind, const vector<ActionTypeId>& actionTypesHeld
     ) const;
+    bool reset();
     
 };
 

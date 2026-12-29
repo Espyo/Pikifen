@@ -366,6 +366,8 @@ public:
     
     float getJuiceValue() const;
     bool startJuiceAnimation(JUICE_TYPE type);
+
+    void setInteractable(bool interactable);
     
     bool activate(float cursorPxX = 0.0f, float cursorPxY = 0.0f) override;
     bool draw(const DumbGui::DrawInfo& draw) override;

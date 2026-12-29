@@ -686,6 +686,7 @@ void Game::shutdown() {
     
     if(curState) {
         curState->unload();
+        curState = nullptr;
     }
     
     modal.destroy();
@@ -708,7 +709,11 @@ void Game::shutdown() {
     states.destroy();
     destroyMisc();
     destroyEventThings(mainTimer, eventQueue);
-    destroyAllegro();
+    destroyImGui();
+    if(!game.shouldRestart){
+        //We are restarting, don't reinitialize Allegro.
+        destroyAllegro();
+    }
 }
 
 
@@ -719,8 +724,13 @@ void Game::shutdown() {
  * program with.
  */
 int Game::start() {
-    //Allegro initializations.
-    initAllegro();
+    bool isRestart = game.shouldRestart;
+
+    //If we are restarting, we have already initialized Allegro.
+    if(!isRestart){
+        //Allegro initializations.
+        initAllegro();
+    }
     
     //Panic check: is there a game_data folder?
     if(folderToVector(FOLDER_PATHS_FROM_ROOT::GAME_DATA, true).empty()) {
@@ -738,7 +748,7 @@ int Game::start() {
     }
     
     //Essentials.
-    initEssentials();
+    initSignalHandlers();
     states.init();
     
     //Controls and options.
@@ -775,7 +785,6 @@ int Game::start() {
     drawLoadingScreen("", "", "", 1.0);
     al_flip_display();
     
-    //Init Dear ImGui.
     initDearImGui();
     
     //Init and load some engine things.

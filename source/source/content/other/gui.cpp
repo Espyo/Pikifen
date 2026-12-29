@@ -478,6 +478,17 @@ Rect GuiItem::getReferencePxRect() const {
 
 
 /**
+ * @brief Sets this item's interactability.
+ *
+ * @param interactable Whether to make this item interactable.
+ */
+void GuiItem::setInteractable(bool interactable) {
+    focusable = interactable;
+    responsive = interactable;
+}
+
+
+/**
  * @brief Sets the raw center coordinates and size, in parent ratio,
  * as a rectangle.
  *

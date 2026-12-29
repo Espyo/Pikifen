@@ -141,4 +141,16 @@ bool Translator::isInputSourceBoundToActionType(
 }
 
 
+/**
+ * @brief Fully resets the translator's state
+ * 
+ * @return Whether the reset was successful.
+ */
+bool Translator::reset() {
+    binds.clear();
+    modifiers.clear();
+    return true;
+}
+
+
 }
