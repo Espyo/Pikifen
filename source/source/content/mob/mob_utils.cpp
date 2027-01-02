@@ -1346,7 +1346,7 @@ Mob* createMob(
     Mob* mPtr = category->createMob(center, type, angle);
     
     //Set the z position if necessary.
-    if(z == LARGE_FLOAT) {
+    if(z != LARGE_FLOAT) {
         mPtr->bottomZ = z;
     }
 
