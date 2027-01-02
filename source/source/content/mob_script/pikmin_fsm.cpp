@@ -3271,6 +3271,7 @@ void PikminFsm::forgetGroupTask(ScriptVM* scriptVM, void* info1, void* info2) {
     }
     
     GroupTask* tasPtr = (GroupTask*) (scriptVM->focusedMob);
+    pikPtr->stopChasing();
     tasPtr->freeUpSpot(pikPtr);
     scriptVM->unfocusFromMob();
 }
